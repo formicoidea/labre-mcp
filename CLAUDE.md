@@ -1,1 +1,1 @@
-=> [/AGENT.md](/labre-mcp/AGENT.md)
+@AGENT.md
