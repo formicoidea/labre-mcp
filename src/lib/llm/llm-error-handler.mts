@@ -42,10 +42,7 @@ export interface ClassifiedError {
 }
 
 /** Localized message resolver (id + params → string). */
-export type MessageResolver = (
-  id: string,
-  params?: Record<string, unknown>,
-) => string;
+export type MessageResolver = (id: string, params?: Record<string, unknown>) => string;
 
 export interface ErrorLoggingOptions {
   /** Logger name (tool or module name) */
@@ -109,7 +106,8 @@ export function classifyLLMError(error: unknown): ClassifiedError {
 
   // ── Auth errors ─────────────────────────────────────────────────────
   if (
-    status === 401 || status === 403 ||
+    status === 401 ||
+    status === 403 ||
     lowerMsg.includes('unauthorized') ||
     lowerMsg.includes('forbidden') ||
     lowerMsg.includes('invalid api key') ||
@@ -134,10 +132,7 @@ export function classifyLLMError(error: unknown): ClassifiedError {
   }
 
   // ── Empty response ──────────────────────────────────────────────────
-  if (
-    lowerMsg.includes('empty response') ||
-    lowerMsg.includes('returned empty')
-  ) {
+  if (lowerMsg.includes('empty response') || lowerMsg.includes('returned empty')) {
     return { type: 'empty_response', status, message, retryAfter: null };
   }
 
@@ -162,11 +157,7 @@ export function classifyAndLogLLMError(
   error: unknown,
   options: ErrorLoggingOptions = {},
 ): ClassifiedError {
-  const {
-    logger = 'llm',
-    model = 'unknown',
-    msg = null,
-  } = options;
+  const { logger = 'llm', model = 'unknown', msg = null } = options;
 
   const classified = classifyLLMError(error);
 

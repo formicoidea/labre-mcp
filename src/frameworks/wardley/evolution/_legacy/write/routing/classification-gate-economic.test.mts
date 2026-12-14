@@ -32,21 +32,29 @@ for (const comp of economicComponents) {
   const result = classifyComponent(comp.name, comp.context);
 
   // Must be classified as economic
-  assert(result.space === 'economic',
-    `${comp.name} classified as "${result.space}" — expected "economic"`);
+  assert(
+    result.space === 'economic',
+    `${comp.name} classified as "${result.space}" — expected "economic"`,
+  );
 
   // Must NOT require re-questioning (passes directly to evaluation)
-  assert(result.requiresReQuestion === false,
-    `${comp.name} requiresReQuestion is ${result.requiresReQuestion} — expected false`);
+  assert(
+    result.requiresReQuestion === false,
+    `${comp.name} requiresReQuestion is ${result.requiresReQuestion} — expected false`,
+  );
 
   // Must have a reason string
-  assert(typeof result.reason === 'string' && result.reason.length > 0,
-    `${comp.name} has a non-empty reason`);
+  assert(
+    typeof result.reason === 'string' && result.reason.length > 0,
+    `${comp.name} has a non-empty reason`,
+  );
 
   // buildReQuestions must return empty array for economic components
   const questions = buildReQuestions(result, comp.name);
-  assert(Array.isArray(questions) && questions.length === 0,
-    `${comp.name} produces 0 re-questions (got ${questions.length})`);
+  assert(
+    Array.isArray(questions) && questions.length === 0,
+    `${comp.name} produces 0 re-questions (got ${questions.length})`,
+  );
 
   console.log();
 }
@@ -65,11 +73,15 @@ assert(typeof sample.requiresReQuestion === 'boolean', '"requiresReQuestion" is 
 // ── Verify these components are NOT confused with social/common goods ───────
 
 console.log('\n── Negative tests: no false positives ──');
-const allResults = economicComponents.map(c => classifyComponent(c.name, c.context));
-assert(allResults.every(r => r.space !== 'social_good'),
-  'No economic component is misclassified as social_good');
-assert(allResults.every(r => r.space !== 'common_good'),
-  'No economic component is misclassified as common_good');
+const allResults = economicComponents.map((c) => classifyComponent(c.name, c.context));
+assert(
+  allResults.every((r) => r.space !== 'social_good'),
+  'No economic component is misclassified as social_good',
+);
+assert(
+  allResults.every((r) => r.space !== 'common_good'),
+  'No economic component is misclassified as common_good',
+);
 
 // ── Summary ─────────────────────────────────────────────────────────────────
 

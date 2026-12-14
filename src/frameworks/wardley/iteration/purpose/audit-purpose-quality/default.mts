@@ -40,12 +40,12 @@ export interface DimensionResult {
 // The six quality dimensions, in report order. Ids are the contract the LLM
 // answers against; labels are human-facing (English).
 export const PURPOSE_AUDIT_DIMENSIONS = [
-  { id: 'anchor-purpose',        label: 'Purpose anchoring' },
-  { id: 'context-legitimation',  label: 'Context legitimation' },
-  { id: 'objective-coherence',   label: 'Objective ↔ purpose coherence' },
-  { id: 'right-granularity',     label: 'Right granularity (intermediate objective)' },
+  { id: 'anchor-purpose', label: 'Purpose anchoring' },
+  { id: 'context-legitimation', label: 'Context legitimation' },
+  { id: 'objective-coherence', label: 'Objective ↔ purpose coherence' },
+  { id: 'right-granularity', label: 'Right granularity (intermediate objective)' },
   { id: 'concision-tangibility', label: 'Concision & tangibility' },
-  { id: 'problem-definition',    label: 'Problem definition' },
+  { id: 'problem-definition', label: 'Problem definition' },
 ] as const;
 
 export type DimensionId = (typeof PURPOSE_AUDIT_DIMENSIONS)[number]['id'];
@@ -70,19 +70,35 @@ export function deterministicChecks(
   };
 
   if (!has(ctx.raisonDetre)) {
-    mk('anchor-purpose', 'fail', 'No purpose: the objective is anchored to nothing that gives it meaning.');
+    mk(
+      'anchor-purpose',
+      'fail',
+      'No purpose: the objective is anchored to nothing that gives it meaning.',
+    );
     // Coherence to a missing anchor is not judgeable — fail it up front too.
-    mk('objective-coherence', 'fail', 'Coherence not judgeable: no purpose to anchor the objective to.');
+    mk(
+      'objective-coherence',
+      'fail',
+      'Coherence not judgeable: no purpose to anchor the objective to.',
+    );
   }
 
   if (!has(ctx.scope) && !has(ctx.angle) && !has(ctx.granularity)) {
-    mk('context-legitimation', 'fail', 'No context element (scope, angle, granularity) to legitimise the objective.');
+    mk(
+      'context-legitimation',
+      'fail',
+      'No context element (scope, angle, granularity) to legitimise the objective.',
+    );
   }
 
   if (!has(ctx.title)) {
     mk('concision-tangibility', 'fail', 'Objective not stated.');
   } else if (ctx.title.trim().length > MAX_OBJECTIVE_CHARS) {
-    mk('concision-tangibility', 'warn', `Long wording (${ctx.title.trim().length} chars): aim for a few tangible, easy-to-understand lines.`);
+    mk(
+      'concision-tangibility',
+      'warn',
+      `Long wording (${ctx.title.trim().length} chars): aim for a few tangible, easy-to-understand lines.`,
+    );
   }
 
   if (!has(ctx.problematisation)) {
@@ -106,7 +122,9 @@ const LlmAuditResponseSchema = z.object({
   dimensions: z.array(LlmVerdictSchema),
 });
 
-export type LlmVerdicts = Partial<Record<DimensionId, { verdict: DimensionVerdict; rationale: string }>>;
+export type LlmVerdicts = Partial<
+  Record<DimensionId, { verdict: DimensionVerdict; rationale: string }>
+>;
 
 /** Extract the first balanced JSON object from a raw LLM response. */
 function extractJson(response: string): string {
@@ -154,13 +172,19 @@ export function mergeVerdicts(
       id: d.id,
       label: d.label,
       verdict: 'warn' as const,
-      rationale: llm ? 'Not assessed by the analysis.' : 'Not assessed: LLM unavailable (degraded audit).',
+      rationale: llm
+        ? 'Not assessed by the analysis.'
+        : 'Not assessed: LLM unavailable (degraded audit).',
     };
   });
 }
 
 function toInsight(d: DimensionResult): StrategyResult['insights'][number] {
-  return { text: `${d.verdict.toUpperCase()} · ${d.label} — ${d.rationale}`, by: METHOD_ID, type: 'other' };
+  return {
+    text: `${d.verdict.toUpperCase()} · ${d.label} — ${d.rationale}`,
+    by: METHOD_ID,
+    type: 'other',
+  };
 }
 
 // ─── Strategy ───────────────────────────────────────────────────────────────
@@ -189,7 +213,11 @@ export class WardleyIterationPurposeAuditPurposeQualityDefaultStrategy extends B
     const parsed = PurposeContextSchema.safeParse(input ?? {});
     if (!parsed.success) {
       const insights = [
-        { text: 'audit-purpose-quality: input is not a valid Context envelope.', by: METHOD_ID, type: 'other' as const },
+        {
+          text: 'audit-purpose-quality: input is not a valid Context envelope.',
+          by: METHOD_ID,
+          type: 'other' as const,
+        },
       ];
       return {
         signals: [{ name: 'input-valid', value: false, source: 'computed', capturedAt }],

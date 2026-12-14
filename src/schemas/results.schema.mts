@@ -5,11 +5,7 @@
 // and src/types/solution.mts.
 
 import { z } from 'zod';
-import {
-  PhaseDistributionSchema,
-  PhaseLabelSchema,
-  WardleyPhaseSchema,
-} from './inputs.schema.mjs';
+import { PhaseDistributionSchema, PhaseLabelSchema, WardleyPhaseSchema } from './inputs.schema.mjs';
 
 /**
  * Trace entry attached to EvolutionResult. Strategies may attach a produced

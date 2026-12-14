@@ -50,7 +50,11 @@ interface TempBundleSpec {
 
 async function writeTempBundle(spec: TempBundleSpec = {}): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'labre-bundle-'));
-  await writeFile(join(dir, 'manifest.json'), JSON.stringify(spec.manifest ?? baseManifest()), 'utf8');
+  await writeFile(
+    join(dir, 'manifest.json'),
+    JSON.stringify(spec.manifest ?? baseManifest()),
+    'utf8',
+  );
   await writeFile(join(dir, 'recipe.json'), JSON.stringify(spec.recipe ?? baseRecipe()), 'utf8');
   for (const [relative, content] of Object.entries(spec.files ?? {})) {
     const full = join(dir, relative);
@@ -125,26 +129,38 @@ describe('bundle-loader: loadBundleFromDir', () => {
         'prompts/demo-strategy/default.user.md': 'Component: {{component}}',
       },
     });
-    await assert.rejects(loadBundleFromDir(dir), /system file must not contain \{\{\.\.\.\}\} placeholders/);
+    await assert.rejects(
+      loadBundleFromDir(dir),
+      /system file must not contain \{\{\.\.\.\}\} placeholders/,
+    );
     await assert.rejects(loadBundleFromDir(dir), /"who"/);
   });
 
   it('rejects declared prompt pairs when "llm" permission is missing', async () => {
     const dir = await writeTempBundle({
-      manifest: baseManifest({ permissions: ['render'], prompts: { 'demo-strategy': ['default'] } }),
+      manifest: baseManifest({
+        permissions: ['render'],
+        prompts: { 'demo-strategy': ['default'] },
+      }),
       files: {
         'prompts/demo-strategy/default.system.md': 'You are a demo.',
         'prompts/demo-strategy/default.user.md': 'Do {{thing}}.',
       },
     });
-    await assert.rejects(loadBundleFromDir(dir), /declares prompts but "permissions" is missing "llm"/);
+    await assert.rejects(
+      loadBundleFromDir(dir),
+      /declares prompts but "permissions" is missing "llm"/,
+    );
   });
 
   it('rejects a recipe whose name differs from the manifest slug', async () => {
     const dir = await writeTempBundle({
       recipe: baseRecipe({ name: 'other-name' }),
     });
-    await assert.rejects(loadBundleFromDir(dir), /"name" \("other-name"\) must equal manifest\.json "slug" \("demo-bundle"\)/);
+    await assert.rejects(
+      loadBundleFromDir(dir),
+      /"name" \("other-name"\) must equal manifest\.json "slug" \("demo-bundle"\)/,
+    );
   });
 
   it('names the bundle dir when manifest.json itself is absent', async () => {
@@ -227,10 +243,7 @@ describe('bundle-loader: registerBundle', () => {
   it('rejects registering the same bundle ref twice', async () => {
     const loaded = await loadBundleFromDir(EXAMPLE_BUNDLE_DIR);
     registerBundle(loaded, { shippedRoot: REPO_ROOT });
-    assert.throws(
-      () => registerBundle(loaded, { shippedRoot: REPO_ROOT }),
-      /already registered/,
-    );
+    assert.throws(() => registerBundle(loaded, { shippedRoot: REPO_ROOT }), /already registered/);
   });
 
   it('does not shadow a user projectRoot override', async () => {

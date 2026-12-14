@@ -1,9 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  PHASE_CENTROIDS,
-  phase4Distribution,
-} from '../schemas/inputs.schema.mjs';
+import { PHASE_CENTROIDS, phase4Distribution } from '../schemas/inputs.schema.mjs';
 import {
   centroidEvolution,
   entropyConfidence,
@@ -49,7 +46,10 @@ describe('entropyConfidence', () => {
   it('reports lower confidence on a uniform distribution than a peaked one', () => {
     const peaked = entropyConfidence(phase4Distribution(0.9, 0.05, 0.03, 0.02));
     const uniform = entropyConfidence(phase4Distribution(0.25, 0.25, 0.25, 0.25));
-    assert.ok(peaked > uniform, `expected peaked > uniform, got peaked=${peaked} uniform=${uniform}`);
+    assert.ok(
+      peaked > uniform,
+      `expected peaked > uniform, got peaked=${peaked} uniform=${uniform}`,
+    );
   });
 
   it('never drops below the 0.1 floor', () => {
@@ -66,7 +66,10 @@ describe('concentrationConfidence', () => {
 
   it('reports the clamped minimum (0.2) on a uniform distribution', () => {
     const uniform = concentrationConfidence(phase4Distribution(0.25, 0.25, 0.25, 0.25));
-    assert.ok(uniform >= 0.2 && uniform <= 0.35, `uniform confidence should be near minimum, got ${uniform}`);
+    assert.ok(
+      uniform >= 0.2 && uniform <= 0.35,
+      `uniform confidence should be near minimum, got ${uniform}`,
+    );
   });
 
   it('reports 0.2 for an all-zero distribution (defensive)', () => {

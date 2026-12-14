@@ -213,7 +213,10 @@ describe('build-dataset oracles', () => {
     assert.equal(summary.overallPassRate, 1);
     assert.ok(summary.maxScalarError <= SCALAR_EPSILON, `max drift ${summary.maxScalarError}`);
     assert.equal(records.length, BATCH);
-    assert.ok(records.every((r) => r.svg === undefined), 'SVG stays out of the record by default');
+    assert.ok(
+      records.every((r) => r.svg === undefined),
+      'SVG stays out of the record by default',
+    );
     assert.ok(records.every((r) => r.dsl.startsWith('title ')));
   });
 
@@ -272,12 +275,21 @@ describe('build-dataset loss oracle bites both ways', () => {
     // A perfectly lossless map, told to expect an evolvesTo loss on both sides.
     const map = generateBaseMap(mapSeed(42, 0));
     const fabricated: ExpectedLoss[] = [
-      { construct: 'evolvesTo', target: map.components[0].id, format: 'both', expectation: 'insight' },
+      {
+        construct: 'evolvesTo',
+        target: map.components[0].id,
+        format: 'both',
+        expectation: 'insight',
+      },
     ];
     const outcome = await runOracles(map, fabricated);
     assert.equal(outcome.oracle.pass, false);
     const missing = outcome.oracle.failures.filter((f) => /none was emitted/.test(f));
-    assert.equal(missing.length, 2, `\`both\` must be checked on each side: ${outcome.oracle.failures}`);
+    assert.equal(
+      missing.length,
+      2,
+      `\`both\` must be checked on each side: ${outcome.oracle.failures}`,
+    );
     assert.equal(outcome.observedLoss.length, 2);
     assert.ok(outcome.observedLoss.every((l) => !l.observed));
   });
@@ -305,7 +317,12 @@ describe('build-dataset loss oracle bites both ways', () => {
     assert.ok(injected !== undefined);
     const outcome = await runOracles(generated.map, [
       ...generated.expectedLoss,
-      { construct: 'relation.type', target: injected.target, format: 'svg', expectation: 'silent-drop' },
+      {
+        construct: 'relation.type',
+        target: injected.target,
+        format: 'svg',
+        expectation: 'silent-drop',
+      },
     ]);
     assert.equal(outcome.oracle.pass, false);
     assert.ok(

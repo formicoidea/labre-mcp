@@ -15,7 +15,10 @@ const context: RequestContext = {
 describe('runCommand', () => {
   it('runs a single real strategy and returns a populated envelope', async () => {
     const registry = new StrategyRegistry();
-    registry.register(RenderWardleyMapOwmParseDslStrategy.method, RenderWardleyMapOwmParseDslStrategy);
+    registry.register(
+      RenderWardleyMapOwmParseDslStrategy.method,
+      RenderWardleyMapOwmParseDslStrategy,
+    );
 
     const outcome = await runCommand({
       command: 'render:wardley-map:owm:parse:dsl',

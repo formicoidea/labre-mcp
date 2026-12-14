@@ -12,9 +12,9 @@
 // string (a natural-language command, a bare id) neither starts that way nor
 // parses, so it is returned untouched. Parse failure keeps the original string.
 export function coerceJsonInput(input: unknown): unknown {
-  if (typeof input !== "string") return input;
+  if (typeof input !== 'string') return input;
   const trimmed = input.trim();
-  if (trimmed[0] !== "{" && trimmed[0] !== "[") return input;
+  if (trimmed[0] !== '{' && trimmed[0] !== '[') return input;
   try {
     return JSON.parse(trimmed);
   } catch {

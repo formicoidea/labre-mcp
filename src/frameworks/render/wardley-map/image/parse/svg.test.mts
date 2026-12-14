@@ -12,7 +12,12 @@ import { RenderWardleyMapImageParseSvgStrategy } from './svg.mjs';
 import { WardleyMapSchema, type WardleyMap } from '#schemas/wardley-map.schema.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 
-const ctx: RequestContext = { projectId: 'p', projectRoot: '/tmp/p', sessionId: 's', domain: 'render' };
+const ctx: RequestContext = {
+  projectId: 'p',
+  projectRoot: '/tmp/p',
+  sessionId: 's',
+  domain: 'render',
+};
 
 /** Scalar tolerance promised by the strategy contract. */
 const EPSILON = 0.02;
@@ -23,7 +28,10 @@ const EPSILON = 0.02;
 // their label. Fixtures use the same rule, which is what the value-chain ACL
 // (`buildIdMap`) produces anyway — ids therefore round-trip exactly.
 function slug(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 interface NodeSpec {
@@ -136,9 +144,24 @@ const FIXTURES: Array<{ label: string; map: WardleyMap }> = [
       'Label stress test',
       [
         { name: 'End User Of The Platform', evolution: 0.3, visibility: 0.9, anchor: true },
-        { name: 'Self Service Portal', evolution: 0.45, visibility: 0.72, label: { dx: -20, dy: -10 } },
-        { name: 'Identity And Access Management', evolution: 0.66, visibility: 0.5, label: { dx: 14, dy: 18 } },
-        { name: 'Managed Database Cluster', evolution: 0.9, visibility: 0.28, label: { dx: -12, dy: 20 } },
+        {
+          name: 'Self Service Portal',
+          evolution: 0.45,
+          visibility: 0.72,
+          label: { dx: -20, dy: -10 },
+        },
+        {
+          name: 'Identity And Access Management',
+          evolution: 0.66,
+          visibility: 0.5,
+          label: { dx: 14, dy: 18 },
+        },
+        {
+          name: 'Managed Database Cluster',
+          evolution: 0.9,
+          visibility: 0.28,
+          label: { dx: -12, dy: 20 },
+        },
       ],
       [
         [0, 1],
@@ -259,7 +282,7 @@ describe('render:wardley-map:image:parse:svg (real, round-trip oracle)', () => {
   });
 
   it('restores XML-escaped and multi-line labels verbatim', async () => {
-    const name = "R&D <core>\nsecond line";
+    const name = 'R&D <core>\nsecond line';
     const map = WardleyMapSchema.parse({
       title: 'Escaping & <edge> cases',
       components: [
@@ -282,9 +305,24 @@ describe('render:wardley-map:image:parse:svg (real, round-trip oracle)', () => {
     const map = WardleyMapSchema.parse({
       title: 'Typed relations',
       components: [
-        { id: 'a', label: { name: 'A' }, type: 'component', position: { evolution: { scalar: 0.2 }, visibility: { scalar: 0.8 } } },
-        { id: 'b', label: { name: 'B' }, type: 'component', position: { evolution: { scalar: 0.7 }, visibility: { scalar: 0.3 } } },
-        { id: 'c', label: { name: 'C' }, type: 'component', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } } },
+        {
+          id: 'a',
+          label: { name: 'A' },
+          type: 'component',
+          position: { evolution: { scalar: 0.2 }, visibility: { scalar: 0.8 } },
+        },
+        {
+          id: 'b',
+          label: { name: 'B' },
+          type: 'component',
+          position: { evolution: { scalar: 0.7 }, visibility: { scalar: 0.3 } },
+        },
+        {
+          id: 'c',
+          label: { name: 'C' },
+          type: 'component',
+          position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } },
+        },
       ],
       relations: [
         { id: 'rel-1', consumer: 'a', supplier: 'b', type: 'Flow' },
@@ -307,9 +345,7 @@ describe('render:wardley-map:image:parse:svg (real, round-trip oracle)', () => {
           label: { name: 'Thing' },
           type: 'component',
           position: { evolution: { scalar: 0.3 }, visibility: { scalar: 0.6 } },
-          evolvesTo: [
-            { position: { evolution: { scalar: 0.8 }, visibility: { scalar: 0.6 } } },
-          ],
+          evolvesTo: [{ position: { evolution: { scalar: 0.8 }, visibility: { scalar: 0.6 } } }],
         },
       ],
       relations: [],

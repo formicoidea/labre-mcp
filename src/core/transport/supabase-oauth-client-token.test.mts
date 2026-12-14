@@ -16,8 +16,8 @@
 // tokens, so the OIDC door keeps accepting it. The refusal is a static 401:
 // the internal reason never reaches the caller.
 
-import { describe, it, before } from "node:test";
-import assert from "node:assert/strict";
+import { describe, it, before } from 'node:test';
+import assert from 'node:assert/strict';
 import {
   SignJWT,
   generateKeyPair,
@@ -25,25 +25,25 @@ import {
   createLocalJWKSet,
   type JWTVerifyGetKey,
   type CryptoKey,
-} from "jose";
-import "#lib/prompts/init.mjs";
-import type { RequestContext } from "../context/request-context.mjs";
-import { AuthenticationError } from "./auth-middleware.mjs";
-import { buildSupabaseAuthMiddleware } from "./supabase-auth.mjs";
-import { buildMultiIssuerAuthMiddleware, supabaseIssuerOf } from "./multi-issuer-auth.mjs";
-import { buildApp } from "./http-server.mjs";
-import { buildBootRegistry } from "./labre-daemon.mjs";
+} from 'jose';
+import '#lib/prompts/init.mjs';
+import type { RequestContext } from '../context/request-context.mjs';
+import { AuthenticationError } from './auth-middleware.mjs';
+import { buildSupabaseAuthMiddleware } from './supabase-auth.mjs';
+import { buildMultiIssuerAuthMiddleware, supabaseIssuerOf } from './multi-issuer-auth.mjs';
+import { buildApp } from './http-server.mjs';
+import { buildBootRegistry } from './labre-daemon.mjs';
 
-const SUPABASE_URL = "https://test-project.supabase.co";
+const SUPABASE_URL = 'https://test-project.supabase.co';
 const SUPABASE_ISSUER = supabaseIssuerOf(SUPABASE_URL);
-const OIDC_ISSUER = "https://test-project.supabase.co/functions/v1/oauth-as";
-const OIDC_AUDIENCE = "https://mcp.labre.example/mcp";
+const OIDC_ISSUER = 'https://test-project.supabase.co/functions/v1/oauth-as';
+const OIDC_AUDIENCE = 'https://mcp.labre.example/mcp';
 
 const CONTEXT: RequestContext = {
-  projectId: "client-id-guard",
-  projectRoot: "/tmp/client-id-guard",
-  sessionId: "s-client-id-1",
-  domain: "wardley",
+  projectId: 'client-id-guard',
+  projectRoot: '/tmp/client-id-guard',
+  sessionId: 's-client-id-1',
+  domain: 'wardley',
 };
 
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
@@ -54,11 +54,11 @@ interface Keys {
 }
 
 async function keys(): Promise<Keys> {
-  const { privateKey, publicKey } = await generateKeyPair("ES256");
+  const { privateKey, publicKey } = await generateKeyPair('ES256');
   const jwk = await exportJWK(publicKey);
   return {
     key: privateKey,
-    jwks: createLocalJWKSet({ keys: [{ ...jwk, alg: "ES256", use: "sig" }] }),
+    jwks: createLocalJWKSet({ keys: [{ ...jwk, alg: 'ES256', use: 'sig' }] }),
   };
 }
 
@@ -70,16 +70,16 @@ async function sign(
 ): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
   return new SignJWT(claims)
-    .setProtectedHeader({ alg: "ES256" })
+    .setProtectedHeader({ alg: 'ES256' })
     .setIssuer(iss)
-    .setSubject("user-1")
+    .setSubject('user-1')
     .setAudience(aud)
     .setIssuedAt(now - 60)
     .setExpirationTime(now + 3600)
     .sign(key);
 }
 
-describe("Supabase OAuth client tokens (client_id claim) are refused", () => {
+describe('Supabase OAuth client tokens (client_id claim) are refused', () => {
   let supa: Keys;
   let oidc: Keys;
 
@@ -89,9 +89,14 @@ describe("Supabase OAuth client tokens (client_id claim) are refused", () => {
   });
 
   const supabaseSession = () =>
-    sign(supa.key, { role: "authenticated" }, SUPABASE_ISSUER, "authenticated");
+    sign(supa.key, { role: 'authenticated' }, SUPABASE_ISSUER, 'authenticated');
   const supabaseClientToken = (clientId: unknown) =>
-    sign(supa.key, { role: "authenticated", client_id: clientId }, SUPABASE_ISSUER, "authenticated");
+    sign(
+      supa.key,
+      { role: 'authenticated', client_id: clientId },
+      SUPABASE_ISSUER,
+      'authenticated',
+    );
 
   function multi() {
     return buildMultiIssuerAuthMiddleware({
@@ -100,62 +105,62 @@ describe("Supabase OAuth client tokens (client_id claim) are refused", () => {
     });
   }
 
-  it("single supabase door: refuses a token with client_id", async () => {
+  it('single supabase door: refuses a token with client_id', async () => {
     const auth = buildSupabaseAuthMiddleware({ supabaseUrl: SUPABASE_URL, jwks: supa.jwks });
-    const token = await supabaseClientToken("3f1c-app");
+    const token = await supabaseClientToken('3f1c-app');
     await assert.rejects(auth.authenticate(bearer(token), CONTEXT), AuthenticationError);
   });
 
-  it("single supabase door: refuses an empty-string client_id too", async () => {
+  it('single supabase door: refuses an empty-string client_id too', async () => {
     const auth = buildSupabaseAuthMiddleware({ supabaseUrl: SUPABASE_URL, jwks: supa.jwks });
-    const token = await supabaseClientToken("");
+    const token = await supabaseClientToken('');
     await assert.rejects(auth.authenticate(bearer(token), CONTEXT), AuthenticationError);
   });
 
-  it("single supabase door: a plain user session still passes", async () => {
+  it('single supabase door: a plain user session still passes', async () => {
     const auth = buildSupabaseAuthMiddleware({ supabaseUrl: SUPABASE_URL, jwks: supa.jwks });
     const ctx = await auth.authenticate(bearer(await supabaseSession()), CONTEXT);
-    assert.equal(ctx.auth?.userId, "user-1");
-    assert.equal(ctx.auth?.source, "supabase");
+    assert.equal(ctx.auth?.userId, 'user-1');
+    assert.equal(ctx.auth?.source, 'supabase');
   });
 
-  it("multi-issuer Supabase branch: refuses a token with client_id", async () => {
-    const token = await supabaseClientToken("3f1c-app");
+  it('multi-issuer Supabase branch: refuses a token with client_id', async () => {
+    const token = await supabaseClientToken('3f1c-app');
     await assert.rejects(multi().authenticate(bearer(token), CONTEXT), AuthenticationError);
   });
 
-  it("multi-issuer OIDC branch: an oauth-as token (scope only, no client_id) still passes", async () => {
-    const token = await sign(oidc.key, { scope: "mcp" }, OIDC_ISSUER, OIDC_AUDIENCE);
+  it('multi-issuer OIDC branch: an oauth-as token (scope only, no client_id) still passes', async () => {
+    const token = await sign(oidc.key, { scope: 'mcp' }, OIDC_ISSUER, OIDC_AUDIENCE);
     const ctx = await multi().authenticate(bearer(token), CONTEXT);
-    assert.equal(ctx.auth?.source, "oidc");
+    assert.equal(ctx.auth?.source, 'oidc');
   });
 
   it("multi-issuer OIDC branch: a generic IdP's client_id is not refused", async () => {
-    const token = await sign(oidc.key, { client_id: "cognito-app" }, OIDC_ISSUER, OIDC_AUDIENCE);
+    const token = await sign(oidc.key, { client_id: 'cognito-app' }, OIDC_ISSUER, OIDC_AUDIENCE);
     const ctx = await multi().authenticate(bearer(token), CONTEXT);
-    assert.equal(ctx.auth?.source, "oidc");
+    assert.equal(ctx.auth?.source, 'oidc');
   });
 
-  it("HTTP: the refusal is a static 401 that names no reason, and no tool runs", async () => {
+  it('HTTP: the refusal is a static 401 that names no reason, and no tool runs', async () => {
     const app = buildApp({
       tools: buildBootRegistry(),
       auth: buildSupabaseAuthMiddleware({ supabaseUrl: SUPABASE_URL, jwks: supa.jwks }),
     });
-    const res = await app.request("/mcp", {
-      method: "POST",
+    const res = await app.request('/mcp', {
+      method: 'POST',
       headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${await supabaseClientToken("3f1c-app")}`,
+        'content-type': 'application/json',
+        authorization: `Bearer ${await supabaseClientToken('3f1c-app')}`,
       },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
     });
     assert.equal(res.status, 401);
     const text = await res.text();
     assert.deepEqual(JSON.parse(text), {
-      jsonrpc: "2.0",
+      jsonrpc: '2.0',
       id: 1,
-      error: { code: -32001, message: "unauthorized" },
+      error: { code: -32001, message: 'unauthorized' },
     });
-    assert.ok(!text.includes("client"), "the internal refusal reason must not be reflected");
+    assert.ok(!text.includes('client'), 'the internal refusal reason must not be reflected');
   });
 });

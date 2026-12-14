@@ -3,10 +3,10 @@
 // HTTP transport) to keep full control over context extraction and auth
 // middleware (ARCH-14, ARCH-15).
 
-import { z } from "zod";
+import { z } from 'zod';
 
 export const JsonRpcRequestSchema = z.object({
-  jsonrpc: z.literal("2.0"),
+  jsonrpc: z.literal('2.0'),
   id: z.union([z.string(), z.number(), z.null()]).optional(),
   method: z.string(),
   params: z.unknown().optional(),
@@ -14,13 +14,13 @@ export const JsonRpcRequestSchema = z.object({
 export type JsonRpcRequest = z.infer<typeof JsonRpcRequestSchema>;
 
 export const JsonRpcSuccessSchema = z.object({
-  jsonrpc: z.literal("2.0"),
+  jsonrpc: z.literal('2.0'),
   id: z.union([z.string(), z.number(), z.null()]),
   result: z.unknown(),
 });
 
 export const JsonRpcErrorSchema = z.object({
-  jsonrpc: z.literal("2.0"),
+  jsonrpc: z.literal('2.0'),
   id: z.union([z.string(), z.number(), z.null()]),
   error: z.object({
     code: z.number(),

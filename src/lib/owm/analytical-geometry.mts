@@ -16,10 +16,7 @@
 // at commit `4950f330`. A future bump of the vendor will require
 // re-validating the constants below.
 
-import type {
-  PositionedValueChain,
-  PositionedComponent,
-} from '../../types/value-chain.mjs';
+import type { PositionedValueChain, PositionedComponent } from '../../types/value-chain.mjs';
 import type { EmitOwmOptions } from '#work-on-value-chain/write/chain/lib/emit/emit-owm.mjs';
 import {
   LABEL_CHAR_WIDTH,
@@ -67,9 +64,7 @@ function circleBbox(cx: number, cy: number, r: number): Bbox {
 function textBbox(x: number, y: number, anchor: string, content: string): Bbox {
   const width = Math.max(1, content.length) * LABEL_CHAR_WIDTH;
   const top = y - (LABEL_HEIGHT - 2);
-  const left = anchor === 'middle' ? x - width / 2
-             : anchor === 'end'    ? x - width
-             : /* start */            x;
+  const left = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : /* start */ x;
   return { x: left, y: top, width, height: LABEL_HEIGHT };
 }
 
@@ -89,21 +84,21 @@ export function computeGeometry(
   chain: PositionedValueChain,
   emitOpts: EmitOwmOptions,
 ): SvgGeometry {
-  const mapWidth  = emitOpts.size?.width  ?? DEFAULT_MAP_WIDTH;
+  const mapWidth = emitOpts.size?.width ?? DEFAULT_MAP_WIDTH;
   const mapHeight = emitOpts.size?.height ?? DEFAULT_MAP_HEIGHT;
 
   const canvas: Canvas = {
-    width:  mapWidth  + SVG_PADDING_X,
+    width: mapWidth + SVG_PADDING_X,
     height: mapHeight + SVG_PADDING_Y,
   };
   const mapArea: Bbox = { x: 0, y: 0, width: mapWidth, height: mapHeight };
-  const phaseAxes = PHASE_AXIS_RATIOS.map(r => mapArea.x + r * mapArea.width);
+  const phaseAxes = PHASE_AXIS_RATIOS.map((r) => mapArea.x + r * mapArea.width);
 
   const items: GeometryReport = [];
   const positions = new Map<string, { cx: number; cy: number }>();
 
   for (const c of chain.components) {
-    const cx = maturityToX(c.evolution,  mapWidth);
+    const cx = maturityToX(c.evolution, mapWidth);
     const cy = visibilityToY(c.visibility, mapHeight);
     positions.set(c.name, { cx, cy });
 
@@ -137,13 +132,15 @@ export function computeGeometry(
   const edges: EdgeSegment[] = [];
   for (const link of chain.links) {
     const from = positions.get(link.from);
-    const to   = positions.get(link.to);
+    const to = positions.get(link.to);
     if (!from || !to) continue;
     edges.push({
       from: link.from,
-      to:   link.to,
-      x1: from.cx, y1: from.cy,
-      x2: to.cx,   y2: to.cy,
+      to: link.to,
+      x1: from.cx,
+      y1: from.cy,
+      x2: to.cx,
+      y2: to.cy,
     });
   }
 

@@ -151,46 +151,106 @@ function shuffled<T>(items: readonly T[], rng: Rng): T[] {
 // `slugify(label)` is stable across both parsers.
 
 const ANCHOR_NAMES: readonly string[] = [
-  'Retail Customer', 'Wholesale Buyer', 'Public User', 'Field Engineer',
-  'Compliance Officer', 'Support Agent', 'Data Analyst', 'Product Owner',
-  'Partner Merchant', 'Regulator',
+  'Retail Customer',
+  'Wholesale Buyer',
+  'Public User',
+  'Field Engineer',
+  'Compliance Officer',
+  'Support Agent',
+  'Data Analyst',
+  'Product Owner',
+  'Partner Merchant',
+  'Regulator',
 ];
 
 const HEADS: readonly string[] = [
-  'Order', 'Payment', 'Identity', 'Catalogue', 'Search', 'Billing', 'Pricing',
-  'Fraud', 'Content', 'Telemetry', 'Inventory', 'Delivery', 'Customer Data',
-  'Notification', 'Access',
+  'Order',
+  'Payment',
+  'Identity',
+  'Catalogue',
+  'Search',
+  'Billing',
+  'Pricing',
+  'Fraud',
+  'Content',
+  'Telemetry',
+  'Inventory',
+  'Delivery',
+  'Customer Data',
+  'Notification',
+  'Access',
 ];
 
 const TAILS: readonly string[] = [
-  'Service', 'Platform', 'Gateway', 'Store', 'Engine', 'Registry', 'Workflow',
-  'Ledger', 'Cache', 'Index', 'Cluster', 'Broker',
+  'Service',
+  'Platform',
+  'Gateway',
+  'Store',
+  'Engine',
+  'Registry',
+  'Workflow',
+  'Ledger',
+  'Cache',
+  'Index',
+  'Cluster',
+  'Broker',
 ];
 
 const QUALIFIERS: readonly string[] = [
-  'Managed', 'Self Service', 'Shared', 'Regional', 'Internal', 'Third Party',
+  'Managed',
+  'Self Service',
+  'Shared',
+  'Regional',
+  'Internal',
+  'Third Party',
   'Real Time',
 ];
 
 const UTILITIES: readonly string[] = [
-  'Compute', 'Object Storage', 'Network Fabric', 'Message Bus', 'Power',
-  'Relational Database', 'Certificate Authority',
+  'Compute',
+  'Object Storage',
+  'Network Fabric',
+  'Message Bus',
+  'Power',
+  'Relational Database',
+  'Certificate Authority',
 ];
 
 const TITLE_SUBJECTS: readonly string[] = [
-  'an online payment provider', 'a logistics marketplace', 'a public health portal',
-  'a media streaming service', 'a field maintenance business', 'a retail bank',
-  'an industrial IoT fleet', 'a ticketing platform',
+  'an online payment provider',
+  'a logistics marketplace',
+  'a public health portal',
+  'a media streaming service',
+  'a field maintenance business',
+  'a retail bank',
+  'an industrial IoT fleet',
+  'a ticketing platform',
 ];
 
 const TITLE_LEADS: readonly string[] = [
-  'Value chain of', 'Current landscape of', 'Strategic map of', 'Operating model of',
+  'Value chain of',
+  'Current landscape of',
+  'Strategic map of',
+  'Operating model of',
 ];
 
 /** Deterministic tie-breaker suffixes, used when a drawn label is already taken. */
 const DISAMBIGUATORS: readonly string[] = [
-  'Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta',
-  'Iota', 'Kappa', 'Lambda', 'Mu', 'Nu', 'Xi', 'Omicron',
+  'Alpha',
+  'Beta',
+  'Gamma',
+  'Delta',
+  'Epsilon',
+  'Zeta',
+  'Eta',
+  'Theta',
+  'Iota',
+  'Kappa',
+  'Lambda',
+  'Mu',
+  'Nu',
+  'Xi',
+  'Omicron',
 ];
 
 // ── Generation ─────────────────────────────────────────────────────────
@@ -226,7 +286,12 @@ function drawLabel(rng: Rng, isAnchor: boolean): string {
  * BOTH parse strategies re-derive component ids from the label: a collision
  * would silently produce `<slug>-2` on one side only.
  */
-function drawUniqueLabel(rng: Rng, isAnchor: boolean, usedSlugs: Set<string>, index: number): string {
+function drawUniqueLabel(
+  rng: Rng,
+  isAnchor: boolean,
+  usedSlugs: Set<string>,
+  index: number,
+): string {
   for (let attempt = 0; attempt < 12; attempt += 1) {
     const label = drawLabel(rng, isAnchor);
     if (!usedSlugs.has(slugify(label))) return label;
@@ -283,9 +348,7 @@ export function generateBaseMap(seed: number): WardleyMap {
     const parentCount = rng.chance(0.35) && i >= 2 ? 2 : 1;
     for (let p = 0; p < parentCount; p += 1) {
       // 25% of the time reach far up the chain (crossing edge), else stay local.
-      const consumer = rng.chance(0.25)
-        ? rng.int(0, i - 1)
-        : rng.int(Math.max(0, i - 3), i - 1);
+      const consumer = rng.chance(0.25) ? rng.int(0, i - 1) : rng.int(Math.max(0, i - 3), i - 1);
       const key = `${consumer}>${i}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -307,12 +370,7 @@ export function generateBaseMap(seed: number): WardleyMap {
 export type DialectMode = 'lossless' | 'lossy';
 
 /** The canonical constructions v2 injects on purpose. */
-export type LossConstruct =
-  | 'subtype'
-  | 'nature'
-  | 'evolvesTo'
-  | 'label.position'
-  | 'relation.type';
+export type LossConstruct = 'subtype' | 'nature' | 'evolvesTo' | 'label.position' | 'relation.type';
 
 /** Which round-trip the expectation applies to. */
 export type LossFormat = 'owm' | 'svg' | 'both';
@@ -449,8 +507,20 @@ function injectLossyConstructs(
         target.nature = nature;
         expectedLoss.push(...subtypeLosses(target.id, 'functional'));
         expectedLoss.push(
-          { construct: 'nature', target: target.id, detail: nature, format: 'owm', expectation: 'insight' },
-          { construct: 'nature', target: target.id, detail: nature, format: 'svg', expectation: 'insight' },
+          {
+            construct: 'nature',
+            target: target.id,
+            detail: nature,
+            format: 'owm',
+            expectation: 'insight',
+          },
+          {
+            construct: 'nature',
+            target: target.id,
+            detail: nature,
+            format: 'svg',
+            expectation: 'insight',
+          },
         );
         break;
       }
@@ -471,7 +541,10 @@ function injectLossyConstructs(
         const target = rng.pick(pool);
         const from = target.position.evolution.scalar;
         // Always a forward move, clamped inside the axis; never a no-op.
-        const to = from >= 0.9 ? round3(from - rng.float(0.05, 0.3)) : round3(Math.min(0.98, from + rng.float(0.05, 0.3)));
+        const to =
+          from >= 0.9
+            ? round3(from - rng.float(0.05, 0.3))
+            : round3(Math.min(0.98, from + rng.float(0.05, 0.3)));
         target.evolvesTo = [
           {
             position: {
@@ -483,9 +556,12 @@ function injectLossyConstructs(
         ];
         // OWM: NOT LOST since the deterministic evolve projection — the target
         // round-trips as an `evolve <name> <maturity>` line (round2 precision).
-        expectedLoss.push(
-          { construct: 'evolvesTo', target: target.id, format: 'svg', expectation: 'warning' },
-        );
+        expectedLoss.push({
+          construct: 'evolvesTo',
+          target: target.id,
+          format: 'svg',
+          expectation: 'warning',
+        });
         break;
       }
 
@@ -644,9 +720,7 @@ function lossFragments(loss: ExpectedLoss, format: 'owm' | 'svg'): string[] | nu
         return null;
       case 'label.position':
         // Only the ANCHOR offset is dropped; a component offset round-trips.
-        return loss.detail === 'anchor'
-          ? ['anchor label offsets have no OWM equivalent']
-          : null;
+        return loss.detail === 'anchor' ? ['anchor label offsets have no OWM equivalent'] : null;
       case 'relation.type':
         return ['relation type/flow annotations are not projected'];
     }
@@ -857,7 +931,8 @@ export async function runOracles(
           const a = dsl.split('\n');
           const b = second.result.dsl.split('\n');
           for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
-            if (a[i] !== b[i]) failures.push(`owm: line ${i + 1}: "${a[i] ?? ''}" !== "${b[i] ?? ''}"`);
+            if (a[i] !== b[i])
+              failures.push(`owm: line ${i + 1}: "${a[i] ?? ''}" !== "${b[i] ?? ''}"`);
           }
         }
       }
@@ -1001,7 +1076,8 @@ export async function buildDataset(
     (r) => !r.oracle.failures.some((f) => f.startsWith('svg:')),
   ).length;
   const maxScalarError = records.reduce(
-    (worst, r) => Math.max(worst, Number.isFinite(r.svgStats.maxScalarError) ? r.svgStats.maxScalarError : 1),
+    (worst, r) =>
+      Math.max(worst, Number.isFinite(r.svgStats.maxScalarError) ? r.svgStats.maxScalarError : 1),
     0,
   );
 
@@ -1097,7 +1173,9 @@ function pct(rate: number): string {
 }
 
 function ratio(stats: ModeStats): string {
-  return stats.count === 0 ? 'n/a' : `${stats.pass}/${stats.count} (${pct(stats.pass / stats.count)})`;
+  return stats.count === 0
+    ? 'n/a'
+    : `${stats.pass}/${stats.count} (${pct(stats.pass / stats.count)})`;
 }
 
 // Entry point — guarded so the test file can import the pieces above without
@@ -1149,7 +1227,9 @@ if (invokedDirectly) {
     `  written                         : dataset/records.jsonl, dataset/summary.json`,
   );
   if (summary.failedRecords.length > 0) {
-    lines.push(`  FAILED (${summary.failedRecords.length}): ${summary.failedRecords.slice(0, 10).join(', ')}`);
+    lines.push(
+      `  FAILED (${summary.failedRecords.length}): ${summary.failedRecords.slice(0, 10).join(', ')}`,
+    );
     for (const record of records.filter((r) => !r.oracle.pass).slice(0, 3)) {
       for (const failure of record.oracle.failures.slice(0, 5)) {
         lines.push(`    ${record.id} [${record.mode}]: ${failure}`);

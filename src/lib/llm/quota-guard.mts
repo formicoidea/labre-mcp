@@ -32,7 +32,10 @@ import { currentLedgerJwt } from './ledger-auth-context.mjs';
  *  it as a plain refusal; it is an expected outcome, not a crash. */
 export class QuotaExceededError extends Error {
   readonly code = 'quota-exceeded';
-  constructor(readonly used: number, readonly limit: number) {
+  constructor(
+    readonly used: number,
+    readonly limit: number,
+  ) {
     super(
       `labre AI budget exhausted: ${used}/${limit} tokens this hour. ` +
         'It refills on the rolling hour; a paid AI plan raises it.',
@@ -77,13 +80,21 @@ export async function assertQuotaOk(): Promise<void> {
   const apiKey = jwt.startsWith('lab_');
   let body: unknown;
   try {
-    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/${apiKey ? 'ai_usage_for_api_key' : 'get_my_ai_usage'}`, {
-      method: 'POST',
-      headers: apiKey
-        ? { apikey: anonKey, authorization: `Bearer ${anonKey}`, 'content-type': 'application/json', 'content-profile': 'labre_mcp' }
-        : { apikey: anonKey, authorization: `Bearer ${jwt}`, 'content-type': 'application/json' },
-      body: apiKey ? JSON.stringify({ api_key: jwt }) : '{}',
-    });
+    const res = await fetch(
+      `${supabaseUrl}/rest/v1/rpc/${apiKey ? 'ai_usage_for_api_key' : 'get_my_ai_usage'}`,
+      {
+        method: 'POST',
+        headers: apiKey
+          ? {
+              apikey: anonKey,
+              authorization: `Bearer ${anonKey}`,
+              'content-type': 'application/json',
+              'content-profile': 'labre_mcp',
+            }
+          : { apikey: anonKey, authorization: `Bearer ${jwt}`, 'content-type': 'application/json' },
+        body: apiKey ? JSON.stringify({ api_key: jwt }) : '{}',
+      },
+    );
     if (!res.ok) return; // degrade open
     body = await res.json();
   } catch {
@@ -91,10 +102,7 @@ export async function assertQuotaOk(): Promise<void> {
   }
 
   if (isOverBudget(body)) {
-    const row = (Array.isArray(body) ? body[0] : body) as Record<
-      string,
-      unknown
-    >;
+    const row = (Array.isArray(body) ? body[0] : body) as Record<string, unknown>;
     throw new QuotaExceededError(
       toNum(row.tokens_this_hour) ?? 0,
       toNum(row.tokens_limit_hour) ?? 0,

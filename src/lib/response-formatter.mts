@@ -35,7 +35,12 @@ export interface StrategyResultLike {
   meanPhase?: number;
   stage?: string;
   trace?: unknown[];
-  confidenceMetadata?: { coverage?: number; evaluatedCount?: number; totalCount?: number; [key: string]: unknown };
+  confidenceMetadata?: {
+    coverage?: number;
+    evaluatedCount?: number;
+    totalCount?: number;
+    [key: string]: unknown;
+  };
   [key: string]: unknown;
 }
 
@@ -76,7 +81,7 @@ const EVOLUTION_STAGES: EvolutionStage[] = [
     name: 'Genesis',
     shortName: 'Genesis',
     descriptor: 'novel, poorly understood, high uncertainty',
-    rangeMin: 0.00,
+    rangeMin: 0.0,
     rangeMax: 0.17,
   },
   {
@@ -84,21 +89,21 @@ const EVOLUTION_STAGES: EvolutionStage[] = [
     shortName: 'Custom',
     descriptor: 'emerging, divergent implementations, requires expertise',
     rangeMin: 0.17,
-    rangeMax: 0.40,
+    rangeMax: 0.4,
   },
   {
     name: 'Product (+rental)',
     shortName: 'Product',
     descriptor: 'converging, feature-differentiated, increasing competition',
-    rangeMin: 0.40,
-    rangeMax: 0.70,
+    rangeMin: 0.4,
+    rangeMax: 0.7,
   },
   {
     name: 'Commodity (+utility)',
     shortName: 'Commodity',
     descriptor: 'standardised, well-defined, utility-like, volume operations',
-    rangeMin: 0.70,
-    rangeMax: 1.00,
+    rangeMin: 0.7,
+    rangeMax: 1.0,
   },
 ];
 
@@ -127,16 +132,20 @@ export function evolutionToStage(evolution: number): EvolutionStage & { position
  * @param {number} confidence - Confidence 0–1
  * @returns {{ label: string, bar: string, percentage: string }}
  */
-export function formatConfidence(confidence: number): { label: string; bar: string; percentage: string } {
+export function formatConfidence(confidence: number): {
+  label: string;
+  bar: string;
+  percentage: string;
+} {
   const pct = Math.round(confidence * 100);
   const filledBlocks = Math.round(confidence * 10);
   const bar = '█'.repeat(filledBlocks) + '░'.repeat(10 - filledBlocks);
 
   let label;
   if (confidence >= 0.85) label = 'Very high';
-  else if (confidence >= 0.70) label = 'High';
-  else if (confidence >= 0.50) label = 'Moderate';
-  else if (confidence >= 0.30) label = 'Low';
+  else if (confidence >= 0.7) label = 'High';
+  else if (confidence >= 0.5) label = 'Moderate';
+  else if (confidence >= 0.3) label = 'Low';
   else label = 'Very low';
 
   return { label, bar, percentage: `${pct}%` };
@@ -153,7 +162,11 @@ export function formatConfidence(confidence: number): { label: string; bar: stri
  * @returns {string} Reasoning sentence
  */
 // any: result/component shapes vary across strategies (capability vs solution vs anchor)
-export function strategyReasoning(method: string, result: StrategyResultLike, component: FormatterComponent = {}): string {
+export function strategyReasoning(
+  method: string,
+  result: StrategyResultLike,
+  component: FormatterComponent = {},
+): string {
   const stage = evolutionToStage(result.evolution ?? 0);
 
   const reasoningMap = {
@@ -169,11 +182,10 @@ export function strategyReasoning(method: string, result: StrategyResultLike, co
 
     'write:capacity:publication-analysis': () => {
       const bins = component.phaseDistribution?.bins;
-      const distribution = bins && bins.length > 0
-        ? bins
-            .map((b, i) => `phase${i + 1}=${b.probability.toFixed(2)}`)
-            .join(', ')
-        : 'provided distribution';
+      const distribution =
+        bins && bins.length > 0
+          ? bins.map((b, i) => `phase${i + 1}=${b.probability.toFixed(2)}`).join(', ')
+          : 'provided distribution';
       return (
         `Publication-phase analysis (${distribution}) indicates the dominant discourse ` +
         `is consistent with the **${stage.name}** stage — ${stage.descriptor}.`
@@ -196,7 +208,7 @@ export function strategyReasoning(method: string, result: StrategyResultLike, co
       `Patent CPC classification analysis positions this component in the **${stage.name}** stage ` +
       `based on patent filing patterns and technology classification codes.`,
 
-    'properties': () => buildSolutionPropertiesReasoning(result, stage),
+    properties: () => buildSolutionPropertiesReasoning(result, stage),
     'write:solution:properties': () => buildSolutionPropertiesReasoning(result, stage),
   };
 
@@ -229,18 +241,26 @@ export function strategyReasoning(method: string, result: StrategyResultLike, co
  * @returns {string} Reasoning sentence
  */
 // any: result is a SolutionEvolutionResult-like bag with optional dist/dominant fields
-function buildSolutionPropertiesReasoning(result: StrategyResultLike, stage: EvolutionStage): string {
+function buildSolutionPropertiesReasoning(
+  result: StrategyResultLike,
+  stage: EvolutionStage,
+): string {
   const propCount = result.properties?.length || 12;
   const parts = [
     `12-property Wardley evolution evaluation across ${propCount} characteristics ` +
-    `(Market, Knowledge, Perception, etc.) places this solution in the **${stage.name}** stage — ` +
-    `${stage.descriptor}.`,
+      `(Market, Knowledge, Perception, etc.) places this solution in the **${stage.name}** stage — ` +
+      `${stage.descriptor}.`,
   ];
 
   // Add phase distribution insight if available (from assembler enrichment)
   if (result.phaseDistribution) {
     const dist = result.phaseDistribution;
-    const phaseLabels: Record<string, string> = { 1: 'Genesis', 2: 'Custom', 3: 'Product', 4: 'Commodity' };
+    const phaseLabels: Record<string, string> = {
+      1: 'Genesis',
+      2: 'Custom',
+      3: 'Product',
+      4: 'Commodity',
+    };
     const nonZero = Object.entries(dist)
       .filter(([, count]) => (count as number) > 0)
       .map(([phase, count]) => `${count}× ${phaseLabels[phase]}`)
@@ -254,9 +274,7 @@ function buildSolutionPropertiesReasoning(result: StrategyResultLike, stage: Evo
   if (result.dominantPhase && result.dominantPhase.count > 0) {
     const ratio = Math.round((result.dominantPhase.count / propCount) * 100);
     if (ratio >= 50) {
-      parts.push(
-        `Dominant phase: ${result.dominantPhase.label} (${ratio}% of properties).`
-      );
+      parts.push(`Dominant phase: ${result.dominantPhase.label} (${ratio}% of properties).`);
     }
   }
 
@@ -274,7 +292,11 @@ function buildSolutionPropertiesReasoning(result: StrategyResultLike, stage: Evo
  * @returns {string} Markdown block
  */
 // any: evalResult is heterogeneous (EvolutionResult|SolutionEvolutionResult|{error}); component is loose
-export function formatStrategyResult(method: string, evalResult: StrategyResultLike, component: FormatterComponent = {}): string {
+export function formatStrategyResult(
+  method: string,
+  evalResult: StrategyResultLike,
+  component: FormatterComponent = {},
+): string {
   if (evalResult.error) {
     return `**${method}**: ⚠️ ${evalResult.error}`;
   }
@@ -291,10 +313,19 @@ export function formatStrategyResult(method: string, evalResult: StrategyResultL
   ];
 
   // Solution strategy: show per-property phase breakdown if available
-  if (evalResult.properties && Array.isArray(evalResult.properties) && evalResult.properties.length > 0) {
+  if (
+    evalResult.properties &&
+    Array.isArray(evalResult.properties) &&
+    evalResult.properties.length > 0
+  ) {
     lines.push('');
     lines.push('  Property breakdown:');
-    const phaseLabels: Record<number, string> = { 1: 'Genesis', 2: 'Custom', 3: 'Product', 4: 'Commodity' };
+    const phaseLabels: Record<number, string> = {
+      1: 'Genesis',
+      2: 'Custom',
+      3: 'Product',
+      4: 'Commodity',
+    };
     for (const prop of evalResult.properties) {
       const label = prop.label || phaseLabels[prop.phase as number] || `Phase ${prop.phase}`;
       const reasonSuffix = prop.reason ? ` — ${prop.reason}` : '';
@@ -397,7 +428,9 @@ export function formatResponse(result: any, options: any = {}): string {
         lines.push(`- **${method}**: ${ev.error}`);
       }
       lines.push('');
-      lines.push('*Try providing more parameters (certitude, ubiquity, publication proportions) or use a specific strategy.*');
+      lines.push(
+        '*Try providing more parameters (certitude, ubiquity, publication proportions) or use a specific strategy.*',
+      );
     } else {
       // At least one success
       if (compact) {
@@ -447,16 +480,20 @@ function formatSpaceName(space: string): string {
  * @param {Object} classification
  * @returns {string}
  */
-function formatReQuestioningBlock(reQuestions: string[], name: string, classification: { space: string; reason: string }): string {
+function formatReQuestioningBlock(
+  reQuestions: string[],
+  name: string,
+  classification: { space: string; reason: string },
+): string {
   const spaceLabel = classification?.space === 'social_good' ? 'social good' : 'common good';
   const lines = [
     `### ⚠️ Component Outside Economic Space`,
     '',
     `**"${name}"** has been classified as a **${spaceLabel}** — it falls outside the ` +
-    `standard Wardley Map evolution axis (Genesis → Commodity).`,
+      `standard Wardley Map evolution axis (Genesis → Commodity).`,
     '',
     `Evolution evaluation is **not applicable** for this type of component. ` +
-    `Instead, please consider the following questions to reframe your analysis:`,
+      `Instead, please consider the following questions to reframe your analysis:`,
     '',
   ];
 
@@ -467,7 +504,7 @@ function formatReQuestioningBlock(reQuestions: string[], name: string, classific
   lines.push('');
   lines.push(
     `💡 *Tip: If you meant a commodified or market version of this concept ` +
-    `(e.g., "bottled oxygen" instead of "air"), re-specify the component with its economic context.*`
+      `(e.g., "bottled oxygen" instead of "air"), re-specify the component with its economic context.*`,
   );
 
   return lines.join('\n');
@@ -519,17 +556,18 @@ function formatWardleyTypeBlock(wardleyType: any): string {
  */
 // any: routing carries diverse fields from RoutingMetadata + dispatch extensions
 function formatRoutingBlock(routing: any): string {
-  const typeLabel = routing.type === 'solution'
-    ? 'Named Solution (product/platform)'
-    : 'Abstract Capability (activity/practice)';
+  const typeLabel =
+    routing.type === 'solution'
+      ? 'Named Solution (product/platform)'
+      : 'Abstract Capability (activity/practice)';
 
   const conf = formatConfidence(routing.confidence);
 
   const methodLabels: Record<string, string> = {
     'known-solution': 'dictionary match (known solution)',
     'known-capability': 'dictionary match (known capability)',
-    'heuristic': 'naming convention heuristics',
-    'naming': 'naming convention',
+    heuristic: 'naming convention heuristics',
+    naming: 'naming convention',
     'naming+llm': 'naming + LLM semantic classification',
     'naming+web-search': 'naming + web search evidence',
     'naming+llm+web-search': 'naming + LLM + web search (full pipeline)',
@@ -544,7 +582,8 @@ function formatRoutingBlock(routing: any): string {
   // Show which strategy pipelines were dispatched
   const pipelines = [];
   if (routing.usedSolutionStrategies) pipelines.push('solution (12-property evaluation)');
-  if (routing.usedCapabilityStrategies) pipelines.push('capability (s-curve, publication, LLM, etc.)');
+  if (routing.usedCapabilityStrategies)
+    pipelines.push('capability (s-curve, publication, LLM, etc.)');
 
   if (pipelines.length > 0) {
     const modeLabel = routing.evalMode === 'parallel' ? 'parallel' : 'exclusive';
@@ -570,7 +609,11 @@ function formatRoutingBlock(routing: any): string {
  * @returns {string}
  */
 // any: successful/errors arrays mix strategy result entries; component is loose
-function formatDetailedResults(successful: Array<[string, StrategyResultLike]>, errors: Array<[string, StrategyResultLike]>, component: FormatterComponent): string {
+function formatDetailedResults(
+  successful: Array<[string, StrategyResultLike]>,
+  errors: Array<[string, StrategyResultLike]>,
+  component: FormatterComponent,
+): string {
   const lines = [];
 
   // Consensus summary (if multiple strategies)
@@ -608,7 +651,11 @@ function formatDetailedResults(successful: Array<[string, StrategyResultLike]>, 
  * @returns {string}
  */
 // any: same shapes as formatDetailedResults — compact variant
-function formatCompactResults(successful: Array<[string, StrategyResultLike]>, errors: Array<[string, StrategyResultLike]>, component: FormatterComponent): string {
+function formatCompactResults(
+  successful: Array<[string, StrategyResultLike]>,
+  errors: Array<[string, StrategyResultLike]>,
+  component: FormatterComponent,
+): string {
   const lines = [];
 
   lines.push('| Strategy | Evolution | Stage | Confidence |');
@@ -671,7 +718,7 @@ function formatConsensus(successful: Array<[string, StrategyResultLike]>): strin
   ];
 
   // Agreement assessment
-  if (spread < 0.10) {
+  if (spread < 0.1) {
     lines.push('');
     lines.push('✅ **Strong agreement** — strategies converge on a narrow range.');
   } else if (spread < 0.25) {
@@ -679,7 +726,9 @@ function formatConsensus(successful: Array<[string, StrategyResultLike]>): strin
     lines.push('🔶 **Moderate agreement** — strategies broadly agree but show some variation.');
   } else {
     lines.push('');
-    lines.push('🔴 **Low agreement** — strategies diverge significantly. Consider providing more parameters to reduce uncertainty.');
+    lines.push(
+      '🔴 **Low agreement** — strategies diverge significantly. Consider providing more parameters to reduce uncertainty.',
+    );
   }
 
   return lines.join('\n');

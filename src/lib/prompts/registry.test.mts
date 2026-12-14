@@ -63,7 +63,14 @@ describe('getPrompt — template + custom parser', () => {
   it('caches resolved prompts across calls', () => {
     setup(
       {
-        s: { default: { kind: 'template', templateFile: 't.md', variables: ['x'], parser: { kind: 'custom', id: 'p' } } },
+        s: {
+          default: {
+            kind: 'template',
+            templateFile: 't.md',
+            variables: ['x'],
+            parser: { kind: 'custom', id: 'p' },
+          },
+        },
       },
       { 't.md': '{{x}}' },
     );
@@ -77,7 +84,9 @@ describe('getPrompt — template + custom parser', () => {
 describe('getPrompt — function builder', () => {
   it('invokes the registered builder', () => {
     setup({
-      s: { default: { kind: 'function', builderId: 'myBuilder', parser: { kind: 'custom', id: 'p' } } },
+      s: {
+        default: { kind: 'function', builderId: 'myBuilder', parser: { kind: 'custom', id: 'p' } },
+      },
     });
     registerBuilder('myBuilder', (ctx) => `built from ${ctx.x}`);
     registerParser('p', () => null);
@@ -88,7 +97,13 @@ describe('getPrompt — function builder', () => {
 
   it('accepts a builder that returns a { system, user } object', () => {
     setup({
-      s: { default: { kind: 'function', builderId: 'splitBuilder', parser: { kind: 'custom', id: 'p' } } },
+      s: {
+        default: {
+          kind: 'function',
+          builderId: 'splitBuilder',
+          parser: { kind: 'custom', id: 'p' },
+        },
+      },
     });
     registerBuilder('splitBuilder', (ctx) => ({
       system: 'You are a test assistant.',
@@ -105,7 +120,9 @@ describe('getPrompt — function builder', () => {
 
   it('throws when a builder returns an invalid shape', () => {
     setup({
-      s: { default: { kind: 'function', builderId: 'badBuilder', parser: { kind: 'custom', id: 'p' } } },
+      s: {
+        default: { kind: 'function', builderId: 'badBuilder', parser: { kind: 'custom', id: 'p' } },
+      },
     });
     // any: intentionally returning a non-conforming shape to exercise validation.
     registerBuilder('badBuilder', (() => ({ oops: true })) as any);
@@ -162,10 +179,7 @@ describe('getPrompt — split template (system + user)', () => {
     );
     registerParser('p', () => null);
 
-    assert.throws(
-      () => getPrompt('s'),
-      /system file must not contain \{\{\.\.\.\}\} placeholders/,
-    );
+    assert.throws(() => getPrompt('s'), /system file must not contain \{\{\.\.\.\}\} placeholders/);
   });
 });
 
@@ -219,17 +233,35 @@ describe('getPrompt — error paths', () => {
 
   it('throws on .parse() when a custom parser is unregistered (lazy)', () => {
     setup(
-      { s: { default: { kind: 'template', templateFile: 't.md', variables: [], parser: { kind: 'custom', id: 'ghost' } } } },
+      {
+        s: {
+          default: {
+            kind: 'template',
+            templateFile: 't.md',
+            variables: [],
+            parser: { kind: 'custom', id: 'ghost' },
+          },
+        },
+      },
       { 't.md': 'x' },
     );
-    const p = getPrompt('s');  // build() does not require parser registration
+    const p = getPrompt('s'); // build() does not require parser registration
     assert.deepEqual(p.build({}), { user: 'x' });
     assert.throws(() => p.parse('response'), /parser "ghost" is not registered/);
   });
 
   it('rejects keyValue parser kind on .parse() until schema registry is wired', () => {
     setup(
-      { s: { default: { kind: 'template', templateFile: 't.md', variables: [], parser: { kind: 'keyValue', schemaId: 'X' } } } },
+      {
+        s: {
+          default: {
+            kind: 'template',
+            templateFile: 't.md',
+            variables: [],
+            parser: { kind: 'keyValue', schemaId: 'X' },
+          },
+        },
+      },
       { 't.md': 'x' },
     );
     const p = getPrompt('s');
@@ -401,7 +433,11 @@ describe('getPrompt — prompt-experiment variant substitution', () => {
     // override pair wins for the TEXT, the shipped variant entry supplies the
     // parser (trust boundary: a bundle never selects a parser id).
     const store: PromptOverrideStore = {
-      prompts: { s: { 'variant-b': { system: 'VARIANT OVERRIDE SYSTEM', user: 'Override variant {{name}}' } } },
+      prompts: {
+        s: {
+          'variant-b': { system: 'VARIANT OVERRIDE SYSTEM', user: 'Override variant {{name}}' },
+        },
+      },
       activeVariants: { s: 'variant-b' },
     };
     runWithPromptOverrides(store, () => {

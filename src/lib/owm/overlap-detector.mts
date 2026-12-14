@@ -88,7 +88,7 @@ export interface Overlap {
 function intersectionArea(a: Bbox, b: Bbox): number {
   const x1 = Math.max(a.x, b.x);
   const y1 = Math.max(a.y, b.y);
-  const x2 = Math.min(a.x + a.width,  b.x + b.width);
+  const x2 = Math.min(a.x + a.width, b.x + b.width);
   const y2 = Math.min(a.y + a.height, b.y + b.height);
   if (x2 <= x1 || y2 <= y1) return 0;
   return (x2 - x1) * (y2 - y1);
@@ -139,7 +139,7 @@ export function bboxOutsideCanvasArea(bbox: Bbox, canvas: Canvas): number {
   if (fullArea <= 0) return 0;
   const x1 = Math.max(0, bbox.x);
   const y1 = Math.max(0, bbox.y);
-  const x2 = Math.min(canvas.width,  bbox.x + bbox.width);
+  const x2 = Math.min(canvas.width, bbox.x + bbox.width);
   const y2 = Math.min(canvas.height, bbox.y + bbox.height);
   if (x2 <= x1 || y2 <= y1) return fullArea; // entirely outside
   const insideArea = (x2 - x1) * (y2 - y1);
@@ -149,21 +149,25 @@ export function bboxOutsideCanvasArea(bbox: Bbox, canvas: Canvas): number {
 // ─── Segment ↔ Rectangle ───────────────────────────────────────────────
 
 function pointInRect(px: number, py: number, r: Bbox): boolean {
-  return px >= r.x && px <= r.x + r.width
-      && py >= r.y && py <= r.y + r.height;
+  return px >= r.x && px <= r.x + r.width && py >= r.y && py <= r.y + r.height;
 }
 
 /** Standard 2D segment-segment intersection via orientation tests. */
 function segmentSegmentIntersect(
-  ax: number, ay: number, bx: number, by: number,
-  cx: number, cy: number, dx: number, dy: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
 ): boolean {
   const o1 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx);
   const o2 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
   const o3 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
   const o4 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
-  return ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0))
-      && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0));
+  return ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0));
 }
 
 /**
@@ -174,12 +178,16 @@ function segmentSegmentIntersect(
 export function segmentRectIntersects(seg: EdgeSegment, rect: Bbox): boolean {
   if (pointInRect(seg.x1, seg.y1, rect)) return true;
   if (pointInRect(seg.x2, seg.y2, rect)) return true;
-  const lx = rect.x, ty = rect.y;
-  const rx = rect.x + rect.width, by = rect.y + rect.height;
-  return segmentSegmentIntersect(seg.x1, seg.y1, seg.x2, seg.y2, lx, ty, rx, ty)
-      || segmentSegmentIntersect(seg.x1, seg.y1, seg.x2, seg.y2, rx, ty, rx, by)
-      || segmentSegmentIntersect(seg.x1, seg.y1, seg.x2, seg.y2, rx, by, lx, by)
-      || segmentSegmentIntersect(seg.x1, seg.y1, seg.x2, seg.y2, lx, by, lx, ty);
+  const lx = rect.x,
+    ty = rect.y;
+  const rx = rect.x + rect.width,
+    by = rect.y + rect.height;
+  return (
+    segmentSegmentIntersect(seg.x1, seg.y1, seg.x2, seg.y2, lx, ty, rx, ty) ||
+    segmentSegmentIntersect(seg.x1, seg.y1, seg.x2, seg.y2, rx, ty, rx, by) ||
+    segmentSegmentIntersect(seg.x1, seg.y1, seg.x2, seg.y2, rx, by, lx, by) ||
+    segmentSegmentIntersect(seg.x1, seg.y1, seg.x2, seg.y2, lx, by, lx, ty)
+  );
 }
 
 /**
@@ -190,14 +198,15 @@ export function segmentRectIntersects(seg: EdgeSegment, rect: Bbox): boolean {
 export function segmentInRectLength(seg: EdgeSegment, rect: Bbox): number {
   const dx = seg.x2 - seg.x1;
   const dy = seg.y2 - seg.y1;
-  let t0 = 0, t1 = 1;
+  let t0 = 0,
+    t1 = 1;
 
   const p = [-dx, dx, -dy, dy];
   const q = [
     seg.x1 - rect.x,
-    (rect.x + rect.width) - seg.x1,
+    rect.x + rect.width - seg.x1,
     seg.y1 - rect.y,
-    (rect.y + rect.height) - seg.y1,
+    rect.y + rect.height - seg.y1,
   ];
 
   for (let i = 0; i < 4; i++) {
@@ -332,7 +341,7 @@ export function detectAllOverlaps(geometry: SvgGeometry): Overlap[] {
       // Spacing only applies when at least one element is a label.
       if (a.kind !== 'label' && b.kind !== 'label') continue;
       // Normalise: lbl is always the label, other is the neighbour.
-      const lbl   = a.kind === 'label' ? a : b;
+      const lbl = a.kind === 'label' ? a : b;
       const other = a.kind === 'label' ? b : a;
       // Same-name pair is the label and its own component or anchor —
       // expected proximity, never a violation.
@@ -342,7 +351,8 @@ export function detectAllOverlaps(geometry: SvgGeometry): Overlap[] {
       const gap = rectGap(lbl.bbox, other.bbox);
       if (gap >= MIN_LABEL_SPACING_PX) continue;
       out.push({
-        a: lbl, b: other,
+        a: lbl,
+        b: other,
         kind: 'label-spacing',
         severity: MIN_LABEL_SPACING_PX - gap,
       });

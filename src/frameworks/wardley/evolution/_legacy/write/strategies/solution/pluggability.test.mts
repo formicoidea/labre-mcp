@@ -22,7 +22,11 @@ import {
   getSolutionStrategy,
   listSolutionStrategies,
 } from './registry.mjs';
-import { SolutionBaseStrategy, PHASE_TO_EVOLUTION, PHASE_LABELS } from './solution-base-strategy.mjs';
+import {
+  SolutionBaseStrategy,
+  PHASE_TO_EVOLUTION,
+  PHASE_LABELS,
+} from './solution-base-strategy.mjs';
 import { BaseStrategy } from '../capacity/base-strategy.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -65,7 +69,9 @@ async function test() {
   clearSolutionCache();
   const before = await loadSolutionStrategies();
   const countBefore = before.size;
-  console.log(`[1] Solution strategies before: ${countBefore} — [${[...before.keys()].join(', ') || '(none)'}]`);
+  console.log(
+    `[1] Solution strategies before: ${countBefore} — [${[...before.keys()].join(', ') || '(none)'}]`,
+  );
   assert.ok(!before.has('example-test'), 'example-test should NOT exist yet');
 
   // Step 2: Write a new strategy file (simulating "developer creates one file")
@@ -85,7 +91,10 @@ async function test() {
   assert.equal(TestCls.method, 'example-test');
   const instance = new TestCls();
   assert.ok(instance instanceof SolutionBaseStrategy, 'Must extend SolutionBaseStrategy');
-  assert.ok(instance instanceof BaseStrategy, 'Must also be instanceof BaseStrategy (contract compatibility)');
+  assert.ok(
+    instance instanceof BaseStrategy,
+    'Must also be instanceof BaseStrategy (contract compatibility)',
+  );
 
   const result = await instance.evaluate({ name: 'Test Solution' });
   assert.equal(typeof result.evolution, 'number');
@@ -99,7 +108,9 @@ async function test() {
   // Validate via both validators (contract compatibility)
   BaseStrategy.validateResult(result); // should not throw
   SolutionBaseStrategy.validateSolutionResult(result); // should not throw
-  console.log('[4] Result passes both BaseStrategy.validateResult() and SolutionBaseStrategy.validateSolutionResult()');
+  console.log(
+    '[4] Result passes both BaseStrategy.validateResult() and SolutionBaseStrategy.validateSolutionResult()',
+  );
 
   // Step 5: Verify properties array
   assert.ok(Array.isArray(result.properties), 'Result should have properties array');
@@ -130,12 +141,14 @@ async function test() {
 
   // Step 8: Verify aggregation with 12 equal-weight properties
   const fullProperties = Array.from({ length: 12 }, (_, i) =>
-    SolutionBaseStrategy.buildPropertyEvaluation(`Prop${i + 1}`, 3)
+    SolutionBaseStrategy.buildPropertyEvaluation(`Prop${i + 1}`, 3),
   );
   const fullAgg = SolutionBaseStrategy.aggregateProperties(fullProperties);
   assert.equal(fullAgg.evolution, 0.55, '12 properties all at phase 3 → evolution = 0.55');
   assert.equal(fullAgg.confidence, 0.85, 'Full coverage → confidence = 0.85');
-  console.log(`[8] Aggregation with 12 properties (all phase 3): evolution=${fullAgg.evolution}, confidence=${fullAgg.confidence}`);
+  console.log(
+    `[8] Aggregation with 12 properties (all phase 3): evolution=${fullAgg.evolution}, confidence=${fullAgg.confidence}`,
+  );
 
   // Step 9: Verify PHASE constants are exported
   assert.equal(PHASE_TO_EVOLUTION[1], 0.09);
@@ -151,12 +164,16 @@ async function test() {
   clearSolutionCache();
   const final = await loadSolutionStrategies();
   assert.ok(!final.has('example-test'), 'example-test should be gone after cleanup');
-  console.log(`[11] After cleanup: ${final.size} strategies — [${[...final.keys()].join(', ') || '(none)'}]`);
+  console.log(
+    `[11] After cleanup: ${final.size} strategies — [${[...final.keys()].join(', ') || '(none)'}]`,
+  );
 
-  console.log('\n\u2713 Solution strategy pluggability test PASSED — new strategy added and removed with zero code changes\n');
+  console.log(
+    '\n\u2713 Solution strategy pluggability test PASSED — new strategy added and removed with zero code changes\n',
+  );
 }
 
-test().catch(err => {
+test().catch((err) => {
   // Cleanup on failure
   unlink(TEMP_STRATEGY_FILE).catch(() => {});
   console.error('\n\u2717 Solution strategy pluggability test FAILED:', err.message);

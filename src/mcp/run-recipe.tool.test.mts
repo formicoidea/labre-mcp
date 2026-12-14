@@ -206,14 +206,16 @@ describe('runRecipe tool — PostHog feature-flag gate', () => {
       // payloads, prompts or user content. This recipe makes no LLM call
       // (llmCalls stays 0, no token sums) and its select step emits two
       // numeric signals harvested into quality_* metrics.
-      assert.deepEqual(
-        Object.keys(runEnd[0].properties ?? {}).sort(),
-        [
-          'degraded', 'durationMs', 'llmCalls', 'methodId',
-          'quality_selectedCount', 'quality_totalComponents',
-          'recipeRunId', 'stepId',
-        ],
-      );
+      assert.deepEqual(Object.keys(runEnd[0].properties ?? {}).sort(), [
+        'degraded',
+        'durationMs',
+        'llmCalls',
+        'methodId',
+        'quality_selectedCount',
+        'quality_totalComponents',
+        'recipeRunId',
+        'stepId',
+      ]);
       assert.equal(runEnd[0].properties?.llmCalls, 0);
       for (const key of ['quality_selectedCount', 'quality_totalComponents']) {
         assert.equal(typeof runEnd[0].properties?.[key], 'number');

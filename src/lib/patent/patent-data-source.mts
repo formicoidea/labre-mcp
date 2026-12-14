@@ -169,7 +169,6 @@ export function emptyPatentData(): PatentData {
  * @abstract
  */
 export class PatentDataSource {
-
   /**
    * Fetch raw patent data for the given CPC sub-class codes.
    *
@@ -189,9 +188,7 @@ export class PatentDataSource {
    * @throws {Error} If not implemented by subclass
    */
   async fetchByCpc(cpcCodes: string[]): Promise<PatentData> {
-    throw new Error(
-      `${this.constructor.name}.fetchByCpc() must be implemented by subclass`
-    );
+    throw new Error(`${this.constructor.name}.fetchByCpc() must be implemented by subclass`);
   }
 
   /**
@@ -209,7 +206,10 @@ export class PatentDataSource {
    *   Custom ubiquity indicator config (for toggling/reweighting)
    * @returns {Promise<IndicatorResults>} Computed indicator results for both axes
    */
-  async fetchIndicators(cpcCodes: string[], options: Record<string, unknown> = {}): Promise<IndicatorResults> {
+  async fetchIndicators(
+    cpcCodes: string[],
+    options: Record<string, unknown> = {},
+  ): Promise<IndicatorResults> {
     const patentData = await this.fetchByCpc(cpcCodes);
 
     // Lazy-load to avoid circular dependencies and keep base class lightweight
@@ -243,6 +243,6 @@ export class PatentDataSource {
 export function validatePatentData(data: unknown): { valid: boolean; errors: string[] } {
   const result = PatentDataSchema.safeParse(data);
   if (result.success) return { valid: true, errors: [] };
-  const errors = result.error.issues.map(i => `${i.path.join('.') || '(root)'}: ${i.message}`);
+  const errors = result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`);
   return { valid: false, errors };
 }

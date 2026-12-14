@@ -25,7 +25,13 @@
 
 import { BaseStrategy } from '../capacity/base-strategy.mjs';
 import { aggregatePropertyScores as _aggregatePropertyScores } from './aggregate-properties.mjs';
-import type { SolutionInput, SolutionEvolutionResult, PropertyEvaluation, WardleyPhase, PhaseLabel } from '#types/solution.mjs';
+import type {
+  SolutionInput,
+  SolutionEvolutionResult,
+  PropertyEvaluation,
+  WardleyPhase,
+  PhaseLabel,
+} from '#types/solution.mjs';
 export type { SolutionInput, SolutionEvolutionResult, PropertyEvaluation };
 
 // ─── Type Definitions ──────────────────────────────────────────────────────────
@@ -108,7 +114,6 @@ const PHASE_LABELS = {
  * existing capability evaluation pipeline.
  */
 export class SolutionBaseStrategy extends BaseStrategy {
-
   /**
    * Strategy identifier. Must be overridden by each subclass.
    * @returns {string}
@@ -176,7 +181,10 @@ export class SolutionBaseStrategy extends BaseStrategy {
    *   - evolution: weighted average of phase midpoints, rounded to 3 decimals
    *   - confidence: coverage-based confidence (proportion of properties evaluated)
    */
-  static aggregateProperties(properties: PropertyEvaluation[], options?: { mode?: string; method?: string }): { evolution: number; confidence: number } {
+  static aggregateProperties(
+    properties: PropertyEvaluation[],
+    options?: { mode?: string; method?: string },
+  ): { evolution: number; confidence: number } {
     const result = _aggregatePropertyScores(properties, options);
     return { evolution: result.evolution, confidence: result.confidence };
   }
@@ -192,7 +200,10 @@ export class SolutionBaseStrategy extends BaseStrategy {
    * @returns {import('./aggregate-properties.mjs').AggregationResult}
    */
   // any: returns the rich aggregation bag from aggregatePropertyScores (not a SolutionEvolutionResult instance)
-  static aggregatePropertiesFull(properties: PropertyEvaluation[], options?: { mode?: string; method?: string }): any {
+  static aggregatePropertiesFull(
+    properties: PropertyEvaluation[],
+    options?: { mode?: string; method?: string },
+  ): any {
     return _aggregatePropertyScores(properties, options);
   }
 
@@ -205,13 +216,17 @@ export class SolutionBaseStrategy extends BaseStrategy {
    * @param {string} [reason] - Optional reasoning
    * @returns {PropertyEvaluation}
    */
-  static buildPropertyEvaluation(property: string, phase: number, reason?: string): PropertyEvaluation {
+  static buildPropertyEvaluation(
+    property: string,
+    phase: number,
+    reason?: string,
+  ): PropertyEvaluation {
     const rounded = Math.round(Math.max(1, Math.min(4, phase))) as WardleyPhase;
     return {
       property,
       phase: rounded,
       label: SolutionBaseStrategy.phaseLabel(rounded) as PhaseLabel,
-      weight: 1 / 12,  // Default: 12 properties with equal weight
+      weight: 1 / 12, // Default: 12 properties with equal weight
       ...(reason != null && { reason }),
     };
   }
@@ -238,9 +253,7 @@ export class SolutionBaseStrategy extends BaseStrategy {
           throw new TypeError('Each property evaluation must have a non-empty property name');
         }
         if (typeof prop.phase !== 'number' || prop.phase < 1 || prop.phase > 4) {
-          throw new TypeError(
-            `Property "${prop.property}" phase must be 1–4, got ${prop.phase}`
-          );
+          throw new TypeError(`Property "${prop.property}" phase must be 1–4, got ${prop.phase}`);
         }
       }
     }

@@ -8,12 +8,12 @@
 // Successful validations are cached (default 60 s) so the DB round-trip is
 // amortized across a session; revocation takes effect within one TTL.
 
-import type { RequestContext } from "../context/request-context.mjs";
-import type { AuthMiddleware } from "./auth-middleware.mjs";
-import { AuthenticationError } from "./auth-middleware.mjs";
-import { tryExtractBearerToken } from "./jwks-auth.mjs";
+import type { RequestContext } from '../context/request-context.mjs';
+import type { AuthMiddleware } from './auth-middleware.mjs';
+import { AuthenticationError } from './auth-middleware.mjs';
+import { tryExtractBearerToken } from './jwks-auth.mjs';
 
-export const API_KEY_PREFIX = "lab_";
+export const API_KEY_PREFIX = 'lab_';
 
 /** Resolves an API key to its owner, or undefined when the key is unknown,
  *  revoked or expired. Injectable for tests. */
@@ -35,13 +35,13 @@ const DEFAULT_CACHE_TTL_MS = 60_000;
 function buildRpcValidator(supabaseUrl: string, anonKey: string): ApiKeyValidator {
   return async (apiKey: string) => {
     const response = await fetch(`${supabaseUrl}/rest/v1/rpc/validate_api_key`, {
-      method: "POST",
+      method: 'POST',
       headers: {
         apikey: anonKey,
         Authorization: `Bearer ${anonKey}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
         // The RPC lives in the labre_mcp schema, not public.
-        "Content-Profile": "labre_mcp",
+        'Content-Profile': 'labre_mcp',
       },
       body: JSON.stringify({ api_key: apiKey }),
     });
@@ -51,7 +51,7 @@ function buildRpcValidator(supabaseUrl: string, anonKey: string): ApiKeyValidato
     // unknown: PostgREST response is untrusted input — narrowed field by field.
     const rows = (await response.json()) as Array<{ user_id?: unknown }>;
     const userId = rows?.[0]?.user_id;
-    return typeof userId === "string" ? { userId } : undefined;
+    return typeof userId === 'string' ? { userId } : undefined;
   };
 }
 
@@ -65,14 +65,14 @@ export function buildApiKeyAuthMiddleware(options: ApiKeyAuthOptions): AuthMiddl
   return {
     async authenticate(headers, context): Promise<RequestContext> {
       const token = tryExtractBearerToken(headers);
-      if (!token) throw new AuthenticationError("missing or malformed authorization header");
+      if (!token) throw new AuthenticationError('missing or malformed authorization header');
       if (!token.startsWith(API_KEY_PREFIX)) {
-        throw new AuthenticationError("bearer is not an API key");
+        throw new AuthenticationError('bearer is not an API key');
       }
 
       const cached = cache.get(token);
       if (cached && cached.until > Date.now()) {
-        return { ...context, auth: { userId: cached.userId, source: "api-key" } };
+        return { ...context, auth: { userId: cached.userId, source: 'api-key' } };
       }
       cache.delete(token);
 
@@ -85,12 +85,12 @@ export function buildApiKeyAuthMiddleware(options: ApiKeyAuthOptions): AuthMiddl
           `api key validation failed: ${err instanceof Error ? err.message : String(err)}`,
         );
       }
-      if (!owner) throw new AuthenticationError("unknown, revoked or expired api key");
+      if (!owner) throw new AuthenticationError('unknown, revoked or expired api key');
 
       cache.set(token, { userId: owner.userId, until: Date.now() + ttlMs });
       // Provenance (issue #33): a lab_ key resolves a userId but is NOT a JWT
       // — no token is threaded (it cannot pass RLS) and the source says so.
-      return { ...context, auth: { userId: owner.userId, source: "api-key" } };
+      return { ...context, auth: { userId: owner.userId, source: 'api-key' } };
     },
   };
 }

@@ -10,11 +10,11 @@
 // themselves at boot. CP4-CP6 will migrate the existing 5 tools to this
 // registry; CP3 ships with the registry empty (or holding only smoke tools).
 
-import { createRequire } from "node:module";
-import type { RequestContext } from "../context/request-context.mjs";
-import { type JsonRpcRequest, type JsonRpcResponse, JsonRpcErrorCode } from "./json-rpc.schema.mjs";
-import { withMcpDegradation } from "#lib/degradation/index.mjs";
-import type { Degradable } from "#lib/degradation/types.mjs";
+import { createRequire } from 'node:module';
+import type { RequestContext } from '../context/request-context.mjs';
+import { type JsonRpcRequest, type JsonRpcResponse, JsonRpcErrorCode } from './json-rpc.schema.mjs';
+import { withMcpDegradation } from '#lib/degradation/index.mjs';
+import type { Degradable } from '#lib/degradation/types.mjs';
 
 export interface ToolDefinition {
   name: string;
@@ -25,7 +25,7 @@ export interface ToolDefinition {
 }
 
 interface TextContentBlock {
-  type: "text";
+  type: 'text';
   text: string;
 }
 
@@ -44,7 +44,7 @@ export class ToolRegistry {
     this.map.set(tool.name, tool);
   }
 
-  list(): Array<Pick<ToolDefinition, "name" | "description" | "inputSchema">> {
+  list(): Array<Pick<ToolDefinition, 'name' | 'description' | 'inputSchema'>> {
     return [...this.map.values()].map(({ name, description, inputSchema }) => ({
       name,
       description,
@@ -62,10 +62,10 @@ export class ToolRegistry {
 // Read at module load — the allowed exception to hard rule #20 (import.meta.url,
 // not cwd). Path resolves to the package root in both dev (src/) and dist/.
 // any: require() of package.json is untyped; we read a single field.
-const pkg = createRequire(import.meta.url)("../../../package.json") as { version: string };
+const pkg = createRequire(import.meta.url)('../../../package.json') as { version: string };
 
 export const SERVER_INFO = {
-  name: "labre-mcp",
+  name: 'labre-mcp',
   version: pkg.version,
 };
 
@@ -75,7 +75,7 @@ const SERVER_CAPABILITIES = {
   // Claude Code chat channel (`notifications/claude/channel`) — see
   // src/lib/mcp-notifications.mts. Declare them so strict clients process them.
   logging: {},
-  experimental: { "claude/channel": {} },
+  experimental: { 'claude/channel': {} },
 };
 
 export interface DispatchOptions {
@@ -89,30 +89,34 @@ export async function dispatch(options: DispatchOptions): Promise<JsonRpcRespons
   const id = request.id ?? null;
 
   // Notifications (no id) — one-way, no response.
-  if (request.method.startsWith("notifications/")) {
+  if (request.method.startsWith('notifications/')) {
     return null;
   }
 
   try {
     switch (request.method) {
-      case "initialize":
+      case 'initialize':
         return success(id, {
-          protocolVersion: "2024-11-05",
+          protocolVersion: '2024-11-05',
           serverInfo: SERVER_INFO,
           capabilities: SERVER_CAPABILITIES,
         });
 
-      case "ping":
+      case 'ping':
         return success(id, {});
 
-      case "tools/list":
+      case 'tools/list':
         return success(id, { tools: tools.list() });
 
-      case "tools/call": {
+      case 'tools/call': {
         // any: params validated below
         const params = (request.params as { name?: string; arguments?: unknown }) ?? {};
-        if (!params.name || typeof params.name !== "string") {
-          return error(id, JsonRpcErrorCode.InvalidParams, "tools/call requires a 'name' string parameter");
+        if (!params.name || typeof params.name !== 'string') {
+          return error(
+            id,
+            JsonRpcErrorCode.InvalidParams,
+            "tools/call requires a 'name' string parameter",
+          );
         }
         const tool = tools.get(params.name);
         if (!tool) {
@@ -137,12 +141,12 @@ export async function dispatch(options: DispatchOptions): Promise<JsonRpcRespons
 }
 
 function success(id: string | number | null, result: unknown): JsonRpcResponse {
-  return { jsonrpc: "2.0", id, result };
+  return { jsonrpc: '2.0', id, result };
 }
 
 function toCallToolResult<T>(degradable: Degradable<T>): CallToolResult {
   return {
-    content: [{ type: "text", text: JSON.stringify(degradable) }],
+    content: [{ type: 'text', text: JSON.stringify(degradable) }],
     structuredContent: degradable,
   };
 }
@@ -153,5 +157,5 @@ function error(
   message: string,
   data?: unknown,
 ): JsonRpcResponse {
-  return { jsonrpc: "2.0", id, error: { code, message, data } };
+  return { jsonrpc: '2.0', id, error: { code, message, data } };
 }

@@ -59,13 +59,13 @@ const HEADER_KEY_ALIASES: Record<string, string> = {
   contexte: 'context',
   objectif: 'objective',
   portee: 'scope',
-  'portée': 'scope',
+  portée: 'scope',
   perimetre: 'scope',
-  'périmètre': 'scope',
+  périmètre: 'scope',
   temporalite: 'temporality',
-  'temporalité': 'temporality',
+  temporalité: 'temporality',
   granularite: 'granularity',
-  'granularité': 'granularity',
+  granularité: 'granularity',
   livrables: 'deliverables',
 };
 
@@ -84,9 +84,8 @@ function headerToPurposeContext(
   header: Record<string, string>,
   warnings: string[],
 ): PurposeContext {
-  const temporality = header.temporality !== undefined
-    ? TemporalitySchema.safeParse(header.temporality)
-    : undefined;
+  const temporality =
+    header.temporality !== undefined ? TemporalitySchema.safeParse(header.temporality) : undefined;
   if (temporality !== undefined && !temporality.success) {
     warnings.push(
       `header temporality "${header.temporality}" is not past|present|future; defaulted to present`,
@@ -99,7 +98,12 @@ function headerToPurposeContext(
     ...(header.granularity !== undefined ? { granularity: header.granularity } : {}),
     ...(temporality?.success ? { temporality: temporality.data } : {}),
     ...(header.deliverables !== undefined
-      ? { deliverables: header.deliverables.split(',').map((d) => d.trim()).filter(Boolean) }
+      ? {
+          deliverables: header.deliverables
+            .split(',')
+            .map((d) => d.trim())
+            .filter(Boolean),
+        }
       : {}),
   });
 }
@@ -124,7 +128,10 @@ function decodeComponentName(owmName: string): string {
   if (name.length >= 2 && name.startsWith('"') && name.endsWith('"')) {
     name = name.slice(1, -1);
   }
-  return name.replace(/\s*\\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  return name
+    .replace(/\s*\\n\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 // Keywords the vendored Converter has NO extraction strategy for — the LINES are
@@ -197,7 +204,9 @@ function toCanonicalMap(owm: UnifiedWardleyMap, dsl: string, warnings: string[])
   // to detect an explicit `label [dx, dy]`) when the source has no `/* … */`.
   const lineNumbersTrustworthy = !dsl.includes('/*');
   if (!lineNumbersTrustworthy) {
-    warnings.push('source contains block comments; explicit `label [dx, dy]` offsets were not lifted');
+    warnings.push(
+      'source contains block comments; explicit `label [dx, dy]` offsets were not lifted',
+    );
   }
 
   // Restore declaration order: the parser splits anchors and components into two
@@ -236,7 +245,9 @@ function toCanonicalMap(owm: UnifiedWardleyMap, dsl: string, warnings: string[])
 
     // Links reference components by their RAW (formatted) declaration spelling.
     if (idByOwmName.has(el.name)) {
-      warnings.push(`duplicate component name "${el.name}"; links resolve to the first declaration`);
+      warnings.push(
+        `duplicate component name "${el.name}"; links resolve to the first declaration`,
+      );
     } else {
       idByOwmName.set(el.name, id);
     }
@@ -252,11 +263,15 @@ function toCanonicalMap(owm: UnifiedWardleyMap, dsl: string, warnings: string[])
     // decorator, `(market|ecosystem)` → the canonical subtype of the same name.
     const activeMethods = METHOD_DECORATORS.filter((d) => el.decorators?.[d] === true);
     if (activeMethods.length > 1) {
-      warnings.push(`component "${name}": multiple method decorators; keeping (${activeMethods[0]})`);
+      warnings.push(
+        `component "${name}": multiple method decorators; keeping (${activeMethods[0]})`,
+      );
     }
     const activeSubtypes = SUBTYPE_DECORATORS.filter((d) => el.decorators?.[d] === true);
     if (activeSubtypes.length > 1) {
-      warnings.push(`component "${name}": both (market) and (ecosystem); keeping (${activeSubtypes[0]})`);
+      warnings.push(
+        `component "${name}": both (market) and (ecosystem); keeping (${activeSubtypes[0]})`,
+      );
     }
 
     const evolveTarget = evolveByName.get(el.name);
@@ -270,8 +285,7 @@ function toCanonicalMap(owm: UnifiedWardleyMap, dsl: string, warnings: string[])
     // The canonical schema forbids a subtype on an `anchor` and restricts a
     // `pipeline` to {functional, userNeed, solution}, so the projection only
     // applies to a plain component — otherwise the map would not re-validate.
-    const subtype =
-      el.type !== 'anchor' && !hasPipeline ? activeSubtypes[0] : undefined;
+    const subtype = el.type !== 'anchor' && !hasPipeline ? activeSubtypes[0] : undefined;
     if (activeSubtypes.length > 0 && subtype === undefined) {
       warnings.push(
         `component "${name}": (${activeSubtypes[0]}) dropped (canonical ${el.type === 'anchor' ? 'anchor' : 'pipeline'} carries no such subtype)`,
@@ -281,9 +295,7 @@ function toCanonicalMap(owm: UnifiedWardleyMap, dsl: string, warnings: string[])
       id,
       label: {
         name,
-        ...(hasExplicitLabel && el.label
-          ? { position: { dx: el.label.x, dy: el.label.y } }
-          : {}),
+        ...(hasExplicitLabel && el.label ? { position: { dx: el.label.x, dy: el.label.y } } : {}),
       },
       // OWM `submap` never reaches here (own bucket); anchors keep their type,
       // a `pipeline`-decorated component becomes the canonical `pipeline` type
@@ -336,10 +348,12 @@ function toCanonicalMap(owm: UnifiedWardleyMap, dsl: string, warnings: string[])
 
   // `evolve`/`pipeline` lines naming an undeclared component carry intent we drop.
   for (const name of evolveByName.keys()) {
-    if (!idByOwmName.has(name)) warnings.push(`\`evolve ${name}\` dropped: not a declared component`);
+    if (!idByOwmName.has(name))
+      warnings.push(`\`evolve ${name}\` dropped: not a declared component`);
   }
   for (const name of pipelineByName.keys()) {
-    if (!idByOwmName.has(name)) warnings.push(`\`pipeline ${name}\` dropped: not a declared component`);
+    if (!idByOwmName.has(name))
+      warnings.push(`\`pipeline ${name}\` dropped: not a declared component`);
   }
 
   const relations: Array<{ id: string; consumer: string; supplier: string }> = [];
@@ -349,8 +363,15 @@ function toCanonicalMap(owm: UnifiedWardleyMap, dsl: string, warnings: string[])
     // leaves it set. Those carry a temporal or flow semantic the canonical
     // Relation cannot express, and reducing them to a present-tense DependsOn
     // would invent a dependency (and duplicate an existing one), so drop them.
-    if (link.flow === true || link.future === true || link.past === true || link.flowValue !== undefined) {
-      warnings.push(`link "${link.start}" -> "${link.end}" dropped: flow/future/past variants have no canonical projection`);
+    if (
+      link.flow === true ||
+      link.future === true ||
+      link.past === true ||
+      link.flowValue !== undefined
+    ) {
+      warnings.push(
+        `link "${link.start}" -> "${link.end}" dropped: flow/future/past variants have no canonical projection`,
+      );
       continue;
     }
     if (link.context !== undefined) {
@@ -390,7 +411,9 @@ function toCanonicalMap(owm: UnifiedWardleyMap, dsl: string, warnings: string[])
   for (const keyword of UNPARSED_KEYWORDS) {
     const hits = rawLines.filter((l) => l.trim().startsWith(`${keyword} `)).length;
     if (hits > 0) {
-      warnings.push(`${hits} \`${keyword}\` line(s) ignored: unsupported by the vendored OWM parser`);
+      warnings.push(
+        `${hits} \`${keyword}\` line(s) ignored: unsupported by the vendored OWM parser`,
+      );
     }
   }
 
@@ -453,9 +476,9 @@ export class RenderWardleyMapOwmParseDslStrategy extends BaseStrategy<
         const passthrough = WardleyMapSchema.safeParse(withoutRenderConfig(upstreamMap));
         if (passthrough.success) {
           const rc = readRenderConfig(upstreamMap);
-          const map = (rc !== undefined
-            ? { ...passthrough.data, renderConfig: rc }
-            : passthrough.data) as WardleyMap;
+          const map = (
+            rc !== undefined ? { ...passthrough.data, renderConfig: rc } : passthrough.data
+          ) as WardleyMap;
           return {
             signals: [
               { name: 'input-valid', value: true, source: 'computed', capturedAt },
@@ -515,7 +538,12 @@ export class RenderWardleyMapOwmParseDslStrategy extends BaseStrategy<
         { name: 'dslBytes', value: dsl.length, source: 'user-input', capturedAt },
         { name: 'componentCount', value: map.components.length, source: 'computed', capturedAt },
         { name: 'relationCount', value: map.relations.length, source: 'computed', capturedAt },
-        { name: 'headerKeyCount', value: Object.keys(header).length, source: 'computed', capturedAt },
+        {
+          name: 'headerKeyCount',
+          value: Object.keys(header).length,
+          source: 'computed',
+          capturedAt,
+        },
       ],
       reasoning: [],
       insights: warnings.map((text) => ({ text, by: METHOD_ID, type: 'other' as const })),

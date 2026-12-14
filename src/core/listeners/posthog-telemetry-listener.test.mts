@@ -96,14 +96,8 @@ describe('attachPostHogTelemetry — variant attribution', () => {
     // PostHog-native experiment attribution: one $feature/ key per variant, keyed
     // via promptExperimentFlagKey (mcp-prompt-<strategyId>), value = variant name.
     for (const captured of [runEnd, stepErr]) {
-      assert.equal(
-        captured.properties?.['$feature/mcp-prompt-identify-capability'],
-        'variant-b',
-      );
-      assert.equal(
-        captured.properties?.['$feature/mcp-prompt-cpc-mapper'],
-        'variant-a',
-      );
+      assert.equal(captured.properties?.['$feature/mcp-prompt-identify-capability'], 'variant-b');
+      assert.equal(captured.properties?.['$feature/mcp-prompt-cpc-mapper'], 'variant-a');
       assert.equal(featureKeys(captured.properties).length, 2);
       // Metadata keys still present alongside the attribution props.
       assert.equal(captured.properties?.recipeRunId, 'run-1');
@@ -123,10 +117,13 @@ describe('attachPostHogTelemetry — variant attribution', () => {
     for (const captured of flags.captured) {
       assert.equal(featureKeys(captured.properties).length, 0);
       // Exactly the metadata keys — byte-identical to the pre-attribution shape.
-      assert.deepEqual(
-        Object.keys(captured.properties ?? {}).sort(),
-        ['degraded', 'durationMs', 'methodId', 'recipeRunId', 'stepId'],
-      );
+      assert.deepEqual(Object.keys(captured.properties ?? {}).sort(), [
+        'degraded',
+        'durationMs',
+        'methodId',
+        'recipeRunId',
+        'stepId',
+      ]);
       assertNoPromptLikeValues(captured.properties);
     }
   });

@@ -37,7 +37,7 @@ import type { LLMCall } from '#types/llm.mjs';
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 /** Confidence threshold: if naming heuristics reach this, skip LLM fallback */
-const NAMING_CONFIDENCE_THRESHOLD = 0.90;
+const NAMING_CONFIDENCE_THRESHOLD = 0.9;
 
 /** Classification values */
 export const CLASSIFICATION = {
@@ -63,89 +63,277 @@ export const CLASSIFICATION = {
 
 const KNOWN_SOLUTIONS = new Set([
   // Cloud platforms
-  'aws', 'amazon web services', 'azure', 'microsoft azure', 'gcp',
-  'google cloud', 'google cloud platform', 'heroku', 'digitalocean',
-  'linode', 'vultr', 'oracle cloud', 'ibm cloud', 'alibaba cloud',
-  'cloudflare', 'vercel', 'netlify', 'railway', 'fly.io', 'render',
+  'aws',
+  'amazon web services',
+  'azure',
+  'microsoft azure',
+  'gcp',
+  'google cloud',
+  'google cloud platform',
+  'heroku',
+  'digitalocean',
+  'linode',
+  'vultr',
+  'oracle cloud',
+  'ibm cloud',
+  'alibaba cloud',
+  'cloudflare',
+  'vercel',
+  'netlify',
+  'railway',
+  'fly.io',
+  'render',
 
   // Container / orchestration
-  'kubernetes', 'k8s', 'docker', 'openshift', 'rancher', 'nomad',
-  'docker swarm', 'amazon ecs', 'amazon eks', 'azure aks', 'gke',
-  'google kubernetes engine', 'podman',
+  'kubernetes',
+  'k8s',
+  'docker',
+  'openshift',
+  'rancher',
+  'nomad',
+  'docker swarm',
+  'amazon ecs',
+  'amazon eks',
+  'azure aks',
+  'gke',
+  'google kubernetes engine',
+  'podman',
 
   // Databases
-  'postgresql', 'postgres', 'mysql', 'mariadb', 'mongodb', 'redis',
-  'elasticsearch', 'opensearch', 'cassandra', 'dynamodb', 'cosmosdb',
-  'cockroachdb', 'neo4j', 'couchdb', 'influxdb', 'timescaledb',
-  'supabase', 'firebase', 'planetscale', 'neon', 'sqlite',
-  'oracle database', 'sql server', 'microsoft sql server', 'snowflake',
-  'bigquery', 'redshift', 'databricks', 'clickhouse',
+  'postgresql',
+  'postgres',
+  'mysql',
+  'mariadb',
+  'mongodb',
+  'redis',
+  'elasticsearch',
+  'opensearch',
+  'cassandra',
+  'dynamodb',
+  'cosmosdb',
+  'cockroachdb',
+  'neo4j',
+  'couchdb',
+  'influxdb',
+  'timescaledb',
+  'supabase',
+  'firebase',
+  'planetscale',
+  'neon',
+  'sqlite',
+  'oracle database',
+  'sql server',
+  'microsoft sql server',
+  'snowflake',
+  'bigquery',
+  'redshift',
+  'databricks',
+  'clickhouse',
 
   // CRM / ERP / Business solutions
-  'salesforce', 'hubspot', 'zoho', 'sap', 'sap erp', 'sap s/4hana',
-  'oracle erp', 'netsuite', 'dynamics 365', 'microsoft dynamics',
-  'workday', 'servicenow', 'zendesk', 'freshdesk', 'jira',
-  'monday.com', 'asana', 'trello', 'notion', 'clickup', 'airtable',
-  'pipedrive', 'insightly',
+  'salesforce',
+  'hubspot',
+  'zoho',
+  'sap',
+  'sap erp',
+  'sap s/4hana',
+  'oracle erp',
+  'netsuite',
+  'dynamics 365',
+  'microsoft dynamics',
+  'workday',
+  'servicenow',
+  'zendesk',
+  'freshdesk',
+  'jira',
+  'monday.com',
+  'asana',
+  'trello',
+  'notion',
+  'clickup',
+  'airtable',
+  'pipedrive',
+  'insightly',
 
   // CI/CD / DevOps
-  'jenkins', 'github actions', 'gitlab ci', 'circleci', 'travis ci',
-  'teamcity', 'bamboo', 'argo cd', 'spinnaker', 'tekton',
-  'terraform', 'pulumi', 'ansible', 'puppet', 'chef', 'saltstack',
-  'packer', 'vagrant', 'helm', 'flux',
+  'jenkins',
+  'github actions',
+  'gitlab ci',
+  'circleci',
+  'travis ci',
+  'teamcity',
+  'bamboo',
+  'argo cd',
+  'spinnaker',
+  'tekton',
+  'terraform',
+  'pulumi',
+  'ansible',
+  'puppet',
+  'chef',
+  'saltstack',
+  'packer',
+  'vagrant',
+  'helm',
+  'flux',
 
   // Messaging / streaming
-  'kafka', 'apache kafka', 'rabbitmq', 'amazon sqs', 'amazon sns',
-  'azure service bus', 'google pub/sub', 'nats', 'pulsar',
-  'apache pulsar', 'activemq', 'zeromq',
+  'kafka',
+  'apache kafka',
+  'rabbitmq',
+  'amazon sqs',
+  'amazon sns',
+  'azure service bus',
+  'google pub/sub',
+  'nats',
+  'pulsar',
+  'apache pulsar',
+  'activemq',
+  'zeromq',
 
   // Monitoring / observability
-  'datadog', 'new relic', 'splunk', 'grafana', 'prometheus',
-  'elastic apm', 'dynatrace', 'pagerduty', 'opsgenie',
-  'sentry', 'honeycomb', 'lightstep',
+  'datadog',
+  'new relic',
+  'splunk',
+  'grafana',
+  'prometheus',
+  'elastic apm',
+  'dynatrace',
+  'pagerduty',
+  'opsgenie',
+  'sentry',
+  'honeycomb',
+  'lightstep',
 
   // AI / ML platforms
-  'openai', 'chatgpt', 'gpt-4', 'claude', 'anthropic', 'gemini',
-  'bard', 'copilot', 'github copilot', 'hugging face', 'sagemaker',
-  'vertex ai', 'azure ml', 'mlflow', 'wandb', 'comet',
-  'langchain', 'llamaindex',
+  'openai',
+  'chatgpt',
+  'gpt-4',
+  'claude',
+  'anthropic',
+  'gemini',
+  'bard',
+  'copilot',
+  'github copilot',
+  'hugging face',
+  'sagemaker',
+  'vertex ai',
+  'azure ml',
+  'mlflow',
+  'wandb',
+  'comet',
+  'langchain',
+  'llamaindex',
 
   // Communication / collaboration
-  'slack', 'microsoft teams', 'zoom', 'discord', 'telegram',
-  'twilio', 'sendgrid', 'mailchimp', 'intercom', 'drift',
+  'slack',
+  'microsoft teams',
+  'zoom',
+  'discord',
+  'telegram',
+  'twilio',
+  'sendgrid',
+  'mailchimp',
+  'intercom',
+  'drift',
 
   // Web frameworks / runtimes (as solutions)
-  'react', 'angular', 'vue', 'vue.js', 'next.js', 'nextjs',
-  'nuxt', 'nuxt.js', 'svelte', 'sveltekit', 'remix',
-  'node.js', 'nodejs', 'deno', 'bun',
-  'spring boot', 'django', 'rails', 'ruby on rails',
-  'laravel', 'flask', 'fastapi', 'express', 'express.js',
-  'nest.js', 'nestjs',
+  'react',
+  'angular',
+  'vue',
+  'vue.js',
+  'next.js',
+  'nextjs',
+  'nuxt',
+  'nuxt.js',
+  'svelte',
+  'sveltekit',
+  'remix',
+  'node.js',
+  'nodejs',
+  'deno',
+  'bun',
+  'spring boot',
+  'django',
+  'rails',
+  'ruby on rails',
+  'laravel',
+  'flask',
+  'fastapi',
+  'express',
+  'express.js',
+  'nest.js',
+  'nestjs',
 
   // Security
-  'okta', 'auth0', 'keycloak', 'vault', 'hashicorp vault',
-  'cloudflare waf', 'crowdstrike', 'palo alto', 'fortinet',
-  'snyk', 'sonarqube', 'checkmarx', 'veracode',
+  'okta',
+  'auth0',
+  'keycloak',
+  'vault',
+  'hashicorp vault',
+  'cloudflare waf',
+  'crowdstrike',
+  'palo alto',
+  'fortinet',
+  'snyk',
+  'sonarqube',
+  'checkmarx',
+  'veracode',
 
   // CDN / edge
-  'cloudflare cdn', 'akamai', 'fastly', 'cloudfront',
-  'azure cdn', 'bunny cdn',
+  'cloudflare cdn',
+  'akamai',
+  'fastly',
+  'cloudfront',
+  'azure cdn',
+  'bunny cdn',
 
   // Payment / fintech
-  'stripe', 'paypal', 'adyen', 'square', 'braintree', 'plaid',
+  'stripe',
+  'paypal',
+  'adyen',
+  'square',
+  'braintree',
+  'plaid',
 
   // Content / CMS
-  'wordpress', 'contentful', 'strapi', 'sanity', 'ghost',
-  'drupal', 'shopify', 'magento', 'woocommerce', 'bigcommerce',
+  'wordpress',
+  'contentful',
+  'strapi',
+  'sanity',
+  'ghost',
+  'drupal',
+  'shopify',
+  'magento',
+  'woocommerce',
+  'bigcommerce',
 
   // Version control / code
-  'github', 'gitlab', 'bitbucket', 'git', 'svn', 'perforce',
+  'github',
+  'gitlab',
+  'bitbucket',
+  'git',
+  'svn',
+  'perforce',
 
   // Misc enterprise
-  'tableau', 'power bi', 'looker', 'metabase', 'amplitude',
-  'mixpanel', 'segment', 'mparticle', 'rudderstack',
-  'confluence', 'sharepoint', 'box', 'dropbox',
-  'vmware', 'vsphere', 'hyper-v', 'proxmox',
+  'tableau',
+  'power bi',
+  'looker',
+  'metabase',
+  'amplitude',
+  'mixpanel',
+  'segment',
+  'mparticle',
+  'rudderstack',
+  'confluence',
+  'sharepoint',
+  'box',
+  'dropbox',
+  'vmware',
+  'vsphere',
+  'hyper-v',
+  'proxmox',
 ]);
 
 // ─── Naming Convention Patterns ───────────────────────────────────────────────
@@ -160,19 +348,31 @@ const SOLUTION_INDICATORS = [
   { pattern: /\d+(\.\d+)*/, weight: 0.25, reason: 'contains version number' },
 
   // Registered trademark signals
-  { pattern: /[A-Z][a-z]+[A-Z]/, weight: 0.30, reason: 'camelCase product name (e.g. JavaScript, PostgreSQL)' },
+  {
+    pattern: /[A-Z][a-z]+[A-Z]/,
+    weight: 0.3,
+    reason: 'camelCase product name (e.g. JavaScript, PostgreSQL)',
+  },
 
   // Trademark/registered symbols
-  { pattern: /[®™©]/, weight: 0.40, reason: 'contains trademark symbol' },
+  { pattern: /[®™©]/, weight: 0.4, reason: 'contains trademark symbol' },
 
   // "by <company>" pattern
-  { pattern: /\bby\s+[A-Z]/i, weight: 0.20, reason: 'contains "by <Company>" attribution' },
+  { pattern: /\bby\s+[A-Z]/i, weight: 0.2, reason: 'contains "by <Company>" attribution' },
 
   // Known vendor suffixes (IO, AI, Cloud, Hub, Lab, etc.)
-  { pattern: /\.(io|ai|com|cloud|dev|app|js|ts|py|rb|go|rs)$/i, weight: 0.30, reason: 'has product domain suffix' },
+  {
+    pattern: /\.(io|ai|com|cloud|dev|app|js|ts|py|rb|go|rs)$/i,
+    weight: 0.3,
+    reason: 'has product domain suffix',
+  },
 
   // Abbreviation-style names (all caps, 2-5 chars): AWS, GCP, EKS, etc.
-  { pattern: /^[A-Z]{2,5}$/, weight: 0.15, reason: 'uppercase abbreviation (potential product acronym)' },
+  {
+    pattern: /^[A-Z]{2,5}$/,
+    weight: 0.15,
+    reason: 'uppercase abbreviation (potential product acronym)',
+  },
 ];
 
 /**
@@ -181,19 +381,38 @@ const SOLUTION_INDICATORS = [
  */
 const CAPABILITY_INDICATORS = [
   // Starts with infinitive verb (activity nature)
-  { pattern: /^(manage|orchestrate|automate|process|handle|deliver|provide|build|create|monitor|analyze|store|compute|deploy|serve|route|transform|integrate|authenticate|authorize)\b/i, weight: 0.35, reason: 'starts with activity verb' },
+  {
+    pattern:
+      /^(manage|orchestrate|automate|process|handle|deliver|provide|build|create|monitor|analyze|store|compute|deploy|serve|route|transform|integrate|authenticate|authorize)\b/i,
+    weight: 0.35,
+    reason: 'starts with activity verb',
+  },
 
   // "how to" pattern (practice nature)
   { pattern: /^how\s+to\b/i, weight: 0.45, reason: '"how to" practice pattern' },
 
   // Contains generic capability words
-  { pattern: /\b(management|orchestration|automation|storage|processing|analytics|monitoring|security|authentication|authorization|networking|messaging|caching|logging|deployment|provisioning|scheduling|load.?balancing|service.?discovery)\b/i, weight: 0.30, reason: 'contains generic capability term' },
+  {
+    pattern:
+      /\b(management|orchestration|automation|storage|processing|analytics|monitoring|security|authentication|authorization|networking|messaging|caching|logging|deployment|provisioning|scheduling|load.?balancing|service.?discovery)\b/i,
+    weight: 0.3,
+    reason: 'contains generic capability term',
+  },
 
   // "technical expertise" or "interpersonal skills" (knowledge nature)
-  { pattern: /\b(expertise|skills|know-how|knowledge|competence|proficiency)\b/i, weight: 0.35, reason: 'knowledge/skills nature indicator' },
+  {
+    pattern: /\b(expertise|skills|know-how|knowledge|competence|proficiency)\b/i,
+    weight: 0.35,
+    reason: 'knowledge/skills nature indicator',
+  },
 
   // Abstract nouns without branding
-  { pattern: /\b(data|information|intelligence|insights|metrics|coordinates|temperature|rate|ratio|index)\b/i, weight: 0.20, reason: 'abstract data nature indicator' },
+  {
+    pattern:
+      /\b(data|information|intelligence|insights|metrics|coordinates|temperature|rate|ratio|index)\b/i,
+    weight: 0.2,
+    reason: 'abstract data nature indicator',
+  },
 ];
 
 // ─── Naming Convention Detection ──────────────────────────────────────────────
@@ -209,7 +428,10 @@ const CAPABILITY_INDICATORS = [
  * @param {string} [options.context] - Additional context (boosts confidence if consistent)
  * @returns {SolutionDetectionResult}
  */
-export function classifySolutionNaming(name: string, options: { description?: string; context?: string } = {}): ComponentTypeDetection {
+export function classifySolutionNaming(
+  name: string,
+  options: { description?: string; context?: string } = {},
+): ComponentTypeDetection {
   const trimmed = (name || '').trim();
   if (!trimmed) {
     return {
@@ -236,7 +458,11 @@ export function classifySolutionNaming(name: string, options: { description?: st
 
   // Check partial matches (e.g. "SAP S/4HANA" contains "sap")
   for (const known of KNOWN_SOLUTIONS) {
-    if (known.length >= 3 && normalized.includes(known) && known.length >= normalized.length * 0.5) {
+    if (
+      known.length >= 3 &&
+      normalized.includes(known) &&
+      known.length >= normalized.length * 0.5
+    ) {
       return {
         classification: CLASSIFICATION.SOLUTION,
         confidence: 0.92,
@@ -274,7 +500,9 @@ export function classifySolutionNaming(name: string, options: { description?: st
   const context = (options.context || '').toLowerCase();
   if (context) {
     // Context mentioning vendor/product/platform reinforces solution
-    if (/\b(vendor|product|platform|provider|service|tool|software|saas|paas|iaas)\b/.test(context)) {
+    if (
+      /\b(vendor|product|platform|provider|service|tool|software|saas|paas|iaas)\b/.test(context)
+    ) {
       solutionScore += 0.15;
       solutionReasons.push('context mentions vendor/product/platform');
     }
@@ -293,7 +521,7 @@ export function classifySolutionNaming(name: string, options: { description?: st
     // No strong signals — uncertain, needs LLM fallback
     return {
       classification: CLASSIFICATION.CAPABILITY,
-      confidence: 0.50,
+      confidence: 0.5,
       method: 'naming',
       reasoning: `No strong naming convention signals for "${trimmed}" — uncertain classification`,
       isSolution: false,
@@ -307,7 +535,7 @@ export function classifySolutionNaming(name: string, options: { description?: st
   // Scale from 0.55 (barely dominant) to 0.89 (strongly dominant pattern match)
   const dominanceRatio = dominantScore / totalScore;
   const rawConfidence = 0.55 + (dominanceRatio - 0.5) * 0.68;
-  const confidence = Math.round(Math.min(0.89, Math.max(0.50, rawConfidence)) * 100) / 100;
+  const confidence = Math.round(Math.min(0.89, Math.max(0.5, rawConfidence)) * 100) / 100;
 
   const reasons = isSolution ? solutionReasons : capabilityReasons;
 
@@ -345,7 +573,11 @@ export function classifySolutionNaming(name: string, options: { description?: st
  * @param {string} [options.context] - Additional context about the component
  * @returns {Promise<SolutionDetectionResult>}
  */
-export async function classifySolutionLLM(name: string, llmCall: LLMCall, options: { description?: string; context?: string } = {}): Promise<ComponentTypeDetection> {
+export async function classifySolutionLLM(
+  name: string,
+  llmCall: LLMCall,
+  options: { description?: string; context?: string } = {},
+): Promise<ComponentTypeDetection> {
   const trimmed = (name || '').trim();
 
   if (!trimmed) {
@@ -362,9 +594,7 @@ export async function classifySolutionLLM(name: string, llmCall: LLMCall, option
     throw new Error('classifySolutionLLM requires an llmCall function');
   }
 
-  const contextLine = options.context
-    ? `Context: ${options.context}`
-    : 'Context: (none provided)';
+  const contextLine = options.context ? `Context: ${options.context}` : 'Context: (none provided)';
 
   const p = getPrompt('solution-classification');
   const built = p.build({ name: trimmed, context_line: contextLine });
@@ -374,7 +604,10 @@ export async function classifySolutionLLM(name: string, llmCall: LLMCall, option
   const response = await llmCall(built.user, undefined, { systemPrompt: built.system });
   const result = p.parse(response, trimmed);
 
-  logDebug('detectSolution', `LLM result for "${trimmed}": ${result.classification} (confidence=${result.confidence})`);
+  logDebug(
+    'detectSolution',
+    `LLM result for "${trimmed}": ${result.classification} (confidence=${result.confidence})`,
+  );
 
   return result;
 }
@@ -404,7 +637,7 @@ export function parseLLMClassificationResponse(text: string, name: string) {
     if (hasSolution && !hasCapability) {
       return {
         classification: CLASSIFICATION.SOLUTION,
-        confidence: 0.60,
+        confidence: 0.6,
         method: 'llm',
         reasoning: `LLM response suggested solution but format was non-standard for "${name}"`,
         isSolution: true,
@@ -413,7 +646,7 @@ export function parseLLMClassificationResponse(text: string, name: string) {
     if (hasCapability && !hasSolution) {
       return {
         classification: CLASSIFICATION.CAPABILITY,
-        confidence: 0.60,
+        confidence: 0.6,
         method: 'llm',
         reasoning: `LLM response suggested capability but format was non-standard for "${name}"`,
         isSolution: false,
@@ -423,20 +656,20 @@ export function parseLLMClassificationResponse(text: string, name: string) {
     // Truly unparseable — default to capability with low confidence
     return {
       classification: CLASSIFICATION.CAPABILITY,
-      confidence: 0.40,
+      confidence: 0.4,
       method: 'llm',
       reasoning: `Could not parse LLM classification response for "${name}"`,
       isSolution: false,
     };
   }
 
-  const classification = classValue === 'solution'
-    ? CLASSIFICATION.SOLUTION
-    : CLASSIFICATION.CAPABILITY;
+  const classification =
+    classValue === 'solution' ? CLASSIFICATION.SOLUTION : CLASSIFICATION.CAPABILITY;
 
-  const confidence = raw.confidence !== undefined
-    ? Math.round(Math.max(0, Math.min(1, parseFloat(raw.confidence))) * 100) / 100
-    : 0.70;
+  const confidence =
+    raw.confidence !== undefined
+      ? Math.round(Math.max(0, Math.min(1, parseFloat(raw.confidence))) * 100) / 100
+      : 0.7;
 
   const reasoning = raw.reasoning ?? `LLM classified "${name}" as ${classification}`;
 
@@ -463,13 +696,25 @@ export function parseLLMClassificationResponse(text: string, name: string) {
  *   heuristics are uncertain, returns the uncertain naming result.
  * @returns {Promise<SolutionDetectionResult>}
  */
-export async function detectSolution(name: string, options: { description?: string; context?: string; llmCall?: LLMCall; useLlmFallback?: boolean; useWebSearch?: boolean } = {}): Promise<ComponentTypeDetection> {
+export async function detectSolution(
+  name: string,
+  options: {
+    description?: string;
+    context?: string;
+    llmCall?: LLMCall;
+    useLlmFallback?: boolean;
+    useWebSearch?: boolean;
+  } = {},
+): Promise<ComponentTypeDetection> {
   const TOOL = 'detectSolution';
 
   // Tier 1: Naming convention heuristics
   const namingResult = classifySolutionNaming(name, options);
 
-  logDebug(TOOL, `Naming result for "${name}": ${namingResult.classification} (confidence=${namingResult.confidence})`);
+  logDebug(
+    TOOL,
+    `Naming result for "${name}": ${namingResult.classification} (confidence=${namingResult.confidence})`,
+  );
 
   // If confidence >= threshold, return immediately (no LLM cost)
   if (namingResult.confidence >= NAMING_CONFIDENCE_THRESHOLD) {
@@ -490,9 +735,10 @@ export async function detectSolution(name: string, options: { description?: stri
     // If both agree, boost confidence; if they disagree, trust LLM but lower confidence
     if (namingResult.classification === llmResult.classification) {
       // Agreement: boost confidence (average + bonus)
-      const combined = Math.round(
-        Math.min(0.98, (namingResult.confidence + llmResult.confidence) / 2 + 0.10) * 100
-      ) / 100;
+      const combined =
+        Math.round(
+          Math.min(0.98, (namingResult.confidence + llmResult.confidence) / 2 + 0.1) * 100,
+        ) / 100;
 
       return {
         classification: llmResult.classification,
@@ -504,9 +750,8 @@ export async function detectSolution(name: string, options: { description?: stri
     }
 
     // Disagreement: trust LLM (more semantically aware), but signal lower confidence
-    const disagreementConfidence = Math.round(
-      Math.max(0.50, llmResult.confidence - 0.10) * 100
-    ) / 100;
+    const disagreementConfidence =
+      Math.round(Math.max(0.5, llmResult.confidence - 0.1) * 100) / 100;
 
     return {
       classification: llmResult.classification,
@@ -517,7 +762,10 @@ export async function detectSolution(name: string, options: { description?: stri
     };
   } catch (err) {
     // LLM failed — fall back to naming result
-    logDebug(TOOL, `LLM fallback failed for "${name}": ${toErrorMessage(err)} — using naming result`);
+    logDebug(
+      TOOL,
+      `LLM fallback failed for "${name}": ${toErrorMessage(err)} — using naming result`,
+    );
     return {
       ...namingResult,
       reasoning: `${namingResult.reasoning} (LLM fallback unavailable: ${toErrorMessage(err)})`,

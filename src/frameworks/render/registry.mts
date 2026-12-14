@@ -16,9 +16,7 @@ import { RenderWardleyMapOwmEmitDslStrategy } from './wardley-map/owm/emit/dsl.m
 import { RenderWardleyMapOwmParseDslStrategy } from './wardley-map/owm/parse/dsl.mjs';
 import { RenderWardleyMapTextLintStrategy } from './wardley-map/text/lint/default.mjs';
 
-export function registerRenderStrategies(
-  registry: StrategyRegistry<BaseStrategy>,
-): void {
+export function registerRenderStrategies(registry: StrategyRegistry<BaseStrategy>): void {
   registry.register(
     RenderWardleyMapImageEmitPngStrategy.method,
     RenderWardleyMapImageEmitPngStrategy,
@@ -35,16 +33,10 @@ export function registerRenderStrategies(
     RenderWardleyMapImageParseSvgStrategy.method,
     RenderWardleyMapImageParseSvgStrategy,
   );
-  registry.register(
-    RenderWardleyMapOwmEmitDslStrategy.method,
-    RenderWardleyMapOwmEmitDslStrategy,
-  );
+  registry.register(RenderWardleyMapOwmEmitDslStrategy.method, RenderWardleyMapOwmEmitDslStrategy);
   registry.register(
     RenderWardleyMapOwmParseDslStrategy.method,
     RenderWardleyMapOwmParseDslStrategy,
   );
-  registry.register(
-    RenderWardleyMapTextLintStrategy.method,
-    RenderWardleyMapTextLintStrategy,
-  );
+  registry.register(RenderWardleyMapTextLintStrategy.method, RenderWardleyMapTextLintStrategy);
 }

@@ -4,7 +4,12 @@ import { RenderWardleyMapOwmEmitDslStrategy } from './dsl.mjs';
 import { WardleyMapSchema } from '#schemas/wardley-map.schema.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 
-const ctx: RequestContext = { projectId: 'p', projectRoot: '/tmp/p', sessionId: 's', domain: 'render' };
+const ctx: RequestContext = {
+  projectId: 'p',
+  projectRoot: '/tmp/p',
+  sessionId: 's',
+  domain: 'render',
+};
 
 const emit = new RenderWardleyMapOwmEmitDslStrategy();
 
@@ -44,8 +49,18 @@ describe('render:wardley-map:owm:emit:dsl (real, deterministic)', () => {
     const extremes = WardleyMapSchema.parse({
       title: 'Extremes',
       components: [
-        { id: 'top', label: { name: 'Top' }, type: 'component', position: { evolution: { scalar: 0 }, visibility: { scalar: 0 } } },
-        { id: 'bottom', label: { name: 'Bottom' }, type: 'component', position: { evolution: { scalar: 1 }, visibility: { scalar: 1 } } },
+        {
+          id: 'top',
+          label: { name: 'Top' },
+          type: 'component',
+          position: { evolution: { scalar: 0 }, visibility: { scalar: 0 } },
+        },
+        {
+          id: 'bottom',
+          label: { name: 'Bottom' },
+          type: 'component',
+          position: { evolution: { scalar: 1 }, visibility: { scalar: 1 } },
+        },
       ],
       relations: [],
     });
@@ -58,8 +73,18 @@ describe('render:wardley-map:owm:emit:dsl (real, deterministic)', () => {
     const wordy = WardleyMapSchema.parse({
       title: 'Wordy',
       components: [
-        { id: 'a', label: { name: 'Accept card payments on the checkout page' }, type: 'anchor', position: { evolution: { scalar: 0.2 }, visibility: { scalar: 0.1 } } },
-        { id: 'b', label: { name: 'Card Network' }, type: 'component', position: { evolution: { scalar: 0.9 }, visibility: { scalar: 0.8 } } },
+        {
+          id: 'a',
+          label: { name: 'Accept card payments on the checkout page' },
+          type: 'anchor',
+          position: { evolution: { scalar: 0.2 }, visibility: { scalar: 0.1 } },
+        },
+        {
+          id: 'b',
+          label: { name: 'Card Network' },
+          type: 'component',
+          position: { evolution: { scalar: 0.9 }, visibility: { scalar: 0.8 } },
+        },
       ],
       relations: [{ id: 'rel-1', consumer: 'a', supplier: 'b' }],
     });
@@ -199,18 +224,28 @@ describe('render:wardley-map:owm:emit:dsl (real, deterministic)', () => {
   });
 
   it('refuses evolve companion lines the vendored grammar would misread (B1/B2)', async () => {
-    const mkMap = (name: string, evoTarget: number) => WardleyMapSchema.parse({
-      title: 'Guard',
-      components: [
-        { id: 'http', label: { name: 'HTTP' }, type: 'component', position: { evolution: { scalar: 0.2 }, visibility: { scalar: 0.5 } } },
-        {
-          id: 'target', label: { name }, type: 'component',
-          position: { evolution: { scalar: 0.4 }, visibility: { scalar: 0.6 } },
-          evolvesTo: [{ position: { evolution: { scalar: evoTarget }, visibility: { scalar: 0.6 } } }],
-        },
-      ],
-      relations: [],
-    });
+    const mkMap = (name: string, evoTarget: number) =>
+      WardleyMapSchema.parse({
+        title: 'Guard',
+        components: [
+          {
+            id: 'http',
+            label: { name: 'HTTP' },
+            type: 'component',
+            position: { evolution: { scalar: 0.2 }, visibility: { scalar: 0.5 } },
+          },
+          {
+            id: 'target',
+            label: { name },
+            type: 'component',
+            position: { evolution: { scalar: 0.4 }, visibility: { scalar: 0.6 } },
+            evolvesTo: [
+              { position: { evolution: { scalar: evoTarget }, visibility: { scalar: 0.6 } } },
+            ],
+          },
+        ],
+        relations: [],
+      });
 
     // B1: a decimal embedded in the name would rebind the evolve to "HTTP".
     const decimal = await emit.evaluate(mkMap('HTTP 1.1 Gateway', 0.8), ctx);
@@ -233,9 +268,16 @@ describe('render:wardley-map:owm:emit:dsl (real, deterministic)', () => {
       context: '',
       components: [
         {
-          id: 'a', label: { name: 'A' }, type: 'component',
+          id: 'a',
+          label: { name: 'A' },
+          type: 'component',
           position: { evolution: { scalar: 0.3 }, visibility: { scalar: 0.4 } },
-          evolvesTo: [{ position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.4 } }, evolveType: 'forced' }],
+          evolvesTo: [
+            {
+              position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.4 } },
+              evolveType: 'forced',
+            },
+          ],
         },
       ],
       relations: [],
@@ -250,7 +292,14 @@ describe('render:wardley-map:owm:emit:dsl (real, deterministic)', () => {
   it('drops a custom phase nomenclature that is not exactly 4 labels (B3)', async () => {
     const base = WardleyMapSchema.parse({ title: 'T', components: [], relations: [] });
     const out = await emit.evaluate(
-      { ...base, renderConfig: { style: { background: { phases: { default: { labels: [{ text: 'A' }, { text: 'B' }] } } } } } },
+      {
+        ...base,
+        renderConfig: {
+          style: {
+            background: { phases: { default: { labels: [{ text: 'A' }, { text: 'B' }] } } },
+          },
+        },
+      },
       ctx,
     );
     assert.ok(!out.result.dsl.includes('evolution '), out.result.dsl);
@@ -261,7 +310,12 @@ describe('render:wardley-map:owm:emit:dsl (real, deterministic)', () => {
     const map = WardleyMapSchema.parse({
       title: 'T',
       components: [
-        { id: 'x', label: { name: 'inertia dampener' }, type: 'component', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } } },
+        {
+          id: 'x',
+          label: { name: 'inertia dampener' },
+          type: 'component',
+          position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } },
+        },
       ],
       relations: [],
     });
@@ -281,7 +335,12 @@ describe('render:wardley-map:owm:emit:dsl (real, deterministic)', () => {
     const huge = WardleyMapSchema.parse({
       title: 'Huge',
       components: [
-        { id: 'x', label: { name: 'x'.repeat(501) }, type: 'component', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } } },
+        {
+          id: 'x',
+          label: { name: 'x'.repeat(501) },
+          type: 'component',
+          position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } },
+        },
       ],
       relations: [],
     });

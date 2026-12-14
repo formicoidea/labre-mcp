@@ -30,12 +30,12 @@
 //     mode, where the issuer check is optional; an unknown issuer's token
 //     cannot carry a valid signature and still gets its 401 there.)
 
-import { decodeJwt } from "jose";
-import type { RequestContext } from "../context/request-context.mjs";
-import type { AuthMiddleware } from "./auth-middleware.mjs";
-import { AuthenticationError } from "./auth-middleware.mjs";
-import { buildJwksAuthMiddleware, extractBearerToken, type JwksAuthOptions } from "./jwks-auth.mjs";
-import { buildSupabaseAuthMiddleware, type SupabaseAuthOptions } from "./supabase-auth.mjs";
+import { decodeJwt } from 'jose';
+import type { RequestContext } from '../context/request-context.mjs';
+import type { AuthMiddleware } from './auth-middleware.mjs';
+import { AuthenticationError } from './auth-middleware.mjs';
+import { buildJwksAuthMiddleware, extractBearerToken, type JwksAuthOptions } from './jwks-auth.mjs';
+import { buildSupabaseAuthMiddleware, type SupabaseAuthOptions } from './supabase-auth.mjs';
 
 export interface MultiIssuerAuthOptions {
   /** The Supabase issuer's config — same shape the single `supabase` mode
@@ -46,7 +46,7 @@ export interface MultiIssuerAuthOptions {
    *  `issuer` (AUTH_ISSUER) is optional as today, but when set it also
    *  becomes the STRICT routing key: any other non-Supabase iss → 401
    *  without ever touching a JWKS. */
-  oidc: Omit<JwksAuthOptions, "source">;
+  oidc: Omit<JwksAuthOptions, 'source'>;
 }
 
 /** The `iss` claim Supabase Auth mints, derived from the project URL. */
@@ -55,7 +55,7 @@ export interface MultiIssuerAuthOptions {
 // and silently route EVERY Supabase JWT to the OIDC branch — a total (if
 // fail-closed) auth outage for the app population. Availability hardening.
 export function supabaseIssuerOf(supabaseUrl: string): string {
-  return `${supabaseUrl.replace(/\/+$/, "")}/auth/v1`;
+  return `${supabaseUrl.replace(/\/+$/, '')}/auth/v1`;
 }
 
 export function buildMultiIssuerAuthMiddleware(options: MultiIssuerAuthOptions): AuthMiddleware {
@@ -64,7 +64,7 @@ export function buildMultiIssuerAuthMiddleware(options: MultiIssuerAuthOptions):
   // their own provenance (source 'supabase' / 'oidc') and thread the verified
   // raw bearer for RLS pass-through exactly as in single-issuer modes.
   const supabase = buildSupabaseAuthMiddleware(options.supabase);
-  const oidc = buildJwksAuthMiddleware({ ...options.oidc, source: "oidc" });
+  const oidc = buildJwksAuthMiddleware({ ...options.oidc, source: 'oidc' });
 
   return {
     async authenticate(headers, context): Promise<RequestContext> {
@@ -76,10 +76,10 @@ export function buildMultiIssuerAuthMiddleware(options: MultiIssuerAuthOptions):
       try {
         iss = decodeJwt(token).iss;
       } catch {
-        throw new AuthenticationError("bearer is not a decodable JWT (multi-issuer routing)");
+        throw new AuthenticationError('bearer is not a decodable JWT (multi-issuer routing)');
       }
-      if (typeof iss !== "string" || iss.length === 0) {
-        throw new AuthenticationError("token has no iss claim (multi-issuer routing requires one)");
+      if (typeof iss !== 'string' || iss.length === 0) {
+        throw new AuthenticationError('token has no iss claim (multi-issuer routing requires one)');
       }
 
       if (iss === supabaseIssuer) {

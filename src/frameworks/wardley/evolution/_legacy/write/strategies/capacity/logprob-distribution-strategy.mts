@@ -15,10 +15,7 @@
 import { BaseStrategy } from './base-strategy.mjs';
 import type { ComponentInput, EvolutionResult } from '#types/evolution.mjs';
 import { PHASE_CENTROIDS, phase4Distribution } from '#schemas/inputs.schema.mjs';
-import {
-  centroidEvolution,
-  entropyConfidence,
-} from '#lib/phase-distribution.mjs';
+import { centroidEvolution, entropyConfidence } from '#lib/phase-distribution.mjs';
 import { getPrompt } from '#lib/prompts/registry.mjs';
 
 const PHASE_NAMES = ['phase1', 'phase2', 'phase3', 'phase4'] as const;
@@ -36,7 +33,9 @@ interface LogprobEntry {
  * Matches tokens that contain or are contained by a phase name (lowercased).
  * Throws when no token matches a phase, or when none discriminates.
  */
-function extractPhaseProbabilities(logprobs: LogprobEntry[] | null | undefined): Record<PhaseName, number> {
+function extractPhaseProbabilities(
+  logprobs: LogprobEntry[] | null | undefined,
+): Record<PhaseName, number> {
   const phaseLogprobs: Record<PhaseName, number> = {
     phase1: -Infinity,
     phase2: -Infinity,
@@ -61,16 +60,18 @@ function extractPhaseProbabilities(logprobs: LogprobEntry[] | null | undefined):
   // "Phase") pins the four pooled logprobs to one value: no discrimination.
   const pooled = Object.values(phaseLogprobs);
   const tokens = () => (logprobs ?? []).map((e) => JSON.stringify(e.token)).join(', ');
-  if (pooled.every(lp => lp === -Infinity)) {
-    throw new Error(`LogprobDistributionStrategy: no phase token among the alternatives: ${tokens()}`);
+  if (pooled.every((lp) => lp === -Infinity)) {
+    throw new Error(
+      `LogprobDistributionStrategy: no phase token among the alternatives: ${tokens()}`,
+    );
   }
-  if (pooled.every(lp => lp === pooled[0])) {
-    throw new Error(`LogprobDistributionStrategy: no alternative discriminates between the phases: ${tokens()}`);
+  if (pooled.every((lp) => lp === pooled[0])) {
+    throw new Error(
+      `LogprobDistributionStrategy: no alternative discriminates between the phases: ${tokens()}`,
+    );
   }
 
-  const maxLp = Math.max(
-    ...Object.values(phaseLogprobs).filter(v => v > -Infinity),
-  );
+  const maxLp = Math.max(...Object.values(phaseLogprobs).filter((v) => v > -Infinity));
   const expValues: Record<PhaseName, number> = { phase1: 0, phase2: 0, phase3: 0, phase4: 0 };
   let sumExp = 0;
   for (const phase of PHASE_NAMES) {
@@ -140,22 +141,21 @@ export class LogprobDistributionStrategy extends BaseStrategy {
       );
     }
 
-    const { text, logprobs } = await this._llmLogprobCall(built.user, undefined, { systemPrompt: built.system });
+    const { text, logprobs } = await this._llmLogprobCall(built.user, undefined, {
+      systemPrompt: built.system,
+    });
 
     // Without logprobs this method has no signal: the former text fallback
     // (0.85 on the phase named in the reply) is a weaker method that answered
     // under this one's name. It throws now, as in the benchmark port.
     if (!logprobs || logprobs.length === 0) {
-      throw new Error(`LogprobDistributionStrategy: the provider returned no logprobs — this method has no signal without them (reply: ${(text ?? '').slice(0, 100)})`);
+      throw new Error(
+        `LogprobDistributionStrategy: the provider returned no logprobs — this method has no signal without them (reply: ${(text ?? '').slice(0, 100)})`,
+      );
     }
     const probs = extractPhaseProbabilities(logprobs);
 
-    const distribution = phase4Distribution(
-      probs.phase1,
-      probs.phase2,
-      probs.phase3,
-      probs.phase4,
-    );
+    const distribution = phase4Distribution(probs.phase1, probs.phase2, probs.phase3, probs.phase4);
 
     const result = {
       evolution: centroidEvolution(distribution),
@@ -176,16 +176,17 @@ export { extractPhaseProbabilities, PHASE_CENTROIDS };
 // Wraps the legacy `LogprobDistributionStrategy` in the core BaseStrategy
 // contract (StrategyResult shape, 5-segment methodId).
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import { getStrategyLogprobLLM } from '#lib/llm/registry.mjs';
 
-const NEW_METHOD_ID_LOGPROB = 'wardley:map:climate:position-functional-in-evolution:logprob-distribution';
+const NEW_METHOD_ID_LOGPROB =
+  'wardley:map:climate:position-functional-in-evolution:logprob-distribution';
 
-export class LogprobDistributionStrategyCore extends CoreBaseStrategy<ComponentInput, EvolutionResult> {
+export class LogprobDistributionStrategyCore extends CoreBaseStrategy<
+  ComponentInput,
+  EvolutionResult
+> {
   private readonly _llmLogprobCall: import('#types/llm.mjs').LogprobLLMCall | null;
 
   constructor(options: { llmLogprobCall?: import('#types/llm.mjs').LogprobLLMCall } = {}) {
@@ -204,7 +205,7 @@ export class LogprobDistributionStrategyCore extends CoreBaseStrategy<ComponentI
     const llmLogprobCall = this._llmLogprobCall ?? getStrategyLogprobLLM('logprob-distribution');
     const legacy = new LogprobDistributionStrategy({ llmLogprobCall });
     // any: legacy result carries trace[0].distribution = PhaseDistribution
-    const result = await legacy.evaluate(component) as EvolutionResult & {
+    const result = (await legacy.evaluate(component)) as EvolutionResult & {
       trace?: Array<{ distribution?: Record<string, number> }>;
     };
     const wrapped: EvolutionResult = { ...result, method: NEW_METHOD_ID_LOGPROB };
@@ -217,7 +218,14 @@ export class LogprobDistributionStrategyCore extends CoreBaseStrategy<ComponentI
         ? [{ name: 'context', value: component.context, source: 'user-input' as const, capturedAt }]
         : []),
       ...(distribution
-        ? [{ name: 'distribution', value: distribution, source: 'llm-internal' as const, capturedAt }]
+        ? [
+            {
+              name: 'distribution',
+              value: distribution,
+              source: 'llm-internal' as const,
+              capturedAt,
+            },
+          ]
         : []),
     ];
     // Peak phase + concentration insight: which phase carries the most mass?
@@ -225,12 +233,14 @@ export class LogprobDistributionStrategyCore extends CoreBaseStrategy<ComponentI
     if (distribution) {
       const entries = Object.entries(distribution);
       const peak = entries.reduce((a, b) => (b[1] > a[1] ? b : a));
-      insights = [{
-        text: `Peak phase: ${peak[0]} with probability ${peak[1].toFixed(3)} (confidence ${result.confidence.toFixed(3)} from distribution entropy)`,
-        by: NEW_METHOD_ID_LOGPROB,
-        type: 'cluster' as const,
-        confidence: result.confidence,
-      }];
+      insights = [
+        {
+          text: `Peak phase: ${peak[0]} with probability ${peak[1].toFixed(3)} (confidence ${result.confidence.toFixed(3)} from distribution entropy)`,
+          by: NEW_METHOD_ID_LOGPROB,
+          type: 'cluster' as const,
+          confidence: result.confidence,
+        },
+      ];
     }
     return {
       signals,

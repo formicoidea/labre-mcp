@@ -462,9 +462,7 @@ function parseWardleySvg(svg: string): ParseOutcome {
   }
   const { nodes, merged } = mergeConcentricDecorations(rawNodes);
   if (merged > 0) {
-    warnings.push(
-      `${merged} concentric decoration(s) (method indicator?) merged into their node`,
-    );
+    warnings.push(`${merged} concentric decoration(s) (method indicator?) merged into their node`);
   }
 
   // Labels, in the same map order (both layers walk ctx.nodes).
@@ -511,8 +509,12 @@ function parseWardleySvg(svg: string): ParseOutcome {
       label: { name },
       type: node.type,
       position: {
-        evolution: { scalar: roundScalar((node.cx - projection.x0) / (projection.x1 - projection.x0)) },
-        visibility: { scalar: roundScalar((node.cy - projection.y0) / (projection.y1 - projection.y0)) },
+        evolution: {
+          scalar: roundScalar((node.cx - projection.x0) / (projection.x1 - projection.x0)),
+        },
+        visibility: {
+          scalar: roundScalar((node.cy - projection.y0) / (projection.y1 - projection.y0)),
+        },
       },
     };
   });
@@ -606,7 +608,12 @@ export class RenderWardleyMapImageParseSvgStrategy extends BaseStrategy<
 
     const signals: StrategyResult<RenderWardleyMapImageParseSvgResult>['signals'] = [
       { name: 'input-valid', value: true, source: 'computed', capturedAt },
-      { name: 'componentCount', value: map?.components.length ?? 0, source: 'computed', capturedAt },
+      {
+        name: 'componentCount',
+        value: map?.components.length ?? 0,
+        source: 'computed',
+        capturedAt,
+      },
       { name: 'relationCount', value: map?.relations.length ?? 0, source: 'computed', capturedAt },
     ];
 

@@ -12,16 +12,16 @@
 // Everything else — boot logs, health checks, stray console output — is routed
 // to stderr so it never corrupts the JSON-RPC stream.
 
-import { fileURLToPath } from "node:url";
-import { createInterface } from "node:readline";
-import { dispatch, type ToolRegistry } from "./mcp-handler.mjs";
-import { JsonRpcRequestSchema, type JsonRpcResponse } from "./json-rpc.schema.mjs";
-import { extractContext } from "./context-extractor.mjs";
-import { noopAuthMiddleware, type AuthMiddleware } from "./auth-middleware.mjs";
-import { buildBootRegistry } from "./boot-tool-registry.mjs";
-import { buildStrategyRegistry } from "./strategy-registry-boot.mjs";
-import { registerBootHealthChecks } from "./boot-health-checks.mjs";
-import { runAllHealthChecks } from "#lib/degradation/index.mjs";
+import { fileURLToPath } from 'node:url';
+import { createInterface } from 'node:readline';
+import { dispatch, type ToolRegistry } from './mcp-handler.mjs';
+import { JsonRpcRequestSchema, type JsonRpcResponse } from './json-rpc.schema.mjs';
+import { extractContext } from './context-extractor.mjs';
+import { noopAuthMiddleware, type AuthMiddleware } from './auth-middleware.mjs';
+import { buildBootRegistry } from './boot-tool-registry.mjs';
+import { buildStrategyRegistry } from './strategy-registry-boot.mjs';
+import { registerBootHealthChecks } from './boot-health-checks.mjs';
+import { runAllHealthChecks } from '#lib/degradation/index.mjs';
 
 export interface StdioDeps {
   tools: ToolRegistry;
@@ -34,10 +34,7 @@ export interface StdioDeps {
  * Parse/validation failures resolve to a JSON-RPC error envelope (id: null)
  * rather than throwing, so the read loop never breaks on malformed input.
  */
-export async function handleLine(
-  line: string,
-  deps: StdioDeps,
-): Promise<JsonRpcResponse | null> {
+export async function handleLine(line: string, deps: StdioDeps): Promise<JsonRpcResponse | null> {
   const trimmed = line.trim();
   if (!trimmed) return null;
 
@@ -45,15 +42,15 @@ export async function handleLine(
   try {
     body = JSON.parse(trimmed);
   } catch {
-    return { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } };
+    return { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } };
   }
 
   const parsed = JsonRpcRequestSchema.safeParse(body);
   if (!parsed.success) {
     return {
-      jsonrpc: "2.0",
+      jsonrpc: '2.0',
       id: null,
-      error: { code: -32600, message: "Invalid Request", data: parsed.error.issues },
+      error: { code: -32600, message: 'Invalid Request', data: parsed.error.issues },
     };
   }
 
@@ -63,14 +60,14 @@ export async function handleLine(
 }
 
 function writeMessage(message: JsonRpcResponse): void {
-  process.stdout.write(JSON.stringify(message) + "\n");
+  process.stdout.write(JSON.stringify(message) + '\n');
 }
 
 async function main(): Promise<void> {
   // Guard the protocol channel: redirect any stray console.* writes to stderr.
   // Intentional protocol writes go through process.stdout.write directly
   // (here and in mcp-notifications.mts) and are unaffected.
-  console.log = (...args: unknown[]) => process.stderr.write(args.map(String).join(" ") + "\n");
+  console.log = (...args: unknown[]) => process.stderr.write(args.map(String).join(' ') + '\n');
   console.info = console.log;
   console.debug = console.log;
 
@@ -81,7 +78,12 @@ async function main(): Promise<void> {
     `[labre-mcp] stdio transport ready (newline-delimited JSON-RPC on stdin/stdout)\n`,
   );
   process.stderr.write(
-    `[labre-mcp] Tools registered: ${tools.list().map((t) => t.name).join(", ") || "(none)"}\n`,
+    `[labre-mcp] Tools registered: ${
+      tools
+        .list()
+        .map((t) => t.name)
+        .join(', ') || '(none)'
+    }\n`,
   );
   process.stderr.write(`[labre-mcp] Strategies registered: ${strategies.size()}\n`);
 
@@ -89,12 +91,12 @@ async function main(): Promise<void> {
   registerBootHealthChecks();
   const healthEvents = await runAllHealthChecks();
   if (healthEvents.length === 0) {
-    process.stderr.write("[labre-mcp] Health checks: all dependencies ready\n");
+    process.stderr.write('[labre-mcp] Health checks: all dependencies ready\n');
   } else {
     process.stderr.write(
       `[labre-mcp] Health checks — ${healthEvents.length} dependency(ies) degraded:\n${healthEvents
         .map((e) => `  - ${e.source}: ${e.reason}`)
-        .join("\n")}\n`,
+        .join('\n')}\n`,
     );
   }
 

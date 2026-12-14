@@ -14,10 +14,7 @@
 //
 // All distances are pixel-space inside the cli-owm canvas.
 
-import type {
-  PositionedValueChain,
-  PositionedComponent,
-} from '#types/value-chain.mjs';
+import type { PositionedValueChain, PositionedComponent } from '#types/value-chain.mjs';
 import type { EmitOwmOptions } from '../emit/emit-owm.mjs';
 import {
   LABEL_CHAR_WIDTH,
@@ -32,10 +29,7 @@ import {
   DEFAULT_MAP_WIDTH,
   DEFAULT_MAP_HEIGHT,
 } from '#lib/owm/analytical-geometry.mjs';
-import {
-  detectAllOverlaps,
-  type Overlap,
-} from '#lib/owm/overlap-detector.mjs';
+import { detectAllOverlaps, type Overlap } from '#lib/owm/overlap-detector.mjs';
 
 // ─── Constants ──────────────────────────────────────────────────────────
 
@@ -84,17 +78,17 @@ export const SIM_COMPONENT_ITERATIONS = 30;
 export const COMPONENT_HOME_ATTRACTION = 2.0;
 /** Tolerance band around the LLM-proposed `xHint`. Mirrors
  *  `BAND_HALF` from adjust-x. */
-const NORM_BAND_HALF = 0.10;
+const NORM_BAND_HALF = 0.1;
 /** Strict gap (in normalised Y units) preserved between a parent and
  *  a child after clamping. Mirrors `EDGE_MIN_GAP` from
  *  compute-visibility. */
 const NORM_EDGE_GAP_Y = 0.01;
 /** Global X / Y bounds (normalised) — match the canvas envelope used
  *  by compute-visibility and adjust-x. */
-const NORM_LEFT_BOUND  = 0.10;
-const NORM_RIGHT_BOUND = 0.90;
-const NORM_Y_MIN       = 0.10;
-const NORM_Y_MAX       = 0.95;
+const NORM_LEFT_BOUND = 0.1;
+const NORM_RIGHT_BOUND = 0.9;
+const NORM_Y_MIN = 0.1;
+const NORM_Y_MAX = 0.95;
 /** Maximum number of clamp passes per iteration when resolving link
  *  Y-direction conflicts on a chain. Five is enough for typical
  *  Wardley DAGs. */
@@ -142,13 +136,15 @@ interface LabelParticle {
 
 /** Distance from a 2D point to the closest point on a segment. */
 function pointSegmentDistance(
-  px: number, py: number,
+  px: number,
+  py: number,
   seg: EdgeSegment,
 ): { closestX: number; closestY: number; distance: number } {
   const dx = seg.x2 - seg.x1;
   const dy = seg.y2 - seg.y1;
   const lenSq = dx * dx + dy * dy;
-  const t = lenSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - seg.x1) * dx + (py - seg.y1) * dy) / lenSq));
+  const t =
+    lenSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - seg.x1) * dx + (py - seg.y1) * dy) / lenSq));
   const closestX = seg.x1 + t * dx;
   const closestY = seg.y1 + t * dy;
   const ex = px - closestX;
@@ -183,7 +179,7 @@ export function simulateLabels(
   const maxIter = options?.iterations ?? SIM_LABEL_ITERATIONS;
   const geometry = computeGeometry(chain, emitOpts);
 
-  const mapWidth  = emitOpts.size?.width  ?? DEFAULT_MAP_WIDTH;
+  const mapWidth = emitOpts.size?.width ?? DEFAULT_MAP_WIDTH;
   const mapHeight = emitOpts.size?.height ?? DEFAULT_MAP_HEIGHT;
 
   // Index immutable repulsion sources.
@@ -210,11 +206,16 @@ export function simulateLabels(
     const width = Math.max(1, c.name.length) * LABEL_CHAR_WIDTH;
     particles.push({
       componentName: c.name,
-      cx, cy,
-      homeX: cx + dx, homeY: cy + dy,
-      px:    cx + dx, py:    cy + dy,
-      vx: 0, vy: 0,
-      width, height: LABEL_HEIGHT,
+      cx,
+      cy,
+      homeX: cx + dx,
+      homeY: cy + dy,
+      px: cx + dx,
+      py: cy + dy,
+      vx: 0,
+      vy: 0,
+      width,
+      height: LABEL_HEIGHT,
     });
   }
 
@@ -244,10 +245,10 @@ export function simulateLabels(
         const dx = p.px - q.px;
         const dy = p.py - q.py;
         const d2 = Math.max(dx * dx + dy * dy, epsSq);
-        const d  = Math.sqrt(d2);
+        const d = Math.sqrt(d2);
         const mag = LABEL_REPULSION / d2;
-        f.fx += mag * dx / d;
-        f.fy += mag * dy / d;
+        f.fx += (mag * dx) / d;
+        f.fy += (mag * dy) / d;
       }
 
       // Repulsion from foreign component circles (skip own).
@@ -256,10 +257,10 @@ export function simulateLabels(
         const dx = p.px - c.x;
         const dy = p.py - c.y;
         const d2 = Math.max(dx * dx + dy * dy, epsSq);
-        const d  = Math.sqrt(d2);
+        const d = Math.sqrt(d2);
         const mag = COMPONENT_REPULSION / d2;
-        f.fx += mag * dx / d;
-        f.fy += mag * dy / d;
+        f.fx += (mag * dx) / d;
+        f.fy += (mag * dy) / d;
       }
 
       // Repulsion from foreign anchor texts.
@@ -267,42 +268,44 @@ export function simulateLabels(
         const dx = p.px - a.x;
         const dy = p.py - a.y;
         const d2 = Math.max(dx * dx + dy * dy, epsSq);
-        const d  = Math.sqrt(d2);
+        const d = Math.sqrt(d2);
         const mag = ANCHOR_REPULSION / d2;
-        f.fx += mag * dx / d;
-        f.fy += mag * dy / d;
+        f.fx += (mag * dx) / d;
+        f.fy += (mag * dy) / d;
       }
 
       // Repulsion from edges (skip those incident to this component).
       for (const edge of geometry.edges) {
         if (edge.from === p.componentName || edge.to === p.componentName) continue;
         const { closestX, closestY, distance } = pointSegmentDistance(p.px, p.py, edge);
-        const d  = Math.max(distance, EPSILON);
+        const d = Math.max(distance, EPSILON);
         const dx = p.px - closestX;
         const dy = p.py - closestY;
         const mag = EDGE_REPULSION / (d * d);
-        f.fx += mag * dx / d;
-        f.fy += mag * dy / d;
+        f.fx += (mag * dx) / d;
+        f.fy += (mag * dy) / d;
       }
 
       // Repulsion from phase-axis vertical lines (X-axis only).
       for (const axisX of geometry.phaseAxes) {
         const dx = p.px - axisX;
-        const d  = Math.max(Math.abs(dx), EPSILON);
+        const d = Math.max(Math.abs(dx), EPSILON);
         const mag = AXIS_REPULSION / (d * d);
         f.fx += mag * Math.sign(dx);
       }
 
       // Boundary inward force when the label bbox crosses the visible
       // map area. Linear restoring force (proportional to overshoot).
-      const left   = p.px;
-      const right  = p.px + p.width;
-      const top    = p.py - (LABEL_HEIGHT - 2);
+      const left = p.px;
+      const right = p.px + p.width;
+      const top = p.py - (LABEL_HEIGHT - 2);
       const bottom = top + p.height;
-      if (left   < geometry.mapArea.x)                            f.fx += BOUNDARY_REPULSION * (geometry.mapArea.x - left);
-      if (right  > geometry.mapArea.x + geometry.mapArea.width)   f.fx -= BOUNDARY_REPULSION * (right  - (geometry.mapArea.x + geometry.mapArea.width));
-      if (top    < geometry.mapArea.y)                            f.fy += BOUNDARY_REPULSION * (geometry.mapArea.y - top);
-      if (bottom > geometry.mapArea.y + geometry.mapArea.height)  f.fy -= BOUNDARY_REPULSION * (bottom - (geometry.mapArea.y + geometry.mapArea.height));
+      if (left < geometry.mapArea.x) f.fx += BOUNDARY_REPULSION * (geometry.mapArea.x - left);
+      if (right > geometry.mapArea.x + geometry.mapArea.width)
+        f.fx -= BOUNDARY_REPULSION * (right - (geometry.mapArea.x + geometry.mapArea.width));
+      if (top < geometry.mapArea.y) f.fy += BOUNDARY_REPULSION * (geometry.mapArea.y - top);
+      if (bottom > geometry.mapArea.y + geometry.mapArea.height)
+        f.fy -= BOUNDARY_REPULSION * (bottom - (geometry.mapArea.y + geometry.mapArea.height));
     }
 
     // Integrate. Damped Euler with per-axis velocity cap to keep the
@@ -313,9 +316,9 @@ export function simulateLabels(
       const f = forces[i];
       let nvx = DAMPING * (p.vx + f.fx);
       let nvy = DAMPING * (p.vy + f.fy);
-      if (nvx >  MAX_VELOCITY) nvx =  MAX_VELOCITY;
+      if (nvx > MAX_VELOCITY) nvx = MAX_VELOCITY;
       if (nvx < -MAX_VELOCITY) nvx = -MAX_VELOCITY;
-      if (nvy >  MAX_VELOCITY) nvy =  MAX_VELOCITY;
+      if (nvy > MAX_VELOCITY) nvy = MAX_VELOCITY;
       if (nvy < -MAX_VELOCITY) nvy = -MAX_VELOCITY;
       p.vx = nvx;
       p.vy = nvy;
@@ -330,9 +333,9 @@ export function simulateLabels(
 
   // Project particle positions back onto LabelOffsets, rounded to
   // integers (the OWM DSL takes integer offsets).
-  const particlesByName = new Map(particles.map(p => [p.componentName, p]));
+  const particlesByName = new Map(particles.map((p) => [p.componentName, p]));
   const modified: string[] = [];
-  const updatedComponents: PositionedComponent[] = chain.components.map(c => {
+  const updatedComponents: PositionedComponent[] = chain.components.map((c) => {
     if (c.role === 'anchor') return c;
     const p = particlesByName.get(c.name);
     if (!p) return c;
@@ -396,17 +399,17 @@ function clampDslInvariants(
   let normY = 1 - p.py / mapHeight;
 
   // Global bounds
-  if (normX < NORM_LEFT_BOUND)  normX = NORM_LEFT_BOUND;
+  if (normX < NORM_LEFT_BOUND) normX = NORM_LEFT_BOUND;
   if (normX > NORM_RIGHT_BOUND) normX = NORM_RIGHT_BOUND;
-  if (normY < NORM_Y_MIN)       normY = NORM_Y_MIN;
-  if (normY > NORM_Y_MAX)       normY = NORM_Y_MAX;
+  if (normY < NORM_Y_MIN) normY = NORM_Y_MIN;
+  if (normY > NORM_Y_MAX) normY = NORM_Y_MAX;
 
   // xHint band when the LLM hint is known
   if (typeof p.xHint === 'number') {
     if (normX < p.xHint - NORM_BAND_HALF) normX = p.xHint - NORM_BAND_HALF;
     if (normX > p.xHint + NORM_BAND_HALF) normX = p.xHint + NORM_BAND_HALF;
     // Re-clamp to global bounds in case xHint was near an edge.
-    if (normX < NORM_LEFT_BOUND)  normX = NORM_LEFT_BOUND;
+    if (normX < NORM_LEFT_BOUND) normX = NORM_LEFT_BOUND;
     if (normX > NORM_RIGHT_BOUND) normX = NORM_RIGHT_BOUND;
   }
 
@@ -415,8 +418,8 @@ function clampDslInvariants(
     const parent = particleByName.get(parentName);
     const parentY = parent
       ? 1 - parent.py / mapHeight
-      // Anchors are stored separately — fall back to the chain.
-      : null;
+      : // Anchors are stored separately — fall back to the chain.
+        null;
     if (parentY !== null && normY > parentY - NORM_EDGE_GAP_Y) {
       normY = parentY - NORM_EDGE_GAP_Y;
     }
@@ -466,13 +469,13 @@ export function simulateComponents(
   options?: { iterations?: number },
 ): SimulateComponentsResult {
   const maxIter = options?.iterations ?? SIM_COMPONENT_ITERATIONS;
-  const mapWidth  = emitOpts.size?.width  ?? DEFAULT_MAP_WIDTH;
+  const mapWidth = emitOpts.size?.width ?? DEFAULT_MAP_WIDTH;
   const mapHeight = emitOpts.size?.height ?? DEFAULT_MAP_HEIGHT;
   const epsSq = EPSILON * EPSILON;
 
   // Index the immutable repulsion sources (anchors + labels).
   const anchorPositions = new Map<string, { x: number; y: number }>();
-  const labelPositions  = new Map<string, { x: number; y: number }>();
+  const labelPositions = new Map<string, { x: number; y: number }>();
   for (const c of chain.components) {
     const cx = c.evolution * mapWidth;
     const cy = (1 - c.visibility) * mapHeight;
@@ -496,28 +499,31 @@ export function simulateComponents(
     const cy = (1 - c.visibility) * mapHeight;
     particles.push({
       name: c.name,
-      homeX: cx, homeY: cy,
-      px: cx,    py: cy,
-      vx: 0,     vy: 0,
+      homeX: cx,
+      homeY: cy,
+      px: cx,
+      py: cy,
+      vx: 0,
+      vy: 0,
       xHint: c.xHint,
       role: c.role,
     });
   }
 
   // Index parents / children for clamping.
-  const parentsByChild  = new Map<string, string[]>();
+  const parentsByChild = new Map<string, string[]>();
   const childrenByParent = new Map<string, string[]>();
   for (const link of chain.links) {
-    if (!parentsByChild.has(link.to))    parentsByChild.set(link.to, []);
+    if (!parentsByChild.has(link.to)) parentsByChild.set(link.to, []);
     if (!childrenByParent.has(link.from)) childrenByParent.set(link.from, []);
     parentsByChild.get(link.to)!.push(link.from);
     childrenByParent.get(link.from)!.push(link.to);
   }
 
-  const particleByName = new Map(particles.map(p => [p.name, p]));
+  const particleByName = new Map(particles.map((p) => [p.name, p]));
 
   // Edge geometry (recomputed each iteration since components move).
-  const componentByName = new Map(chain.components.map(c => [c.name, c]));
+  const componentByName = new Map(chain.components.map((c) => [c.name, c]));
 
   let finalKineticEnergy = 0;
   let iterations = 0;
@@ -529,13 +535,13 @@ export function simulateComponents(
     const edges: EdgeSegment[] = [];
     for (const link of chain.links) {
       const fromP = particleByName.get(link.from);
-      const toP   = particleByName.get(link.to);
+      const toP = particleByName.get(link.to);
       const fromA = anchorPositions.get(link.from);
-      const toA   = anchorPositions.get(link.to);
+      const toA = anchorPositions.get(link.to);
       const x1 = fromP ? fromP.px : fromA?.x;
       const y1 = fromP ? fromP.py : fromA?.y;
-      const x2 = toP   ? toP.px   : toA?.x;
-      const y2 = toP   ? toP.py   : toA?.y;
+      const x2 = toP ? toP.px : toA?.x;
+      const y2 = toP ? toP.py : toA?.y;
       if (x1 == null || y1 == null || x2 == null || y2 == null) continue;
       edges.push({ from: link.from, to: link.to, x1, y1, x2, y2 });
     }
@@ -557,10 +563,10 @@ export function simulateComponents(
         const dx = p.px - q.px;
         const dy = p.py - q.py;
         const d2 = Math.max(dx * dx + dy * dy, epsSq);
-        const d  = Math.sqrt(d2);
+        const d = Math.sqrt(d2);
         const mag = LABEL_REPULSION / d2;
-        f.fx += mag * dx / d;
-        f.fy += mag * dy / d;
+        f.fx += (mag * dx) / d;
+        f.fy += (mag * dy) / d;
       }
 
       // Repulsion from foreign labels (the label sim already settled them).
@@ -569,10 +575,10 @@ export function simulateComponents(
         const dx = p.px - l.x;
         const dy = p.py - l.y;
         const d2 = Math.max(dx * dx + dy * dy, epsSq);
-        const d  = Math.sqrt(d2);
+        const d = Math.sqrt(d2);
         const mag = COMPONENT_REPULSION / d2;
-        f.fx += mag * dx / d;
-        f.fy += mag * dy / d;
+        f.fx += (mag * dx) / d;
+        f.fy += (mag * dy) / d;
       }
 
       // Repulsion from anchors.
@@ -580,22 +586,22 @@ export function simulateComponents(
         const dx = p.px - a.x;
         const dy = p.py - a.y;
         const d2 = Math.max(dx * dx + dy * dy, epsSq);
-        const d  = Math.sqrt(d2);
+        const d = Math.sqrt(d2);
         const mag = ANCHOR_REPULSION / d2;
-        f.fx += mag * dx / d;
-        f.fy += mag * dy / d;
+        f.fx += (mag * dx) / d;
+        f.fy += (mag * dy) / d;
       }
 
       // Repulsion from foreign edges (own-incident edges skipped).
       for (const edge of edges) {
         if (edge.from === p.name || edge.to === p.name) continue;
         const { closestX, closestY, distance } = pointSegmentDistance(p.px, p.py, edge);
-        const d  = Math.max(distance, EPSILON);
+        const d = Math.max(distance, EPSILON);
         const dx = p.px - closestX;
         const dy = p.py - closestY;
         const mag = EDGE_REPULSION / (d * d);
-        f.fx += mag * dx / d;
-        f.fy += mag * dy / d;
+        f.fx += (mag * dx) / d;
+        f.fy += (mag * dy) / d;
       }
     }
 
@@ -606,9 +612,9 @@ export function simulateComponents(
       const fr = forces[i];
       let nvx = DAMPING * (p.vx + fr.fx);
       let nvy = DAMPING * (p.vy + fr.fy);
-      if (nvx >  MAX_VELOCITY) nvx =  MAX_VELOCITY;
+      if (nvx > MAX_VELOCITY) nvx = MAX_VELOCITY;
       if (nvx < -MAX_VELOCITY) nvx = -MAX_VELOCITY;
-      if (nvy >  MAX_VELOCITY) nvy =  MAX_VELOCITY;
+      if (nvy > MAX_VELOCITY) nvy = MAX_VELOCITY;
       if (nvy < -MAX_VELOCITY) nvy = -MAX_VELOCITY;
       p.vx = nvx;
       p.vy = nvy;
@@ -624,7 +630,16 @@ export function simulateComponents(
     for (let pass = 0; pass < CLAMP_PASSES; pass++) {
       let anyChanged = false;
       for (const p of particles) {
-        if (clampDslInvariants(p, parentsByChild, childrenByParent, particleByName, mapWidth, mapHeight)) {
+        if (
+          clampDslInvariants(
+            p,
+            parentsByChild,
+            childrenByParent,
+            particleByName,
+            mapWidth,
+            mapHeight,
+          )
+        ) {
           anyChanged = true;
         }
       }
@@ -636,12 +651,12 @@ export function simulateComponents(
 
   // Build updated chain.
   const moved: string[] = [];
-  const updatedComponents: PositionedComponent[] = chain.components.map(c => {
+  const updatedComponents: PositionedComponent[] = chain.components.map((c) => {
     if (c.role === 'anchor') return c;
     const p = particleByName.get(c.name);
     if (!p) return c;
     const newX = Math.max(NORM_LEFT_BOUND, Math.min(NORM_RIGHT_BOUND, p.px / mapWidth));
-    const newY = Math.max(NORM_Y_MIN,      Math.min(NORM_Y_MAX,       1 - p.py / mapHeight));
+    const newY = Math.max(NORM_Y_MIN, Math.min(NORM_Y_MAX, 1 - p.py / mapHeight));
     // Round to 4 decimal places to keep the DSL output stable.
     const roundedX = Math.round(newX * 10000) / 10000;
     const roundedY = Math.round(newY * 10000) / 10000;
@@ -676,9 +691,9 @@ const HARD_KINDS_FOR_PROJECTION: ReadonlySet<Overlap['kind']> = new Set([
  *  the push to apply to `a` away from `b` (caller distributes between
  *  the two as needed). */
 function computeMinSeparation(a: Bbox, b: Bbox): { dx: number; dy: number } {
-  const aRight  = a.x + a.width;
+  const aRight = a.x + a.width;
   const aBottom = a.y + a.height;
-  const bRight  = b.x + b.width;
+  const bRight = b.x + b.width;
   const bBottom = b.y + b.height;
   const overlapX = Math.min(aRight, bRight) - Math.max(a.x, b.x);
   const overlapY = Math.min(aBottom, bBottom) - Math.max(a.y, b.y);
@@ -735,7 +750,7 @@ export function projectHardConstraints(
     return {
       metadata: chain.metadata,
       links: chain.links,
-      components: chain.components.map(c => {
+      components: chain.components.map((c) => {
         if (c.role === 'anchor') return c;
         const lbl = floatLabels.get(c.name);
         if (!lbl) return c;
@@ -747,7 +762,7 @@ export function projectHardConstraints(
   for (let iter = 0; iter < maxIter; iter++) {
     const geometry = computeGeometry(snapshotChain(), emitOpts);
     const overlaps = detectAllOverlaps(geometry);
-    const hard = overlaps.filter(o => HARD_KINDS_FOR_PROJECTION.has(o.kind));
+    const hard = overlaps.filter((o) => HARD_KINDS_FOR_PROJECTION.has(o.kind));
     if (hard.length === 0) break;
 
     const pushByLabel = new Map<string, { dx: number; dy: number }>();
@@ -759,30 +774,31 @@ export function projectHardConstraints(
     for (const ov of hard) {
       if (ov.kind === 'label-label') {
         const push = computeMinSeparation(ov.a.bbox, ov.b.bbox);
-        accumulate(ov.a.name,  push.dx / 2,  push.dy / 2);
+        accumulate(ov.a.name, push.dx / 2, push.dy / 2);
         accumulate(ov.b.name, -push.dx / 2, -push.dy / 2);
       } else if (ov.kind === 'component-label') {
         // One side is the label, the other is the component circle.
         const labelSide = ov.a.kind === 'label' ? ov.a : ov.b;
-        const compSide  = ov.a.kind === 'label' ? ov.b : ov.a;
+        const compSide = ov.a.kind === 'label' ? ov.b : ov.a;
         const push = computeMinSeparation(labelSide.bbox, compSide.bbox);
         // Push only the label — components are frozen.
         accumulate(labelSide.name, push.dx, push.dy);
       } else if (ov.kind === 'label-canvas') {
         // ov.a is the label, ov.b is the synthetic canvas. Clamp
         // label inside the canvas rect.
-        const lbl    = ov.a.bbox;
+        const lbl = ov.a.bbox;
         const canvas = ov.b.bbox;
-        let pushX = 0, pushY = 0;
+        let pushX = 0,
+          pushY = 0;
         if (lbl.x < canvas.x) {
           pushX = canvas.x - lbl.x;
         } else if (lbl.x + lbl.width > canvas.x + canvas.width) {
-          pushX = (canvas.x + canvas.width) - (lbl.x + lbl.width);
+          pushX = canvas.x + canvas.width - (lbl.x + lbl.width);
         }
         if (lbl.y < canvas.y) {
           pushY = canvas.y - lbl.y;
         } else if (lbl.y + lbl.height > canvas.y + canvas.height) {
-          pushY = (canvas.y + canvas.height) - (lbl.y + lbl.height);
+          pushY = canvas.y + canvas.height - (lbl.y + lbl.height);
         }
         accumulate(ov.a.name, pushX, pushY);
       }
@@ -803,7 +819,7 @@ export function projectHardConstraints(
   return {
     metadata: chain.metadata,
     links: chain.links,
-    components: chain.components.map(c => {
+    components: chain.components.map((c) => {
       if (c.role === 'anchor') return c;
       const lbl = floatLabels.get(c.name);
       if (!lbl) return c;

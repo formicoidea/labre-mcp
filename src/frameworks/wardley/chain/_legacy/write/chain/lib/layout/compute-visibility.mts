@@ -76,7 +76,7 @@ import type {
 // ─── Constants ──────────────────────────────────────────────────────────
 
 export const ANCHOR_VISIBILITY = 0.95;
-export const Y_MIN = 0.10;
+export const Y_MIN = 0.1;
 /** Floor on the effective chain length used to derive `step`. Ensures that
  *  short graphs (L=1, L=2) keep components close to the anchor instead of
  *  spreading them across the full canvas. */
@@ -89,7 +89,7 @@ export const EDGE_MIN_GAP = 0.01;
  *  regular components at depth(child) − 1. */
 export const SECONDARY_ANCHOR_OFFSET = 0.3;
 /** Y placeholder for components unreachable from any anchor. */
-export const ORPHAN_FALLBACK_Y = 0.50;
+export const ORPHAN_FALLBACK_Y = 0.5;
 /** X placeholder seeded by this step for every non-anchor component. The
  *  value is overwritten by step 4 (adjust-x) using `xHint` or a uniform
  *  per-Y-level fallback, so it carries no semantic meaning. */
@@ -110,10 +110,7 @@ interface Adjacency {
   parents: Map<string, string[]>;
 }
 
-function buildAdjacency(
-  names: readonly string[],
-  links: readonly DependencyLink[],
-): Adjacency {
+function buildAdjacency(names: readonly string[], links: readonly DependencyLink[]): Adjacency {
   const children = new Map<string, string[]>();
   const parents = new Map<string, string[]>();
   for (const n of names) {
@@ -137,7 +134,7 @@ function topologicalOrder(
   const inDegree = new Map<string, number>();
   for (const n of names) inDegree.set(n, parents.get(n)?.length ?? 0);
 
-  const queue: string[] = names.filter(n => (inDegree.get(n) ?? 0) === 0);
+  const queue: string[] = names.filter((n) => (inDegree.get(n) ?? 0) === 0);
   const order: string[] = [];
   while (queue.length > 0) {
     const u = queue.shift()!;
@@ -242,13 +239,13 @@ export interface ComputeVisibilityResult {
  * Throws when no anchor (`role === 'anchor'`) is present.
  */
 export function computeVisibility(raw: RawValueChain): ComputeVisibilityResult {
-  const anchors = raw.components.filter(c => c.role === 'anchor');
+  const anchors = raw.components.filter((c) => c.role === 'anchor');
   if (anchors.length === 0) {
     throw new Error('computeVisibility: no anchor component found (role="anchor")');
   }
 
-  const names = raw.components.map(c => c.name);
-  const anchorNames = anchors.map(a => a.name);
+  const names = raw.components.map((c) => c.name);
+  const anchorNames = anchors.map((a) => a.name);
   const { children, parents } = buildAdjacency(names, raw.links);
   const topoOrder = topologicalOrder(names, children, parents);
 

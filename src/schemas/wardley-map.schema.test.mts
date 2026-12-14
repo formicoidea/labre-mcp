@@ -31,9 +31,19 @@ describe('WardleyMapSchema (re-exported from the renderer package)', () => {
           ...baseComponent,
           subtype: 'functional',
           nature: 'activity',
-          evolvesTo: [{ position: { evolution: { scalar: 0.8 }, visibility: { scalar: 0.7 } }, evolveType: 'natural' }],
+          evolvesTo: [
+            {
+              position: { evolution: { scalar: 0.8 }, visibility: { scalar: 0.7 } },
+              evolveType: 'natural',
+            },
+          ],
         },
-        { id: 'c2', label: { name: 'Other' }, type: 'component', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } } },
+        {
+          id: 'c2',
+          label: { name: 'Other' },
+          type: 'component',
+          position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } },
+        },
       ],
       relations: [{ id: 'r1', consumer: 'c1', supplier: 'c2' }],
     });
@@ -42,12 +52,19 @@ describe('WardleyMapSchema (re-exported from the renderer package)', () => {
   });
 
   it('rejects a component without an id', () => {
-    const bad = { label: { name: 'X' }, type: 'component', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } } };
+    const bad = {
+      label: { name: 'X' },
+      type: 'component',
+      position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } },
+    };
     assert.equal(ComponentSchema.safeParse(bad).success, false);
   });
 
   it('rejects an evolution scalar out of [0,1]', () => {
-    const bad = { ...baseComponent, position: { evolution: { scalar: 1.4 }, visibility: { scalar: 0.5 } } };
+    const bad = {
+      ...baseComponent,
+      position: { evolution: { scalar: 1.4 }, visibility: { scalar: 0.5 } },
+    };
     assert.equal(ComponentSchema.safeParse(bad).success, false);
   });
 });
@@ -56,7 +73,14 @@ describe('JsonLabreSchema', () => {
   it('wraps a wardley.map with the mandatory envelope structure', () => {
     const parsed = JsonLabreSchema.parse({
       wardley: { map: { title: 'T', components: [baseComponent], relations: [] } },
-      envelope: { context: {}, signals: [], reasoning: [], insights: [], trace: [], references: [] },
+      envelope: {
+        context: {},
+        signals: [],
+        reasoning: [],
+        insights: [],
+        trace: [],
+        references: [],
+      },
     });
     assert.equal(parsed.version, '0.1.0'); // default applied
     assert.equal(parsed.wardley.map?.title, 'T');
@@ -64,7 +88,14 @@ describe('JsonLabreSchema', () => {
 
   it('accepts an empty wardley sub-tree (no command ran yet)', () => {
     const parsed = JsonLabreSchema.parse({
-      envelope: { context: {}, signals: [], reasoning: [], insights: [], trace: [], references: [] },
+      envelope: {
+        context: {},
+        signals: [],
+        reasoning: [],
+        insights: [],
+        trace: [],
+        references: [],
+      },
     });
     assert.equal(parsed.wardley.map, undefined);
   });

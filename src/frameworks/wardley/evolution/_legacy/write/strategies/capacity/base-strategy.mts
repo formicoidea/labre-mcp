@@ -50,7 +50,6 @@ export type { EvolutionResult, ComponentInput };
  * the evaluation orchestrator.
  */
 export class BaseStrategy {
-
   /**
    * Strategy identifier. Must be overridden by each subclass.
    * @returns {string}
@@ -68,7 +67,9 @@ export class BaseStrategy {
    *
    * @returns {false | { reason: string }}
    */
-  static get disabled(): boolean | { reason: string } { return false; }
+  static get disabled(): boolean | { reason: string } {
+    return false;
+  }
 
   /**
    * Evaluate a component and return its evolution position.
@@ -98,10 +99,14 @@ export class BaseStrategy {
     if (typeof evolution !== 'number' || Number.isNaN(evolution)) {
       throw new TypeError(`EvolutionResult.evolution must be a number, got ${evolution}`);
     }
-    if (typeof confidence !== 'number' || Number.isNaN(confidence) ||
-        confidence < 0 || confidence > 1) {
+    if (
+      typeof confidence !== 'number' ||
+      Number.isNaN(confidence) ||
+      confidence < 0 ||
+      confidence > 1
+    ) {
       throw new TypeError(
-        `EvolutionResult.confidence must be a number in [0, 1], got ${confidence}`
+        `EvolutionResult.confidence must be a number in [0, 1], got ${confidence}`,
       );
     }
     if (typeof method !== 'string' || method.length === 0) {

@@ -10,13 +10,16 @@
 
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { SolutionBaseStrategy, PHASE_TO_EVOLUTION, PHASE_LABELS } from './solution-base-strategy.mjs';
+import {
+  SolutionBaseStrategy,
+  PHASE_TO_EVOLUTION,
+  PHASE_LABELS,
+} from './solution-base-strategy.mjs';
 import { BaseStrategy } from '../capacity/base-strategy.mjs';
 
 // ─── Contract Compatibility ────────────────────────────────────────────────────
 
 describe('SolutionBaseStrategy', () => {
-
   describe('inheritance', () => {
     it('extends BaseStrategy', () => {
       assert.ok(SolutionBaseStrategy.prototype instanceof BaseStrategy);
@@ -24,8 +27,12 @@ describe('SolutionBaseStrategy', () => {
 
     it('instances are recognized as BaseStrategy subclasses', () => {
       class TestStrategy extends SolutionBaseStrategy {
-        static get method() { return 'test-solution'; }
-        async evaluate() { return { evolution: 0.5, confidence: 0.8, method: 'test-solution' }; }
+        static get method() {
+          return 'test-solution';
+        }
+        async evaluate() {
+          return { evolution: 0.5, confidence: 0.8, method: 'test-solution' };
+        }
       }
       const instance = new TestStrategy();
       assert.ok(instance instanceof BaseStrategy);
@@ -35,22 +42,18 @@ describe('SolutionBaseStrategy', () => {
 
   describe('abstract method enforcement', () => {
     it('static method getter throws if not overridden', () => {
-      assert.throws(
-        () => SolutionBaseStrategy.method,
-        /must be overridden/
-      );
+      assert.throws(() => SolutionBaseStrategy.method, /must be overridden/);
     });
 
     it('evaluate() throws if not implemented', async () => {
       // Create a minimal subclass that only overrides method
       class IncompleteStrategy extends SolutionBaseStrategy {
-        static get method() { return 'incomplete'; }
+        static get method() {
+          return 'incomplete';
+        }
       }
       const instance = new IncompleteStrategy();
-      await assert.rejects(
-        () => instance.evaluate({ name: 'Test' }),
-        /must be implemented/
-      );
+      await assert.rejects(() => instance.evaluate({ name: 'Test' }), /must be implemented/);
     });
   });
 
@@ -72,35 +75,35 @@ describe('SolutionBaseStrategy', () => {
     it('rejects missing evolution', () => {
       assert.throws(
         () => BaseStrategy.validateResult({ confidence: 0.8, method: 'x' }),
-        /evolution must be a number/
+        /evolution must be a number/,
       );
     });
 
     it('rejects confidence out of range', () => {
       assert.throws(
         () => BaseStrategy.validateResult({ evolution: 0.5, confidence: 1.5, method: 'x' }),
-        /confidence must be a number in \[0, 1\]/
+        /confidence must be a number in \[0, 1\]/,
       );
     });
 
     it('rejects empty method', () => {
       assert.throws(
         () => BaseStrategy.validateResult({ evolution: 0.5, confidence: 0.8, method: '' }),
-        /method must be a non-empty string/
+        /method must be a non-empty string/,
       );
     });
 
     it('a subclass evaluate() result passes BaseStrategy.validateResult', async () => {
       class ValidStrategy extends SolutionBaseStrategy {
-        static get method() { return 'valid-solution'; }
+        static get method() {
+          return 'valid-solution';
+        }
         async evaluate(component) {
           return SolutionBaseStrategy.validateSolutionResult({
             evolution: 0.55,
             confidence: 0.85,
             method: ValidStrategy.method,
-            properties: [
-              { property: 'Market', phase: 3, label: 'Product', weight: 1/12 },
-            ],
+            properties: [{ property: 'Market', phase: 3, label: 'Product', weight: 1 / 12 }],
           });
         }
       }
@@ -137,14 +140,14 @@ describe('SolutionBaseStrategy', () => {
     it('throws for phase < 1', () => {
       assert.throws(
         () => SolutionBaseStrategy.phaseToEvolution(0),
-        /Phase must be between 1 and 4/
+        /Phase must be between 1 and 4/,
       );
     });
 
     it('throws for phase > 4', () => {
       assert.throws(
         () => SolutionBaseStrategy.phaseToEvolution(5),
-        /Phase must be between 1 and 4/
+        /Phase must be between 1 and 4/,
       );
     });
 
@@ -177,18 +180,28 @@ describe('SolutionBaseStrategy', () => {
         property: `Property${i}`,
         phase: 3,
         label: 'Product',
-        weight: 1/12,
+        weight: 1 / 12,
       }));
       const { evolution, confidence } = SolutionBaseStrategy.aggregateProperties(properties);
       assert.equal(evolution, 0.55);
-      assert.equal(confidence, 0.85);  // Full coverage
+      assert.equal(confidence, 0.85); // Full coverage
     });
 
     it('aggregates mixed phases correctly', () => {
       // 6 at phase 2, 6 at phase 4
       const properties = [
-        ...Array.from({ length: 6 }, () => ({ property: 'A', phase: 2, label: 'Custom', weight: 1/12 })),
-        ...Array.from({ length: 6 }, () => ({ property: 'B', phase: 4, label: 'Commodity', weight: 1/12 })),
+        ...Array.from({ length: 6 }, () => ({
+          property: 'A',
+          phase: 2,
+          label: 'Custom',
+          weight: 1 / 12,
+        })),
+        ...Array.from({ length: 6 }, () => ({
+          property: 'B',
+          phase: 4,
+          label: 'Commodity',
+          weight: 1 / 12,
+        })),
       ];
       const { evolution } = SolutionBaseStrategy.aggregateProperties(properties);
       // Expected: (6 * 0.29 + 6 * 0.85) / 12 = (1.74 + 5.10) / 12 = 0.57
@@ -202,24 +215,31 @@ describe('SolutionBaseStrategy', () => {
     });
 
     it('throws on empty array', () => {
-      assert.throws(
-        () => SolutionBaseStrategy.aggregateProperties([]),
-        /non-empty array/
-      );
+      assert.throws(() => SolutionBaseStrategy.aggregateProperties([]), /non-empty array/);
     });
 
     it('throws when no valid phases', () => {
       assert.throws(
         () => SolutionBaseStrategy.aggregateProperties([{ property: 'X', phase: 0 }]),
-        /No valid property evaluations/
+        /No valid property evaluations/,
       );
     });
 
     it('reduces confidence for partial coverage', () => {
       // 6 valid out of 12 total
       const properties = [
-        ...Array.from({ length: 6 }, () => ({ property: 'A', phase: 3, label: 'Product', weight: 1/12 })),
-        ...Array.from({ length: 6 }, () => ({ property: 'B', phase: NaN, label: '?', weight: 1/12 })),
+        ...Array.from({ length: 6 }, () => ({
+          property: 'A',
+          phase: 3,
+          label: 'Product',
+          weight: 1 / 12,
+        })),
+        ...Array.from({ length: 6 }, () => ({
+          property: 'B',
+          phase: NaN,
+          label: '?',
+          weight: 1 / 12,
+        })),
       ];
       const { confidence } = SolutionBaseStrategy.aggregateProperties(properties);
       // 50% coverage → 0.85 * 0.5 = 0.425
@@ -237,7 +257,7 @@ describe('SolutionBaseStrategy', () => {
         property: 'Market',
         phase: 3,
         label: 'Product',
-        weight: 1/12,
+        weight: 1 / 12,
         reason: 'Mature market',
       });
     });
@@ -256,7 +276,7 @@ describe('SolutionBaseStrategy', () => {
 
     it('weight defaults to 1/12', () => {
       const entry = SolutionBaseStrategy.buildPropertyEvaluation('Knowledge', 1);
-      assert.ok(Math.abs(entry.weight - 1/12) < 0.0001);
+      assert.ok(Math.abs(entry.weight - 1 / 12) < 0.0001);
     });
   });
 
@@ -269,8 +289,8 @@ describe('SolutionBaseStrategy', () => {
         confidence: 0.85,
         method: 'write:solution:properties',
         properties: [
-          { property: 'Market', phase: 3, label: 'Product', weight: 1/12 },
-          { property: 'Knowledge', phase: 2, label: 'Custom', weight: 1/12 },
+          { property: 'Market', phase: 3, label: 'Product', weight: 1 / 12 },
+          { property: 'Knowledge', phase: 2, label: 'Custom', weight: 1 / 12 },
         ],
       };
       const validated = SolutionBaseStrategy.validateSolutionResult(result);
@@ -290,40 +310,52 @@ describe('SolutionBaseStrategy', () => {
 
     it('rejects non-array properties', () => {
       assert.throws(
-        () => SolutionBaseStrategy.validateSolutionResult({
-          evolution: 0.5, confidence: 0.8, method: 'x',
-          properties: 'not-an-array',
-        }),
-        /properties must be an array/
+        () =>
+          SolutionBaseStrategy.validateSolutionResult({
+            evolution: 0.5,
+            confidence: 0.8,
+            method: 'x',
+            properties: 'not-an-array',
+          }),
+        /properties must be an array/,
       );
     });
 
     it('rejects property with empty name', () => {
       assert.throws(
-        () => SolutionBaseStrategy.validateSolutionResult({
-          evolution: 0.5, confidence: 0.8, method: 'x',
-          properties: [{ property: '', phase: 2, label: 'Custom', weight: 1/12 }],
-        }),
-        /non-empty property name/
+        () =>
+          SolutionBaseStrategy.validateSolutionResult({
+            evolution: 0.5,
+            confidence: 0.8,
+            method: 'x',
+            properties: [{ property: '', phase: 2, label: 'Custom', weight: 1 / 12 }],
+          }),
+        /non-empty property name/,
       );
     });
 
     it('rejects property with phase out of range', () => {
       assert.throws(
-        () => SolutionBaseStrategy.validateSolutionResult({
-          evolution: 0.5, confidence: 0.8, method: 'x',
-          properties: [{ property: 'Market', phase: 5, label: '?', weight: 1/12 }],
-        }),
-        /phase must be 1–4/
+        () =>
+          SolutionBaseStrategy.validateSolutionResult({
+            evolution: 0.5,
+            confidence: 0.8,
+            method: 'x',
+            properties: [{ property: 'Market', phase: 5, label: '?', weight: 1 / 12 }],
+          }),
+        /phase must be 1–4/,
       );
     });
 
     it('also enforces core EvolutionResult contract', () => {
       assert.throws(
-        () => SolutionBaseStrategy.validateSolutionResult({
-          evolution: 'bad', confidence: 0.8, method: 'x',
-        }),
-        /evolution must be a number/
+        () =>
+          SolutionBaseStrategy.validateSolutionResult({
+            evolution: 'bad',
+            confidence: 0.8,
+            method: 'x',
+          }),
+        /evolution must be a number/,
       );
     });
   });
@@ -333,11 +365,17 @@ describe('SolutionBaseStrategy', () => {
   describe('subclass pattern', () => {
     it('concrete subclass can be instantiated and evaluated', async () => {
       class MockSolutionStrategy extends SolutionBaseStrategy {
-        static get method() { return 'mock-solution'; }
+        static get method() {
+          return 'mock-solution';
+        }
 
         async evaluate(component) {
           const properties = [
-            SolutionBaseStrategy.buildPropertyEvaluation('Market', 3, `${component.name} has mature market`),
+            SolutionBaseStrategy.buildPropertyEvaluation(
+              'Market',
+              3,
+              `${component.name} has mature market`,
+            ),
             SolutionBaseStrategy.buildPropertyEvaluation('Knowledge', 2),
           ];
           const { evolution, confidence } = SolutionBaseStrategy.aggregateProperties(properties);
@@ -367,8 +405,12 @@ describe('SolutionBaseStrategy', () => {
 
     it('isPrototypeOf check works for registry discovery', () => {
       class DiscoverableStrategy extends SolutionBaseStrategy {
-        static get method() { return 'discoverable'; }
-        async evaluate() { return { evolution: 0.5, confidence: 0.8, method: 'discoverable' }; }
+        static get method() {
+          return 'discoverable';
+        }
+        async evaluate() {
+          return { evolution: 0.5, confidence: 0.8, method: 'discoverable' };
+        }
       }
 
       // Registry uses: Cls.prototype instanceof BaseStrategy

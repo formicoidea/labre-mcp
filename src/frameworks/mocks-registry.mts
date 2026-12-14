@@ -79,65 +79,248 @@ import { MockRenderWardleyMapImageConfigSvgStrategy } from './render/wardley-map
 import { MockRenderWardleyMapImageConfigPngStrategy } from './render/wardley-map/image/config/png.mock-strategy.mjs';
 
 export function registerMocks(registry: StrategyRegistry<BaseStrategy>): void {
-  registry.register(MockCommonToolboxListEmitDefaultStrategy.method, MockCommonToolboxListEmitDefaultStrategy);
-  registry.register(MockCommonToolboxWardleyJsonBoilerplateDefaultStrategy.method, MockCommonToolboxWardleyJsonBoilerplateDefaultStrategy);
-  registry.register(MockWardleyMapConfigXAxisStandardStrategy.method, MockWardleyMapConfigXAxisStandardStrategy);
-  registry.register(MockWardleyMapConfigXAxisCustomStrategy.method, MockWardleyMapConfigXAxisCustomStrategy);
-  registry.register(MockWardleyMapConfigYAxisStandardStrategy.method, MockWardleyMapConfigYAxisStandardStrategy);
-  registry.register(MockWardleyMapConfigYAxisCustomStrategy.method, MockWardleyMapConfigYAxisCustomStrategy);
-  registry.register(MockWardleyMapValueChainGenerateDefaultStrategy.method, MockWardleyMapValueChainGenerateDefaultStrategy);
-  registry.register(MockWardleyMapValueChainAuditDefaultStrategy.method, MockWardleyMapValueChainAuditDefaultStrategy);
-  registry.register(MockWardleyMapValueChainReadPipelineOpportunityStrategy.method, MockWardleyMapValueChainReadPipelineOpportunityStrategy);
-  registry.register(MockWardleyMapNodeGeneratePipelineFromComponentDefaultStrategy.method, MockWardleyMapNodeGeneratePipelineFromComponentDefaultStrategy);
-  registry.register(MockWardleyMapNodeGenerateNodeFromPipelineDefaultStrategy.method, MockWardleyMapNodeGenerateNodeFromPipelineDefaultStrategy);
-  registry.register(MockWardleyMapNodeGeneratePipelineDefaultStrategy.method, MockWardleyMapNodeGeneratePipelineDefaultStrategy);
-  registry.register(MockWardleyMapNodeIdentifyPointOfChangeDefaultStrategy.method, MockWardleyMapNodeIdentifyPointOfChangeDefaultStrategy);
-  registry.register(MockWardleyMapNodeClassifyPointOfChangeDefaultStrategy.method, MockWardleyMapNodeClassifyPointOfChangeDefaultStrategy);
-  registry.register(MockWardleyMapNodeIdentifyMethodProjectManagementStrategy.method, MockWardleyMapNodeIdentifyMethodProjectManagementStrategy);
-  registry.register(MockWardleyMapNodeIdentifyMethodBuyPolicyStrategy.method, MockWardleyMapNodeIdentifyMethodBuyPolicyStrategy);
-  registry.register(MockWardleyMapClimateIdentifyDefaultStrategy.method, MockWardleyMapClimateIdentifyDefaultStrategy);
-  registry.register(MockWardleyMapClimateIdentifyMethodIssuesDefaultStrategy.method, MockWardleyMapClimateIdentifyMethodIssuesDefaultStrategy);
-  registry.register(MockWardleyMapClimateInertiaIdentificationDefaultStrategy.method, MockWardleyMapClimateInertiaIdentificationDefaultStrategy);
-  registry.register(MockWardleyMapDoctrineOrientPathWhereToInvestDefaultStrategy.method, MockWardleyMapDoctrineOrientPathWhereToInvestDefaultStrategy);
-  registry.register(MockWardleyMapDoctrineIdentifyTheMethodDefaultStrategy.method, MockWardleyMapDoctrineIdentifyTheMethodDefaultStrategy);
-  registry.register(MockWardleyMapOutputReadWhereToInvestStrategy.method, MockWardleyMapOutputReadWhereToInvestStrategy);
-  registry.register(MockWardleyMapOutputUpdateDefaultStrategy.method, MockWardleyMapOutputUpdateDefaultStrategy);
-  registry.register(MockWardleyMapGameplayRecommendStrategyOverTheMapDefaultStrategy.method, MockWardleyMapGameplayRecommendStrategyOverTheMapDefaultStrategy);
-  registry.register(MockWardleyMapZonageGeneratePstAnalysisStrategy.method, MockWardleyMapZonageGeneratePstAnalysisStrategy);
-  registry.register(MockWardleyMapZonageGenerateTeamsStrategy.method, MockWardleyMapZonageGenerateTeamsStrategy);
-  registry.register(MockWardleyMapZonageGenerateCoherentClusterStrategy.method, MockWardleyMapZonageGenerateCoherentClusterStrategy);
-  registry.register(MockWardleyMapQualityAuditDefaultStrategy.method, MockWardleyMapQualityAuditDefaultStrategy);
-  registry.register(MockWardleyDoctrineSimonWardleyDoctrinalAnalysisDefaultStrategy.method, MockWardleyDoctrineSimonWardleyDoctrinalAnalysisDefaultStrategy);
-  registry.register(MockWardleyDoctrineSimonWardleyDoctrinalAnalysisPhaseAssessmentStrategy.method, MockWardleyDoctrineSimonWardleyDoctrinalAnalysisPhaseAssessmentStrategy);
-  registry.register(MockWardleyDoctrineSimonWardleyDoctrinalAnalysisThreeJudgementAssessmentStrategy.method, MockWardleyDoctrineSimonWardleyDoctrinalAnalysisThreeJudgementAssessmentStrategy);
-  registry.register(MockWardleyDoctrineSimonWardleyListListViewStrategy.method, MockWardleyDoctrineSimonWardleyListListViewStrategy);
-  registry.register(MockWardleyDoctrineSimonWardleyListKanbanViewStrategy.method, MockWardleyDoctrineSimonWardleyListKanbanViewStrategy);
-  registry.register(MockWardleyDoctrineSimonWardleyListKanbanViewGroupByPhaseStrategy.method, MockWardleyDoctrineSimonWardleyListKanbanViewGroupByPhaseStrategy);
-  registry.register(MockWardleyDoctrineSimonWardleyPstAnalysisPersonalStrategy.method, MockWardleyDoctrineSimonWardleyPstAnalysisPersonalStrategy);
-  registry.register(MockWardleyDoctrineSimonWardleyPstAnalysisOrganisationStrategy.method, MockWardleyDoctrineSimonWardleyPstAnalysisOrganisationStrategy);
-  registry.register(MockWardleyDoctrineWikiDoctrinalAnalysisDefaultStrategy.method, MockWardleyDoctrineWikiDoctrinalAnalysisDefaultStrategy);
-  registry.register(MockWardleyDoctrineWikiListPhaseViewStrategy.method, MockWardleyDoctrineWikiListPhaseViewStrategy);
-  registry.register(MockWardleyDoctrineWikiListKanbanViewStrategy.method, MockWardleyDoctrineWikiListKanbanViewStrategy);
-  registry.register(MockWardleyDoctrineWikiDetailWikiUrlStrategy.method, MockWardleyDoctrineWikiDetailWikiUrlStrategy);
-  registry.register(MockWardleyClimateSimonWardleyListListViewStrategy.method, MockWardleyClimateSimonWardleyListListViewStrategy);
-  registry.register(MockWardleyClimateSimonWardleyListKanbanViewStrategy.method, MockWardleyClimateSimonWardleyListKanbanViewStrategy);
-  registry.register(MockWardleyClimateSimonWardleyInertiaInertiaAnalysisStrategy.method, MockWardleyClimateSimonWardleyInertiaInertiaAnalysisStrategy);
-  registry.register(MockWardleyClimateSimonWardleyInertiaListStrategy.method, MockWardleyClimateSimonWardleyInertiaListStrategy);
-  registry.register(MockWardleyClimateWikiListListViewStrategy.method, MockWardleyClimateWikiListListViewStrategy);
-  registry.register(MockWardleyClimateWikiListKanbanViewStrategy.method, MockWardleyClimateWikiListKanbanViewStrategy);
-  registry.register(MockWardleyClimateWikiDetailWikiUrlStrategy.method, MockWardleyClimateWikiDetailWikiUrlStrategy);
-  registry.register(MockWardleyGameplaySimonWardleyListListViewStrategy.method, MockWardleyGameplaySimonWardleyListListViewStrategy);
-  registry.register(MockWardleyGameplayWikiListListViewStrategy.method, MockWardleyGameplayWikiListListViewStrategy);
-  registry.register(MockWardleyGameplayWikiDetailWikiUrlStrategy.method, MockWardleyGameplayWikiDetailWikiUrlStrategy);
-  registry.register(MockWardleyIterationStrategyCycleExplainDefaultStrategy.method, MockWardleyIterationStrategyCycleExplainDefaultStrategy);
-  registry.register(MockWardleyIterationStrategyCycleGuideDefaultStrategy.method, MockWardleyIterationStrategyCycleGuideDefaultStrategy);
-  registry.register(MockWardleyIterationWhyOfPurposeGuideDefaultStrategy.method, MockWardleyIterationWhyOfPurposeGuideDefaultStrategy);
-  registry.register(MockWardleyIterationWhyOfMovementGuideDefaultStrategy.method, MockWardleyIterationWhyOfMovementGuideDefaultStrategy);
-  registry.register(MockWardleyIterationObserveNextStepDefaultStrategy.method, MockWardleyIterationObserveNextStepDefaultStrategy);
-  registry.register(MockWardleyIterationOrientNextStepDefaultStrategy.method, MockWardleyIterationOrientNextStepDefaultStrategy);
-  registry.register(MockWardleyIterationDecideNextStepDefaultStrategy.method, MockWardleyIterationDecideNextStepDefaultStrategy);
-  registry.register(MockWardleyIterationActNextStepDefaultStrategy.method, MockWardleyIterationActNextStepDefaultStrategy);
-  registry.register(MockRenderWardleyMapOwmConfigDslStrategy.method, MockRenderWardleyMapOwmConfigDslStrategy);
-  registry.register(MockRenderWardleyMapImageConfigSvgStrategy.method, MockRenderWardleyMapImageConfigSvgStrategy);
-  registry.register(MockRenderWardleyMapImageConfigPngStrategy.method, MockRenderWardleyMapImageConfigPngStrategy);
+  registry.register(
+    MockCommonToolboxListEmitDefaultStrategy.method,
+    MockCommonToolboxListEmitDefaultStrategy,
+  );
+  registry.register(
+    MockCommonToolboxWardleyJsonBoilerplateDefaultStrategy.method,
+    MockCommonToolboxWardleyJsonBoilerplateDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapConfigXAxisStandardStrategy.method,
+    MockWardleyMapConfigXAxisStandardStrategy,
+  );
+  registry.register(
+    MockWardleyMapConfigXAxisCustomStrategy.method,
+    MockWardleyMapConfigXAxisCustomStrategy,
+  );
+  registry.register(
+    MockWardleyMapConfigYAxisStandardStrategy.method,
+    MockWardleyMapConfigYAxisStandardStrategy,
+  );
+  registry.register(
+    MockWardleyMapConfigYAxisCustomStrategy.method,
+    MockWardleyMapConfigYAxisCustomStrategy,
+  );
+  registry.register(
+    MockWardleyMapValueChainGenerateDefaultStrategy.method,
+    MockWardleyMapValueChainGenerateDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapValueChainAuditDefaultStrategy.method,
+    MockWardleyMapValueChainAuditDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapValueChainReadPipelineOpportunityStrategy.method,
+    MockWardleyMapValueChainReadPipelineOpportunityStrategy,
+  );
+  registry.register(
+    MockWardleyMapNodeGeneratePipelineFromComponentDefaultStrategy.method,
+    MockWardleyMapNodeGeneratePipelineFromComponentDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapNodeGenerateNodeFromPipelineDefaultStrategy.method,
+    MockWardleyMapNodeGenerateNodeFromPipelineDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapNodeGeneratePipelineDefaultStrategy.method,
+    MockWardleyMapNodeGeneratePipelineDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapNodeIdentifyPointOfChangeDefaultStrategy.method,
+    MockWardleyMapNodeIdentifyPointOfChangeDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapNodeClassifyPointOfChangeDefaultStrategy.method,
+    MockWardleyMapNodeClassifyPointOfChangeDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapNodeIdentifyMethodProjectManagementStrategy.method,
+    MockWardleyMapNodeIdentifyMethodProjectManagementStrategy,
+  );
+  registry.register(
+    MockWardleyMapNodeIdentifyMethodBuyPolicyStrategy.method,
+    MockWardleyMapNodeIdentifyMethodBuyPolicyStrategy,
+  );
+  registry.register(
+    MockWardleyMapClimateIdentifyDefaultStrategy.method,
+    MockWardleyMapClimateIdentifyDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapClimateIdentifyMethodIssuesDefaultStrategy.method,
+    MockWardleyMapClimateIdentifyMethodIssuesDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapClimateInertiaIdentificationDefaultStrategy.method,
+    MockWardleyMapClimateInertiaIdentificationDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapDoctrineOrientPathWhereToInvestDefaultStrategy.method,
+    MockWardleyMapDoctrineOrientPathWhereToInvestDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapDoctrineIdentifyTheMethodDefaultStrategy.method,
+    MockWardleyMapDoctrineIdentifyTheMethodDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapOutputReadWhereToInvestStrategy.method,
+    MockWardleyMapOutputReadWhereToInvestStrategy,
+  );
+  registry.register(
+    MockWardleyMapOutputUpdateDefaultStrategy.method,
+    MockWardleyMapOutputUpdateDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapGameplayRecommendStrategyOverTheMapDefaultStrategy.method,
+    MockWardleyMapGameplayRecommendStrategyOverTheMapDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyMapZonageGeneratePstAnalysisStrategy.method,
+    MockWardleyMapZonageGeneratePstAnalysisStrategy,
+  );
+  registry.register(
+    MockWardleyMapZonageGenerateTeamsStrategy.method,
+    MockWardleyMapZonageGenerateTeamsStrategy,
+  );
+  registry.register(
+    MockWardleyMapZonageGenerateCoherentClusterStrategy.method,
+    MockWardleyMapZonageGenerateCoherentClusterStrategy,
+  );
+  registry.register(
+    MockWardleyMapQualityAuditDefaultStrategy.method,
+    MockWardleyMapQualityAuditDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineSimonWardleyDoctrinalAnalysisDefaultStrategy.method,
+    MockWardleyDoctrineSimonWardleyDoctrinalAnalysisDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineSimonWardleyDoctrinalAnalysisPhaseAssessmentStrategy.method,
+    MockWardleyDoctrineSimonWardleyDoctrinalAnalysisPhaseAssessmentStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineSimonWardleyDoctrinalAnalysisThreeJudgementAssessmentStrategy.method,
+    MockWardleyDoctrineSimonWardleyDoctrinalAnalysisThreeJudgementAssessmentStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineSimonWardleyListListViewStrategy.method,
+    MockWardleyDoctrineSimonWardleyListListViewStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineSimonWardleyListKanbanViewStrategy.method,
+    MockWardleyDoctrineSimonWardleyListKanbanViewStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineSimonWardleyListKanbanViewGroupByPhaseStrategy.method,
+    MockWardleyDoctrineSimonWardleyListKanbanViewGroupByPhaseStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineSimonWardleyPstAnalysisPersonalStrategy.method,
+    MockWardleyDoctrineSimonWardleyPstAnalysisPersonalStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineSimonWardleyPstAnalysisOrganisationStrategy.method,
+    MockWardleyDoctrineSimonWardleyPstAnalysisOrganisationStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineWikiDoctrinalAnalysisDefaultStrategy.method,
+    MockWardleyDoctrineWikiDoctrinalAnalysisDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineWikiListPhaseViewStrategy.method,
+    MockWardleyDoctrineWikiListPhaseViewStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineWikiListKanbanViewStrategy.method,
+    MockWardleyDoctrineWikiListKanbanViewStrategy,
+  );
+  registry.register(
+    MockWardleyDoctrineWikiDetailWikiUrlStrategy.method,
+    MockWardleyDoctrineWikiDetailWikiUrlStrategy,
+  );
+  registry.register(
+    MockWardleyClimateSimonWardleyListListViewStrategy.method,
+    MockWardleyClimateSimonWardleyListListViewStrategy,
+  );
+  registry.register(
+    MockWardleyClimateSimonWardleyListKanbanViewStrategy.method,
+    MockWardleyClimateSimonWardleyListKanbanViewStrategy,
+  );
+  registry.register(
+    MockWardleyClimateSimonWardleyInertiaInertiaAnalysisStrategy.method,
+    MockWardleyClimateSimonWardleyInertiaInertiaAnalysisStrategy,
+  );
+  registry.register(
+    MockWardleyClimateSimonWardleyInertiaListStrategy.method,
+    MockWardleyClimateSimonWardleyInertiaListStrategy,
+  );
+  registry.register(
+    MockWardleyClimateWikiListListViewStrategy.method,
+    MockWardleyClimateWikiListListViewStrategy,
+  );
+  registry.register(
+    MockWardleyClimateWikiListKanbanViewStrategy.method,
+    MockWardleyClimateWikiListKanbanViewStrategy,
+  );
+  registry.register(
+    MockWardleyClimateWikiDetailWikiUrlStrategy.method,
+    MockWardleyClimateWikiDetailWikiUrlStrategy,
+  );
+  registry.register(
+    MockWardleyGameplaySimonWardleyListListViewStrategy.method,
+    MockWardleyGameplaySimonWardleyListListViewStrategy,
+  );
+  registry.register(
+    MockWardleyGameplayWikiListListViewStrategy.method,
+    MockWardleyGameplayWikiListListViewStrategy,
+  );
+  registry.register(
+    MockWardleyGameplayWikiDetailWikiUrlStrategy.method,
+    MockWardleyGameplayWikiDetailWikiUrlStrategy,
+  );
+  registry.register(
+    MockWardleyIterationStrategyCycleExplainDefaultStrategy.method,
+    MockWardleyIterationStrategyCycleExplainDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyIterationStrategyCycleGuideDefaultStrategy.method,
+    MockWardleyIterationStrategyCycleGuideDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyIterationWhyOfPurposeGuideDefaultStrategy.method,
+    MockWardleyIterationWhyOfPurposeGuideDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyIterationWhyOfMovementGuideDefaultStrategy.method,
+    MockWardleyIterationWhyOfMovementGuideDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyIterationObserveNextStepDefaultStrategy.method,
+    MockWardleyIterationObserveNextStepDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyIterationOrientNextStepDefaultStrategy.method,
+    MockWardleyIterationOrientNextStepDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyIterationDecideNextStepDefaultStrategy.method,
+    MockWardleyIterationDecideNextStepDefaultStrategy,
+  );
+  registry.register(
+    MockWardleyIterationActNextStepDefaultStrategy.method,
+    MockWardleyIterationActNextStepDefaultStrategy,
+  );
+  registry.register(
+    MockRenderWardleyMapOwmConfigDslStrategy.method,
+    MockRenderWardleyMapOwmConfigDslStrategy,
+  );
+  registry.register(
+    MockRenderWardleyMapImageConfigSvgStrategy.method,
+    MockRenderWardleyMapImageConfigSvgStrategy,
+  );
+  registry.register(
+    MockRenderWardleyMapImageConfigPngStrategy.method,
+    MockRenderWardleyMapImageConfigPngStrategy,
+  );
 }

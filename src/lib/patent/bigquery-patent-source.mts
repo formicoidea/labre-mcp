@@ -61,11 +61,7 @@ import {
 } from './bigquery-patent-constants.mjs';
 // Re-export the shared constants so existing call sites keep their
 // `from '.../bigquery-patent-source.mjs'` imports working.
-export {
-  DEFAULT_MIN_YEAR,
-  DEFAULT_MAX_PATENTS,
-  PATENT_TERM_YEARS,
-};
+export { DEFAULT_MIN_YEAR, DEFAULT_MAX_PATENTS, PATENT_TERM_YEARS };
 
 // ─── Retry configuration ───────────────────────────────────────────────────
 
@@ -124,7 +120,13 @@ const RETRYABLE_ERROR_PATTERNS = [
  */
 export function isRetryableError(error: unknown): boolean {
   if (!error) return false;
-  const e = error as { code?: unknown; status?: unknown; statusCode?: unknown; message?: unknown; name?: unknown };
+  const e = error as {
+    code?: unknown;
+    status?: unknown;
+    statusCode?: unknown;
+    message?: unknown;
+    name?: unknown;
+  };
 
   // Check HTTP status code if available (BigQuery errors often have .code or .status)
   const status = e.code || e.status || e.statusCode;
@@ -137,7 +139,7 @@ export function isRetryableError(error: unknown): boolean {
   const name = String(e.name || '');
   const combined = `${name} ${message}`;
 
-  return RETRYABLE_ERROR_PATTERNS.some(pattern => pattern.test(combined));
+  return RETRYABLE_ERROR_PATTERNS.some((pattern) => pattern.test(combined));
 }
 
 /**
@@ -159,7 +161,10 @@ export function isRetryableError(error: unknown): boolean {
  * @throws {Error} The last error if all retries are exhausted, or non-retryable error immediately
  * @template T
  */
-export async function withRetry<T>(fn: () => Promise<T>, options: { maxRetries?: number; baseDelayMs?: number; label?: string } = {}): Promise<T> {
+export async function withRetry<T>(
+  fn: () => Promise<T>,
+  options: { maxRetries?: number; baseDelayMs?: number; label?: string } = {},
+): Promise<T> {
   const {
     maxRetries = DEFAULT_MAX_RETRIES,
     baseDelayMs = DEFAULT_BASE_DELAY_MS,
@@ -192,10 +197,10 @@ export async function withRetry<T>(fn: () => Promise<T>, options: { maxRetries?:
       logWarning(
         'BigQueryPatentSource',
         `Retrying "${label}" (attempt ${attempt + 1}/${maxRetries}) ` +
-        `after ${Math.round(delay)}ms — ${toErrorMessage(error)}`
+          `after ${Math.round(delay)}ms — ${toErrorMessage(error)}`,
       );
 
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
 
@@ -215,8 +220,8 @@ export async function withRetry<T>(fn: () => Promise<T>, options: { maxRetries?:
 export function transformCpcDistribution(rows: BigQueryRow[]): CpcDistributionEntry[] {
   if (!Array.isArray(rows)) return [];
   return rows
-    .filter(r => r.cpc && typeof r.count === 'number')
-    .map(r => ({ cpc: String(r.cpc), count: Number(r.count) }));
+    .filter((r) => r.cpc && typeof r.count === 'number')
+    .map((r) => ({ cpc: String(r.cpc), count: Number(r.count) }));
 }
 
 /**
@@ -227,8 +232,8 @@ export function transformCpcDistribution(rows: BigQueryRow[]): CpcDistributionEn
 export function transformYearlyClassifications(rows: BigQueryRow[]): YearlyClassification[] {
   if (!Array.isArray(rows)) return [];
   return rows
-    .filter(r => typeof r.year === 'number')
-    .map(r => ({
+    .filter((r) => typeof r.year === 'number')
+    .map((r) => ({
       year: Number(r.year),
       cpcCodes: Array.isArray(r.cpc_codes) ? r.cpc_codes.map(String) : [],
     }));
@@ -258,8 +263,8 @@ export function transformCitationData(rows: BigQueryRow[]): CitationData {
 export function transformClaimsTimeline(rows: BigQueryRow[]): ClaimsTimelineEntry[] {
   if (!Array.isArray(rows)) return [];
   return rows
-    .filter(r => typeof r.year === 'number' && typeof r.avg_independent_claims === 'number')
-    .map(r => ({
+    .filter((r) => typeof r.year === 'number' && typeof r.avg_independent_claims === 'number')
+    .map((r) => ({
       year: Number(r.year),
       avgIndependentClaims: Number(r.avg_independent_claims),
     }));
@@ -336,14 +341,14 @@ export function transformExpirationData(rows: BigQueryRow[]): ExpirationData {
  * @type {Record<string, (rows: Object[]) => *>}
  */
 export const RESULT_TRANSFORMERS: Record<string, (rows: BigQueryRow[]) => unknown> = {
-  cpcDistribution:       transformCpcDistribution,
+  cpcDistribution: transformCpcDistribution,
   yearlyClassifications: transformYearlyClassifications,
-  citationData:          transformCitationData,
-  claimsTimeline:        transformClaimsTimeline,
-  assigneeData:          transformAssigneeData,
-  geoData:               transformGeoData,
-  sectorData:            transformSectorData,
-  expirationData:        transformExpirationData,
+  citationData: transformCitationData,
+  claimsTimeline: transformClaimsTimeline,
+  assigneeData: transformAssigneeData,
+  geoData: transformGeoData,
+  sectorData: transformSectorData,
+  expirationData: transformExpirationData,
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -370,8 +375,8 @@ export const RESULT_TRANSFORMERS: Record<string, (rows: BigQueryRow[]) => unknow
  *   const data = await source.fetchByCpc(['H04W']);
  */
 export class BigQueryPatentSource extends PatentDataSource {
-  _config: any;  // any: resolveConfig() returns env-derived shape
-  _client: any;  // any: BigQuery client instance (lazy-loaded, no exposed types)
+  _config: any; // any: resolveConfig() returns env-derived shape
+  _client: any; // any: BigQuery client instance (lazy-loaded, no exposed types)
   _dataset: string;
   _minYear: number;
   _maxPatents: number;
@@ -421,7 +426,12 @@ export class BigQueryPatentSource extends PatentDataSource {
    * @returns {Promise<Object[]>} Array of result rows
    * @throws {Error} On query failure (auth, syntax, network, etc.)
    */
-  async _executeQuery(builtQuery: { sql: string; params: Record<string, unknown>; types: Record<string, unknown>; name?: string }): Promise<BigQueryRow[]> {
+  async _executeQuery(builtQuery: {
+    sql: string;
+    params: Record<string, unknown>;
+    types: Record<string, unknown>;
+    name?: string;
+  }): Promise<BigQueryRow[]> {
     const client = await this._getClient();
     const queryOptions = {
       ...defaultQueryOptions(this._config),
@@ -447,15 +457,17 @@ export class BigQueryPatentSource extends PatentDataSource {
    * @returns {Promise<Object[]>} Array of result rows
    * @throws {Error} Non-retryable error immediately, or last error after all retries exhausted
    */
-  async _executeQueryWithRetry(builtQuery: { sql: string; params: Record<string, unknown>; types: Record<string, unknown>; name?: string }): Promise<BigQueryRow[]> {
-    return withRetry(
-      () => this._executeQuery(builtQuery),
-      {
-        maxRetries: this._maxRetries,
-        baseDelayMs: this._baseDelayMs,
-        label: builtQuery.name,
-      }
-    );
+  async _executeQueryWithRetry(builtQuery: {
+    sql: string;
+    params: Record<string, unknown>;
+    types: Record<string, unknown>;
+    name?: string;
+  }): Promise<BigQueryRow[]> {
+    return withRetry(() => this._executeQuery(builtQuery), {
+      maxRetries: this._maxRetries,
+      baseDelayMs: this._baseDelayMs,
+      label: builtQuery.name,
+    });
   }
 
   /**
@@ -485,7 +497,7 @@ export class BigQueryPatentSource extends PatentDataSource {
     // Execute all queries in parallel, each with independent retry logic
     const queryEntries = Object.entries(queries);
     const results = await Promise.allSettled(
-      queryEntries.map(([, query]) => this._executeQueryWithRetry(query))
+      queryEntries.map(([, query]) => this._executeQueryWithRetry(query)),
     );
 
     // Map results by query key, tracking errors for diagnostics
@@ -509,7 +521,7 @@ export class BigQueryPatentSource extends PatentDataSource {
         });
         logWarning(
           'BigQueryPatentSource',
-          `Query "${key}" failed after retries for CPC [${cpcCodes.join(', ')}]: ${error.message}`
+          `Query "${key}" failed after retries for CPC [${cpcCodes.join(', ')}]: ${error.message}`,
         );
       }
     }
@@ -521,13 +533,13 @@ export class BigQueryPatentSource extends PatentDataSource {
       logError(
         'BigQueryPatentSource',
         `${failed}/${total} queries failed for CPC [${cpcCodes.join(', ')}]. ` +
-        `Failed: ${queryErrors.map(e => e.query).join(', ')}. ` +
-        `Results may have reduced accuracy.`
+          `Failed: ${queryErrors.map((e) => e.query).join(', ')}. ` +
+          `Results may have reduced accuracy.`,
       );
     } else {
       logDebug(
         'BigQueryPatentSource',
-        `All ${queryEntries.length} queries succeeded for CPC [${cpcCodes.join(', ')}]`
+        `All ${queryEntries.length} queries succeeded for CPC [${cpcCodes.join(', ')}]`,
       );
     }
 
@@ -540,14 +552,14 @@ export class BigQueryPatentSource extends PatentDataSource {
     // returns its own typed shape, but the union is widened to `unknown` in the dict.
     const patentData: PatentData = {
       totalPatents,
-      cpcDistribution:       transformCpcDistribution(resultMap.cpcDistribution),
+      cpcDistribution: transformCpcDistribution(resultMap.cpcDistribution),
       yearlyClassifications: transformYearlyClassifications(resultMap.yearlyClassifications),
-      citationData:          transformCitationData(resultMap.citationData),
-      claimsTimeline:        transformClaimsTimeline(resultMap.claimsTimeline),
-      assigneeData:          transformAssigneeData(resultMap.assigneeData),
-      geoData:               transformGeoData(resultMap.geoData),
-      sectorData:            transformSectorData(resultMap.sectorData),
-      expirationData:        transformExpirationData(resultMap.expirationData),
+      citationData: transformCitationData(resultMap.citationData),
+      claimsTimeline: transformClaimsTimeline(resultMap.claimsTimeline),
+      assigneeData: transformAssigneeData(resultMap.assigneeData),
+      geoData: transformGeoData(resultMap.geoData),
+      sectorData: transformSectorData(resultMap.sectorData),
+      expirationData: transformExpirationData(resultMap.expirationData),
     };
 
     // Attach error metadata for diagnostics (non-enumerable to avoid polluting serialization)

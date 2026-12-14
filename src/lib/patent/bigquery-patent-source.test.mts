@@ -70,10 +70,7 @@ describe('Constants', () => {
 describe('RESULT_TRANSFORMERS', () => {
   it('should contain exactly 8 transformers matching QUERY_BUILDERS keys', () => {
     assert.equal(Object.keys(RESULT_TRANSFORMERS).length, 8);
-    assert.deepEqual(
-      Object.keys(RESULT_TRANSFORMERS).sort(),
-      Object.keys(QUERY_BUILDERS).sort()
-    );
+    assert.deepEqual(Object.keys(RESULT_TRANSFORMERS).sort(), Object.keys(QUERY_BUILDERS).sort());
   });
 });
 
@@ -100,11 +97,7 @@ describe('transformCpcDistribution', () => {
   });
 
   it('should filter out rows with missing cpc', () => {
-    const rows = [
-      { cpc: 'G06F', count: 100 },
-      { cpc: null, count: 50 },
-      { count: 30 },
-    ];
+    const rows = [{ cpc: 'G06F', count: 100 }, { cpc: null, count: 50 }, { count: 30 }];
     const result = transformCpcDistribution(rows);
     assert.equal(result.length, 1);
     assert.equal(result[0].cpc, 'G06F');
@@ -380,10 +373,7 @@ describe('createPatentSource', () => {
     const saved = process.env.BIGQUERY_PROJECT_ID;
     delete process.env.BIGQUERY_PROJECT_ID;
     try {
-      assert.throws(
-        () => createPatentSource(),
-        /BIGQUERY_PROJECT_ID/
-      );
+      assert.throws(() => createPatentSource(), /BIGQUERY_PROJECT_ID/);
     } finally {
       if (saved !== undefined) {
         process.env.BIGQUERY_PROJECT_ID = saved;
@@ -545,21 +535,30 @@ describe('isRetryableError', () => {
 describe('withRetry', () => {
   it('should return result on first success (no retries needed)', async () => {
     let calls = 0;
-    const result = await withRetry(async () => { calls++; return 'ok'; }, { maxRetries: 3 });
+    const result = await withRetry(
+      async () => {
+        calls++;
+        return 'ok';
+      },
+      { maxRetries: 3 },
+    );
     assert.equal(result, 'ok');
     assert.equal(calls, 1);
   });
 
   it('should retry on transient error and succeed', async () => {
     let calls = 0;
-    const result = await withRetry(async () => {
-      calls++;
-      if (calls < 3) {
-        const err = new Error('connect ETIMEDOUT');
-        throw err;
-      }
-      return 'recovered';
-    }, { maxRetries: 3, baseDelayMs: 1 }); // 1ms delay for fast tests
+    const result = await withRetry(
+      async () => {
+        calls++;
+        if (calls < 3) {
+          const err = new Error('connect ETIMEDOUT');
+          throw err;
+        }
+        return 'recovered';
+      },
+      { maxRetries: 3, baseDelayMs: 1 },
+    ); // 1ms delay for fast tests
 
     assert.equal(result, 'recovered');
     assert.equal(calls, 3);
@@ -567,47 +566,47 @@ describe('withRetry', () => {
 
   it('should throw immediately on non-retryable error', async () => {
     let calls = 0;
-    await assert.rejects(
-      async () => {
-        await withRetry(async () => {
+    await assert.rejects(async () => {
+      await withRetry(
+        async () => {
           calls++;
           const err = new Error('Syntax error in SQL');
           err.code = 400;
           throw err;
-        }, { maxRetries: 3, baseDelayMs: 1 });
-      },
-      /Syntax error/
-    );
+        },
+        { maxRetries: 3, baseDelayMs: 1 },
+      );
+    }, /Syntax error/);
     // Should only have been called once (no retries)
     assert.equal(calls, 1);
   });
 
   it('should throw after exhausting all retries', async () => {
     let calls = 0;
-    await assert.rejects(
-      async () => {
-        await withRetry(async () => {
+    await assert.rejects(async () => {
+      await withRetry(
+        async () => {
           calls++;
           throw new Error('connect ETIMEDOUT');
-        }, { maxRetries: 2, baseDelayMs: 1 });
-      },
-      /ETIMEDOUT/
-    );
+        },
+        { maxRetries: 2, baseDelayMs: 1 },
+      );
+    }, /ETIMEDOUT/);
     // initial + 2 retries = 3 calls
     assert.equal(calls, 3);
   });
 
   it('should work with maxRetries=0 (no retries)', async () => {
     let calls = 0;
-    await assert.rejects(
-      async () => {
-        await withRetry(async () => {
+    await assert.rejects(async () => {
+      await withRetry(
+        async () => {
           calls++;
           throw new Error('connect ETIMEDOUT');
-        }, { maxRetries: 0, baseDelayMs: 1 });
-      },
-      /ETIMEDOUT/
-    );
+        },
+        { maxRetries: 0, baseDelayMs: 1 },
+      );
+    }, /ETIMEDOUT/);
     assert.equal(calls, 1);
   });
 
@@ -615,16 +614,16 @@ describe('withRetry', () => {
     const timestamps = [];
     let calls = 0;
 
-    await assert.rejects(
-      async () => {
-        await withRetry(async () => {
+    await assert.rejects(async () => {
+      await withRetry(
+        async () => {
           timestamps.push(Date.now());
           calls++;
           throw new Error('service unavailable');
-        }, { maxRetries: 2, baseDelayMs: 50 });
-      },
-      /service unavailable/
-    );
+        },
+        { maxRetries: 2, baseDelayMs: 50 },
+      );
+    }, /service unavailable/);
 
     assert.equal(calls, 3);
     // Verify delays increase (with tolerance for jitter and system overhead)
@@ -632,7 +631,10 @@ describe('withRetry', () => {
       const delay1 = timestamps[1] - timestamps[0]; // ~50ms base
       const delay2 = timestamps[2] - timestamps[1]; // ~100ms (2x base)
       // Second delay should be roughly double the first (within jitter tolerance)
-      assert.ok(delay2 >= delay1 * 0.5, `Second delay (${delay2}ms) should be >= half of first (${delay1}ms)`);
+      assert.ok(
+        delay2 >= delay1 * 0.5,
+        `Second delay (${delay2}ms) should be >= half of first (${delay1}ms)`,
+      );
     }
   });
 });

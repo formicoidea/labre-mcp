@@ -94,46 +94,39 @@ export function resolveConfig(options: BigQueryClientOptions = {}): BigQueryClie
   const env = typeof process !== 'undefined' ? process.env : {};
 
   // ── Project ID (required) ────────────────────────────────────────────────
-  const projectId = options.projectId
-    || env.BIGQUERY_PROJECT_ID
-    || null;
+  const projectId = options.projectId || env.BIGQUERY_PROJECT_ID || null;
 
   if (!projectId) {
     throw new Error(
       'BigQuery project ID is required. Set BIGQUERY_PROJECT_ID environment variable ' +
-      'or pass { projectId } in options.'
+        'or pass { projectId } in options.',
     );
   }
 
   // ── Service account credentials (optional — falls back to ADC) ───────────
-  const keyFilename = options.keyFilename
-    || env.GOOGLE_APPLICATION_CREDENTIALS
-    || undefined;
+  const keyFilename = options.keyFilename || env.GOOGLE_APPLICATION_CREDENTIALS || undefined;
 
   // ── Dataset ──────────────────────────────────────────────────────────────
-  const dataset = options.dataset
-    || env.BIGQUERY_DATASET
-    || DEFAULTS.dataset;
+  const dataset = options.dataset || env.BIGQUERY_DATASET || DEFAULTS.dataset;
 
   // ── Location ─────────────────────────────────────────────────────────────
-  const location = options.location
-    || env.BIGQUERY_LOCATION
-    || DEFAULTS.location;
+  const location = options.location || env.BIGQUERY_LOCATION || DEFAULTS.location;
 
   // ── Max bytes billed ─────────────────────────────────────────────────────
-  const maxBytesBilled = options.maxBytesBilled
-    || env.BIGQUERY_MAX_BYTES
-    || DEFAULTS.maxBytesBilled;
+  const maxBytesBilled =
+    options.maxBytesBilled || env.BIGQUERY_MAX_BYTES || DEFAULTS.maxBytesBilled;
 
   // ── Query timeout ────────────────────────────────────────────────────────
-  const timeoutMs = options.timeoutMs
-    || (env.BIGQUERY_TIMEOUT_MS ? Number(env.BIGQUERY_TIMEOUT_MS) : null)
-    || DEFAULTS.timeoutMs;
+  const timeoutMs =
+    options.timeoutMs ||
+    (env.BIGQUERY_TIMEOUT_MS ? Number(env.BIGQUERY_TIMEOUT_MS) : null) ||
+    DEFAULTS.timeoutMs;
 
   // ── OAuth scopes ─────────────────────────────────────────────────────────
-  const scopes = options.scopes
-    || (env.BIGQUERY_SCOPES ? env.BIGQUERY_SCOPES.split(',').map(s => s.trim()) : null)
-    || DEFAULTS.scopes;
+  const scopes =
+    options.scopes ||
+    (env.BIGQUERY_SCOPES ? env.BIGQUERY_SCOPES.split(',').map((s) => s.trim()) : null) ||
+    DEFAULTS.scopes;
 
   return {
     projectId,
@@ -169,12 +162,15 @@ export function validateConfig(config: BigQueryClientConfig): { valid: boolean; 
     // GCP project IDs: 6–30 chars, lowercase letters/digits/hyphens, starts with letter, ends with letter/digit
     errors.push(
       `projectId "${config.projectId}" does not match GCP project ID format ` +
-      '(6-30 chars, lowercase, starts with letter)'
+        '(6-30 chars, lowercase, starts with letter)',
     );
   }
 
   // keyFilename: if provided, must be a non-empty string
-  if (config.keyFilename != null && (typeof config.keyFilename !== 'string' || !config.keyFilename.trim())) {
+  if (
+    config.keyFilename != null &&
+    (typeof config.keyFilename !== 'string' || !config.keyFilename.trim())
+  ) {
     errors.push('keyFilename, if provided, must be a non-empty string path');
   }
 
@@ -236,9 +232,7 @@ export async function getClient(config: BigQueryClientConfig | BigQueryClientOpt
   // Validate config before attempting client creation
   const validation = validateConfig(config as BigQueryClientConfig);
   if (!validation.valid) {
-    throw new Error(
-      `Invalid BigQuery configuration: ${validation.errors.join('; ')}`
-    );
+    throw new Error(`Invalid BigQuery configuration: ${validation.errors.join('; ')}`);
   }
 
   const poolKey = config.projectId;
@@ -256,8 +250,8 @@ export async function getClient(config: BigQueryClientConfig | BigQueryClientOpt
   } catch (err) {
     throw new Error(
       'The @google-cloud/bigquery package is required for patent data access. ' +
-      'Install it with: pnpm add @google-cloud/bigquery\n' +
-      `Original error: ${toErrorMessage(err)}`
+        'Install it with: pnpm add @google-cloud/bigquery\n' +
+        `Original error: ${toErrorMessage(err)}`,
     );
   }
 
@@ -266,7 +260,7 @@ export async function getClient(config: BigQueryClientConfig | BigQueryClientOpt
     projectId: config.projectId,
     location: config.location,
     scopes: config.scopes,
-  } as any;  // any: BigQuery query options shape varies by SDK version
+  } as any; // any: BigQuery query options shape varies by SDK version
 
   // Add service account key file if provided (otherwise relies on ADC)
   if (config.keyFilename) {

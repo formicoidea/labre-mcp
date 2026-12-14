@@ -5,31 +5,35 @@
 // MCP tool handlers consume this registry via the recipe runner to
 // resolve methodIds at call time.
 
-import { fileURLToPath } from "node:url";
-import { decodeJwt } from "jose";
-import type { ToolRegistry } from "./mcp-handler.mjs";
-import type { AuthMiddleware } from "./auth-middleware.mjs";
-import { startHttpServer, type OnAuthenticatedHook, type OAuthResourceConfig } from "./http-server.mjs";
-import { buildSupabaseAuthMiddleware, tryExtractBearerToken } from "./supabase-auth.mjs";
-import { buildJwksAuthMiddleware } from "./jwks-auth.mjs";
-import { buildMultiIssuerAuthMiddleware, supabaseIssuerOf } from "./multi-issuer-auth.mjs";
-import { buildApiKeyAuthMiddleware, routeBearerAuth, API_KEY_PREFIX } from "./api-key-auth.mjs";
-import { parseAuthDoors } from "./auth-modes.mjs";
-import { registerBootHealthChecks } from "./boot-health-checks.mjs";
-import { runAllHealthChecks } from "#lib/degradation/index.mjs";
-import { buildSupabaseBundleSource } from "#lib/bundles/supabase-bundle-source.mjs";
-import { SHIPPED_ROOT } from "#mcp/shipped-root.mjs";
-import type { PostHogFlags } from "#lib/flags/posthog.mjs";
-import { setPostHogFlags } from "#lib/flags/state.mjs";
+import { fileURLToPath } from 'node:url';
+import { decodeJwt } from 'jose';
+import type { ToolRegistry } from './mcp-handler.mjs';
+import type { AuthMiddleware } from './auth-middleware.mjs';
+import {
+  startHttpServer,
+  type OnAuthenticatedHook,
+  type OAuthResourceConfig,
+} from './http-server.mjs';
+import { buildSupabaseAuthMiddleware, tryExtractBearerToken } from './supabase-auth.mjs';
+import { buildJwksAuthMiddleware } from './jwks-auth.mjs';
+import { buildMultiIssuerAuthMiddleware, supabaseIssuerOf } from './multi-issuer-auth.mjs';
+import { buildApiKeyAuthMiddleware, routeBearerAuth, API_KEY_PREFIX } from './api-key-auth.mjs';
+import { parseAuthDoors } from './auth-modes.mjs';
+import { registerBootHealthChecks } from './boot-health-checks.mjs';
+import { runAllHealthChecks } from '#lib/degradation/index.mjs';
+import { buildSupabaseBundleSource } from '#lib/bundles/supabase-bundle-source.mjs';
+import { SHIPPED_ROOT } from '#mcp/shipped-root.mjs';
+import type { PostHogFlags } from '#lib/flags/posthog.mjs';
+import { setPostHogFlags } from '#lib/flags/state.mjs';
 
 // Re-export so existing callers (tests, downstream tooling) can keep
 // importing `buildStrategyRegistry` / `buildBootRegistry` from this module
 // without churn. The tool registry is now built in the transport-agnostic
 // boot-tool-registry module, shared with the stdio entrypoint.
-export { buildStrategyRegistry } from "./strategy-registry-boot.mjs";
-export { buildBootRegistry } from "./boot-tool-registry.mjs";
-import { buildStrategyRegistry } from "./strategy-registry-boot.mjs";
-import { buildBootRegistry } from "./boot-tool-registry.mjs";
+export { buildStrategyRegistry } from './strategy-registry-boot.mjs';
+export { buildBootRegistry } from './boot-tool-registry.mjs';
+import { buildStrategyRegistry } from './strategy-registry-boot.mjs';
+import { buildBootRegistry } from './boot-tool-registry.mjs';
 
 const DEFAULT_PORT = 6767;
 
@@ -74,22 +78,22 @@ export function selectAuthMiddleware(): AuthMiddleware | undefined {
 
   // Each JWT door validates its own env — the boot refuses (fail-closed) with
   // the exact door and missing var named, never a partial/unauthenticated boot.
-  if (doors.has("supabase") && !supabaseUrl) {
+  if (doors.has('supabase') && !supabaseUrl) {
     throw new Error(
       'LABRE_AUTH lists "supabase" but SUPABASE_URL is not set (fail-closed: refusing to boot unauthenticated)',
     );
   }
-  if (doors.has("oidc") && (!jwksUrl || !audience)) {
-    const missing = [...(jwksUrl ? [] : ["AUTH_JWKS_URL"]), ...(audience ? [] : ["AUTH_AUDIENCE"])];
+  if (doors.has('oidc') && (!jwksUrl || !audience)) {
+    const missing = [...(jwksUrl ? [] : ['AUTH_JWKS_URL']), ...(audience ? [] : ['AUTH_AUDIENCE'])];
     throw new Error(
-      `LABRE_AUTH lists "oidc" but ${missing.join(" and ")} ${missing.length > 1 ? "are" : "is"} not set ` +
+      `LABRE_AUTH lists "oidc" but ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} not set ` +
         `(fail-closed: refusing to boot unauthenticated)`,
     );
   }
 
   // Build the JWT layer from whichever JWT doors are open (0, 1 or 2 of them).
   let auth: AuthMiddleware | undefined;
-  if (doors.has("supabase") && doors.has("oidc")) {
+  if (doors.has('supabase') && doors.has('oidc')) {
     auth = buildMultiIssuerAuthMiddleware({
       supabase: { supabaseUrl: supabaseUrl as string, audience: process.env.SUPABASE_JWT_AUD },
       oidc: {
@@ -99,12 +103,12 @@ export function selectAuthMiddleware(): AuthMiddleware | undefined {
         roleClaim: process.env.AUTH_ROLE_CLAIM,
       },
     });
-  } else if (doors.has("supabase")) {
+  } else if (doors.has('supabase')) {
     auth = buildSupabaseAuthMiddleware({
       supabaseUrl: supabaseUrl as string,
       audience: process.env.SUPABASE_JWT_AUD,
     });
-  } else if (doors.has("oidc")) {
+  } else if (doors.has('oidc')) {
     auth = buildJwksAuthMiddleware({
       jwksUrl: jwksUrl as string,
       audience: audience as string,
@@ -115,15 +119,15 @@ export function selectAuthMiddleware(): AuthMiddleware | undefined {
 
   // api-key door: lab_ keys are verified via the validate_api_key RPC, so this
   // door needs SUPABASE_URL + SUPABASE_ANON_KEY regardless of the JWT doors.
-  if (doors.has("api-key")) {
+  if (doors.has('api-key')) {
     const anonKey = process.env.SUPABASE_ANON_KEY;
     if (!supabaseUrl || !anonKey) {
       const missing = [
-        ...(supabaseUrl ? [] : ["SUPABASE_URL"]),
-        ...(anonKey ? [] : ["SUPABASE_ANON_KEY"]),
+        ...(supabaseUrl ? [] : ['SUPABASE_URL']),
+        ...(anonKey ? [] : ['SUPABASE_ANON_KEY']),
       ];
       throw new Error(
-        `LABRE_AUTH lists "api-key" but ${missing.join(" and ")} ${missing.length > 1 ? "are" : "is"} not set ` +
+        `LABRE_AUTH lists "api-key" but ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} not set ` +
           `(fail-closed: refusing to boot unauthenticated)`,
       );
     }
@@ -147,12 +151,12 @@ function readOAuthConfig(): OAuthResourceConfig | undefined {
   if (!resource && !authServer) return undefined;
   if (!resource || !authServer) {
     throw new Error(
-      "OAuth discovery requires BOTH LABRE_OAUTH_RESOURCE and LABRE_OAUTH_AUTH_SERVER (or neither)",
+      'OAuth discovery requires BOTH LABRE_OAUTH_RESOURCE and LABRE_OAUTH_AUTH_SERVER (or neither)',
     );
   }
   for (const [name, value] of [
-    ["LABRE_OAUTH_RESOURCE", resource],
-    ["LABRE_OAUTH_AUTH_SERVER", authServer],
+    ['LABRE_OAUTH_RESOURCE', resource],
+    ['LABRE_OAUTH_AUTH_SERVER', authServer],
   ] as const) {
     try {
       new URL(value);
@@ -168,7 +172,9 @@ function readBundlesTtlSeconds(): number | undefined {
   if (!raw) return undefined;
   const parsed = Number.parseInt(raw, 10);
   if (Number.isNaN(parsed) || parsed < 0) {
-    throw new Error(`Invalid LABRE_BUNDLES_TTL_S: "${raw}" (expected non-negative integer seconds)`);
+    throw new Error(
+      `Invalid LABRE_BUNDLES_TTL_S: "${raw}" (expected non-negative integer seconds)`,
+    );
   }
   return parsed;
 }
@@ -195,15 +201,16 @@ export function isSupabaseIssuedToken(token: string, supabaseIssuer: string): bo
   }
 }
 
-function selectBundleRefreshHook(
-  authed: boolean,
-): { hook?: OnAuthenticatedHook; bootLine: string } {
+function selectBundleRefreshHook(authed: boolean): {
+  hook?: OnAuthenticatedHook;
+  bootLine: string;
+} {
   if (!authed) {
-    return { bootLine: "off (requires supabase in LABRE_AUTH)" };
+    return { bootLine: 'off (requires supabase in LABRE_AUTH)' };
   }
   const anonKey = process.env.SUPABASE_ANON_KEY;
   if (!anonKey) {
-    return { bootLine: "off (SUPABASE_ANON_KEY not set)" };
+    return { bootLine: 'off (SUPABASE_ANON_KEY not set)' };
   }
   // selectAuthMiddleware already guaranteed SUPABASE_URL whenever the supabase
   // door is open (the only case that reaches this branch).
@@ -237,7 +244,7 @@ function selectBundleRefreshHook(
 async function selectPostHog(): Promise<PostHogFlags | undefined> {
   const apiKey = process.env.POSTHOG_API_KEY;
   if (!apiKey) return undefined;
-  const { buildPostHog } = await import("#lib/flags/posthog.mjs");
+  const { buildPostHog } = await import('#lib/flags/posthog.mjs');
   return buildPostHog({ apiKey, host: process.env.POSTHOG_HOST });
 }
 
@@ -250,46 +257,61 @@ async function main(): Promise<void> {
   // the supabase door is open. An oidc/lab_ caller token means nothing to the
   // Supabase RLS layer; the refresh hook simply no-ops usefully for those.
   const doors = parseAuthDoors();
-  const bundles = selectBundleRefreshHook(doors.has("supabase"));
+  const bundles = selectBundleRefreshHook(doors.has('supabase'));
 
   // LABRE_HTTP_HOST: "0.0.0.0" behind a PaaS router; default
   // stays loopback so a local daemon is never exposed by accident.
-  const hostname = process.env.LABRE_HTTP_HOST || "127.0.0.1";
+  const hostname = process.env.LABRE_HTTP_HOST || '127.0.0.1';
   const oauth = readOAuthConfig();
-  const server = await startHttpServer({ port, hostname, tools, auth, onAuthenticated: bundles.hook, oauth });
+  const server = await startHttpServer({
+    port,
+    hostname,
+    tools,
+    auth,
+    onAuthenticated: bundles.hook,
+    oauth,
+  });
 
   process.stderr.write(
     `[labre-mcp] HTTP server listening on http://${hostname}:${server.port} (POST /mcp)\n`,
   );
   // Honest boot line: name exactly the doors that are open (auth-modes.mts).
   const jwtNames = [
-    doors.has("supabase") ? "supabase" : undefined,
-    doors.has("oidc") ? "oidc" : undefined,
+    doors.has('supabase') ? 'supabase' : undefined,
+    doors.has('oidc') ? 'oidc' : undefined,
   ].filter(Boolean);
   const authParts = [
-    jwtNames.length ? `${jwtNames.join("+")} JWT (JWKS)` : undefined,
-    doors.has("api-key") ? "lab_ API keys" : undefined,
+    jwtNames.length ? `${jwtNames.join('+')} JWT (JWKS)` : undefined,
+    doors.has('api-key') ? 'lab_ API keys' : undefined,
   ].filter(Boolean);
   process.stderr.write(
-    `[labre-mcp] Auth: ${authParts.length ? authParts.join(" + ") : "none (local dev)"}\n`,
+    `[labre-mcp] Auth: ${authParts.length ? authParts.join(' + ') : 'none (local dev)'}\n`,
   );
   // Migration guard: lab_ keys used to ride implicitly whenever the anon key
   // was set. Under the explicit-list model they are OFF unless "api-key" is
   // listed — say so loudly instead of silently 401ing existing lab_ callers.
-  if (auth && !doors.has("api-key") && process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
+  if (auth && !doors.has('api-key') && process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
     process.stderr.write(
       `[labre-mcp] WARNING: SUPABASE_ANON_KEY is set but "api-key" is not in LABRE_AUTH — lab_ API keys are REFUSED. Add "api-key" to LABRE_AUTH to accept them.\n`,
     );
   }
   process.stderr.write(`[labre-mcp] Remote strategy bundles: ${bundles.bootLine}\n`);
   process.stderr.write(
-    `[labre-mcp] OAuth discovery: ${oauth ? `on (resource=${oauth.resource}, AS=${oauth.authServer})` : "off (static bearer only)"}\n`,
+    `[labre-mcp] OAuth discovery: ${oauth ? `on (resource=${oauth.resource}, AS=${oauth.authServer})` : 'off (static bearer only)'}\n`,
   );
   process.stderr.write(
-    `[labre-mcp] Tools registered: ${tools.list().map((t) => t.name).join(", ") || "(none)"}\n`,
+    `[labre-mcp] Tools registered: ${
+      tools
+        .list()
+        .map((t) => t.name)
+        .join(', ') || '(none)'
+    }\n`,
   );
   process.stderr.write(
-    `[labre-mcp] Strategies registered (${strategies.size()}):\n${strategies.list().map((id) => `  - ${id}`).join("\n")}\n`,
+    `[labre-mcp] Strategies registered (${strategies.size()}):\n${strategies
+      .list()
+      .map((id) => `  - ${id}`)
+      .join('\n')}\n`,
   );
 
   // PostHog feature flags + telemetry (daemon only, env at boot only).
@@ -297,29 +319,29 @@ async function main(): Promise<void> {
   if (posthog) {
     setPostHogFlags(posthog);
     // Metadata only — no payloads, no user content.
-    posthog.capture("mcp_boot", "daemon", {
+    posthog.capture('mcp_boot', 'daemon', {
       port: server.port,
       // The actual doors open, sorted so the same config always reports the
       // same string regardless of the env list's order (telemetry cardinality).
-      auth: auth ? [...doors].sort().join(",") : "none",
+      auth: auth ? [...doors].sort().join(',') : 'none',
       tools: tools.list().length,
       strategies: strategies.size(),
     });
   }
   process.stderr.write(
-    `[labre-mcp] PostHog: ${posthog ? "enabled (recipe flags + telemetry)" : "disabled (POSTHOG_API_KEY not set — flags fail open, no telemetry)"}\n`,
+    `[labre-mcp] PostHog: ${posthog ? 'enabled (recipe flags + telemetry)' : 'disabled (POSTHOG_API_KEY not set — flags fail open, no telemetry)'}\n`,
   );
 
   // Boot health checks (config/env presence only — no network). Never blocks boot.
   registerBootHealthChecks();
   const healthEvents = await runAllHealthChecks();
   if (healthEvents.length === 0) {
-    process.stderr.write("[labre-mcp] Health checks: all dependencies ready\n");
+    process.stderr.write('[labre-mcp] Health checks: all dependencies ready\n');
   } else {
     process.stderr.write(
       `[labre-mcp] Health checks — ${healthEvents.length} dependency(ies) degraded:\n${healthEvents
         .map((e) => `  - ${e.source}: ${e.reason}`)
-        .join("\n")}\n`,
+        .join('\n')}\n`,
     );
   }
 
@@ -330,8 +352,8 @@ async function main(): Promise<void> {
     if (posthog) await posthog.shutdown();
     process.exit(0);
   };
-  process.on("SIGINT", () => void shutdown("SIGINT"));
-  process.on("SIGTERM", () => void shutdown("SIGTERM"));
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
 // Only run when executed as a script (not when imported by tests).

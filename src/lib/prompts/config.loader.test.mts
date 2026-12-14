@@ -131,7 +131,14 @@ describe('loadPromptsConfig', () => {
   it('caches across calls', () => {
     writeTemplate('t.md', '{{x}}');
     const path = writeConfig({
-      s: { default: { kind: 'template', templateFile: 't.md', variables: ['x'], parser: { kind: 'custom', id: 'p' } } },
+      s: {
+        default: {
+          kind: 'template',
+          templateFile: 't.md',
+          variables: ['x'],
+          parser: { kind: 'custom', id: 'p' },
+        },
+      },
     });
     process.env.WARDLEY_PROMPTS_CONFIG = path;
     const a = loadPromptsConfig();

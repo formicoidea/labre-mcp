@@ -33,17 +33,100 @@ const __dirname = dirname(__filename);
 // Kept minimal — only high-frequency function words that carry no phase signal.
 
 const STOP_WORDS = new Set([
-  'a', 'an', 'the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for',
-  'of', 'with', 'by', 'from', 'as', 'is', 'it', 'its', 'are', 'was',
-  'were', 'be', 'been', 'being', 'has', 'have', 'had', 'do', 'does',
-  'did', 'will', 'would', 'could', 'should', 'may', 'might', 'shall',
-  'can', 'that', 'which', 'who', 'whom', 'this', 'these', 'those',
-  'not', 'no', 'nor', 'so', 'yet', 'both', 'each', 'few', 'more',
-  'most', 'other', 'some', 'such', 'than', 'too', 'very', 'just',
-  'also', 'into', 'about', 'over', 'after', 'before', 'between',
-  'through', 'during', 'above', 'below', 'up', 'out', 'off', 'down',
-  'then', 'once', 'here', 'there', 'when', 'where', 'why', 'how',
-  'all', 'any', 'if', 'even', 'only', 'own', 'same', 'via',
+  'a',
+  'an',
+  'the',
+  'and',
+  'or',
+  'but',
+  'in',
+  'on',
+  'at',
+  'to',
+  'for',
+  'of',
+  'with',
+  'by',
+  'from',
+  'as',
+  'is',
+  'it',
+  'its',
+  'are',
+  'was',
+  'were',
+  'be',
+  'been',
+  'being',
+  'has',
+  'have',
+  'had',
+  'do',
+  'does',
+  'did',
+  'will',
+  'would',
+  'could',
+  'should',
+  'may',
+  'might',
+  'shall',
+  'can',
+  'that',
+  'which',
+  'who',
+  'whom',
+  'this',
+  'these',
+  'those',
+  'not',
+  'no',
+  'nor',
+  'so',
+  'yet',
+  'both',
+  'each',
+  'few',
+  'more',
+  'most',
+  'other',
+  'some',
+  'such',
+  'than',
+  'too',
+  'very',
+  'just',
+  'also',
+  'into',
+  'about',
+  'over',
+  'after',
+  'before',
+  'between',
+  'through',
+  'during',
+  'above',
+  'below',
+  'up',
+  'out',
+  'off',
+  'down',
+  'then',
+  'once',
+  'here',
+  'there',
+  'when',
+  'where',
+  'why',
+  'how',
+  'all',
+  'any',
+  'if',
+  'even',
+  'only',
+  'own',
+  'same',
+  'via',
 ]);
 
 // ─── General Phase Indicators ─────────────────────────────────────────────────
@@ -53,38 +136,110 @@ const STOP_WORDS = new Set([
 
 const GENERAL_PHASE_SIGNALS = {
   1: [
-    'genesis', 'novel', 'experimental', 'unproven', 'prototype',
-    'proof of concept', 'research', 'invention', 'pioneering',
-    'unexplored', 'undefined', 'nascent', 'embryonic', 'frontier',
-    'bleeding edge', 'unknown territory', 'first of its kind',
-    'early stage', 'pre-market', 'lab', 'academic',
-    'concept', 'speculative', 'visionary', 'untested',
+    'genesis',
+    'novel',
+    'experimental',
+    'unproven',
+    'prototype',
+    'proof of concept',
+    'research',
+    'invention',
+    'pioneering',
+    'unexplored',
+    'undefined',
+    'nascent',
+    'embryonic',
+    'frontier',
+    'bleeding edge',
+    'unknown territory',
+    'first of its kind',
+    'early stage',
+    'pre-market',
+    'lab',
+    'academic',
+    'concept',
+    'speculative',
+    'visionary',
+    'untested',
   ],
   2: [
-    'custom', 'bespoke', 'tailored', 'early adopter', 'emerging',
-    'niche', 'differentiation', 'custom-built', 'hand-crafted',
-    'specialist', 'artisanal', 'first mover', 'competitive advantage',
-    'growing adoption', 'early traction', 'fragmented',
-    'consultancy', 'consulting', 'professional services',
-    'learning curve', 'tribal knowledge',
+    'custom',
+    'bespoke',
+    'tailored',
+    'early adopter',
+    'emerging',
+    'niche',
+    'differentiation',
+    'custom-built',
+    'hand-crafted',
+    'specialist',
+    'artisanal',
+    'first mover',
+    'competitive advantage',
+    'growing adoption',
+    'early traction',
+    'fragmented',
+    'consultancy',
+    'consulting',
+    'professional services',
+    'learning curve',
+    'tribal knowledge',
   ],
   3: [
-    'product', 'standardized', 'vendor', 'platform', 'ecosystem',
-    'best practice', 'certification', 'certified', 'mainstream',
-    'established', 'proven', 'reliable', 'feature-rich',
-    'competitive market', 'analyst', 'industry standard',
-    'sla', 'service level', 'benchmark', 'reference architecture',
-    'total cost of ownership', 'tco', 'enterprise',
-    'widespread adoption', 'production-ready', 'mature product',
+    'product',
+    'standardized',
+    'vendor',
+    'platform',
+    'ecosystem',
+    'best practice',
+    'certification',
+    'certified',
+    'mainstream',
+    'established',
+    'proven',
+    'reliable',
+    'feature-rich',
+    'competitive market',
+    'analyst',
+    'industry standard',
+    'sla',
+    'service level',
+    'benchmark',
+    'reference architecture',
+    'total cost of ownership',
+    'tco',
+    'enterprise',
+    'widespread adoption',
+    'production-ready',
+    'mature product',
   ],
   4: [
-    'commodity', 'utility', 'ubiquitous', 'commoditized',
-    'standardised', 'price-driven', 'automated', 'just works',
-    'infrastructure', 'scale', 'economies of scale', 'self-service',
-    'api-driven', 'on-demand', 'pay-per-use', 'volume-based',
-    'taken for granted', 'invisible', 'baseline', 'essential',
-    'compliance', 'operational excellence', 'marginal cost',
-    'utility pricing', 'interchangeable', 'fungible',
+    'commodity',
+    'utility',
+    'ubiquitous',
+    'commoditized',
+    'standardised',
+    'price-driven',
+    'automated',
+    'just works',
+    'infrastructure',
+    'scale',
+    'economies of scale',
+    'self-service',
+    'api-driven',
+    'on-demand',
+    'pay-per-use',
+    'volume-based',
+    'taken for granted',
+    'invisible',
+    'baseline',
+    'essential',
+    'compliance',
+    'operational excellence',
+    'marginal cost',
+    'utility pricing',
+    'interchangeable',
+    'fungible',
   ],
 };
 
@@ -121,7 +276,9 @@ function extractTokens(text: string): string[] {
  * @returns {string[]}
  */
 function extractBigrams(text: string): string[] {
-  const words = normalizeText(text).split(/\s+/).filter((w: string) => w.length > 1);
+  const words = normalizeText(text)
+    .split(/\s+/)
+    .filter((w: string) => w.length > 1);
   const bigrams: string[] = [];
   for (let i = 0; i < words.length - 1; i++) {
     bigrams.push(`${words[i]} ${words[i + 1]}`);
@@ -155,9 +312,21 @@ function extractBigrams(text: string): string[] {
  * @param {object} property - Property definition with name and phases
  * @returns {PropertySignals}
  */
-interface PropertyDef { name: string; id?: string; phases?: Record<string, string> }
-interface SignalEntry { term: string; weight: number; source: string }
-interface PropertySignalBank { propertyName: string; propertyId: string; phases: Map<number, SignalEntry[]> }
+interface PropertyDef {
+  name: string;
+  id?: string;
+  phases?: Record<string, string>;
+}
+interface SignalEntry {
+  term: string;
+  weight: number;
+  source: string;
+}
+interface PropertySignalBank {
+  propertyName: string;
+  propertyId: string;
+  phases: Map<number, SignalEntry[]>;
+}
 
 function buildPropertySignals(property: PropertyDef): PropertySignalBank {
   const phases = property.phases || {};
@@ -200,8 +369,8 @@ function buildPropertySignals(property: PropertyDef): PropertySignalBank {
     for (const bigram of bigrams) {
       // Check if this bigram is unique to this phase
       const bigramInOthers = [1, 2, 3, 4]
-        .filter(p => p !== phaseNum)
-        .some(p => normalizeText(phases[String(p)] || '').includes(bigram));
+        .filter((p) => p !== phaseNum)
+        .some((p) => normalizeText(phases[String(p)] || '').includes(bigram));
 
       signals.push({
         term: bigram,
@@ -229,7 +398,6 @@ function buildPropertySignals(property: PropertyDef): PropertySignalBank {
     phases: phaseSignals,
   };
 }
-
 
 // ─── PhaseClassifier ──────────────────────────────────────────────────────────
 
@@ -360,7 +528,7 @@ export class PhaseClassifier {
     const delta = Math.abs(classification.phase - assignedPhase);
 
     // Agreement: 1.0 for exact match, 0.67 for ±1, 0.33 for ±2, 0.0 for ±3
-    const agreement = Math.max(0, 1 - (delta / 3));
+    const agreement = Math.max(0, 1 - delta / 3);
 
     return {
       agreement,
@@ -385,22 +553,19 @@ export class PhaseClassifier {
     const lower = propertyName.toLowerCase().trim();
 
     // Exact match
-    let match = this._signalBank.find(
-      (s: any) => s.propertyName.toLowerCase() === lower
-    );
+    let match = this._signalBank.find((s: any) => s.propertyName.toLowerCase() === lower);
     if (match) return match;
 
     // Substring match
     match = this._signalBank.find(
-      (s: any) => s.propertyName.toLowerCase().includes(lower) ||
-           lower.includes(s.propertyName.toLowerCase())
+      (s: any) =>
+        s.propertyName.toLowerCase().includes(lower) ||
+        lower.includes(s.propertyName.toLowerCase()),
     );
     if (match) return match;
 
     const available = this._signalBank.map((s: any) => s.propertyName).join(', ');
-    throw new Error(
-      `Unknown property "${propertyName}". Available: ${available}`
-    );
+    throw new Error(`Unknown property "${propertyName}". Available: ${available}`);
   }
 
   /**
@@ -509,10 +674,11 @@ export class PhaseClassifier {
 
     // Build reason text
     const label = (PHASE_LABELS as Record<number, string>)[winningPhase];
-    const reason = entries[0].score === entries[1].score
-      ? `${propName}: tied between phases, selected ${label} (phase ${winningPhase})`
-      : `${propName}: strongest signal for ${label} (phase ${winningPhase}), ` +
-        `score ${topScore.toFixed(2)} vs runner-up ${runnerUpScore.toFixed(2)}`;
+    const reason =
+      entries[0].score === entries[1].score
+        ? `${propName}: tied between phases, selected ${label} (phase ${winningPhase})`
+        : `${propName}: strongest signal for ${label} (phase ${winningPhase}), ` +
+          `score ${topScore.toFixed(2)} vs runner-up ${runnerUpScore.toFixed(2)}`;
 
     return { phase: winningPhase, confidence, reason };
   }
@@ -539,7 +705,10 @@ export async function classifyAllProperties(inputText: string): Promise<any[]> {
  * @param {string} inputText    - Text to evaluate
  * @returns {Promise<PropertyClassification>}
  */
-export async function classifySingleProperty(propertyName: string, inputText: string): Promise<any> {
+export async function classifySingleProperty(
+  propertyName: string,
+  inputText: string,
+): Promise<any> {
   const classifier = await PhaseClassifier.fromReference();
   return classifier.classifyProperty(propertyName, inputText);
 }

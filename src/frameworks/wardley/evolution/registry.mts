@@ -28,9 +28,7 @@ import { EstimateAnchorEvolutionStrategy } from './_legacy/write/strategies/anch
  * Register every evolution strategy on the provided core registry.
  * Idempotent guard: throws if a methodId is already registered (catches double-boots).
  */
-export function registerEvolutionStrategies(
-  registry: StrategyRegistry<BaseStrategy>,
-): void {
+export function registerEvolutionStrategies(registry: StrategyRegistry<BaseStrategy>): void {
   registry.register(SCurveStrategy.method, SCurveStrategy);
   registry.register(LLMDirectStrategy.method, LLMDirectStrategy);
   registry.register(CertitudeUbiquityStrategy.method, CertitudeUbiquityStrategy);
@@ -46,5 +44,8 @@ export function registerEvolutionStrategies(
   // to the same implementation. Per ast-schema.md v0.1.0 § 3.3 the two
   // methodIds are intentionally distinct entries in the catalogue.
   registry.register(EstimateAnchorEvolutionStrategy.method, EstimateAnchorEvolutionStrategy);
-  registry.register('wardley:map:climate:position-anchor-in-evolution:default', EstimateAnchorEvolutionStrategy);
+  registry.register(
+    'wardley:map:climate:position-anchor-in-evolution:default',
+    EstimateAnchorEvolutionStrategy,
+  );
 }

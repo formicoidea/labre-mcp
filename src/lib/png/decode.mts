@@ -104,12 +104,23 @@ export function decodePng(bytes: Buffer): DecodedPng {
       const upLeft = y > 0 && i >= channels ? img[dst + i - stride - channels] : 0;
       let value: number;
       switch (filter) {
-        case 0: value = x; break;
-        case 1: value = x + left; break;
-        case 2: value = x + up; break;
-        case 3: value = x + ((left + up) >> 1); break;
-        case 4: value = x + paeth(left, up, upLeft); break;
-        default: throw new PngDecodeError(`unknown scanline filter ${filter}`);
+        case 0:
+          value = x;
+          break;
+        case 1:
+          value = x + left;
+          break;
+        case 2:
+          value = x + up;
+          break;
+        case 3:
+          value = x + ((left + up) >> 1);
+          break;
+        case 4:
+          value = x + paeth(left, up, upLeft);
+          break;
+        default:
+          throw new PngDecodeError(`unknown scanline filter ${filter}`);
       }
       img[dst + i] = value & 0xff;
     }
@@ -129,7 +140,14 @@ export function decodePng(bytes: Buffer): DecodedPng {
 
 /** [r, g, b, a] at (x, y); throws RangeError when out of bounds. */
 export function pixelAt(png: DecodedPng, x: number, y: number): [number, number, number, number] {
-  if (x < 0 || y < 0 || x >= png.width || y >= png.height || !Number.isInteger(x) || !Number.isInteger(y)) {
+  if (
+    x < 0 ||
+    y < 0 ||
+    x >= png.width ||
+    y >= png.height ||
+    !Number.isInteger(x) ||
+    !Number.isInteger(y)
+  ) {
     throw new RangeError(`pixel (${x}, ${y}) outside ${png.width}x${png.height}`);
   }
   const i = (y * png.width + x) * 4;

@@ -26,45 +26,90 @@ import type { ClassificationResult, EconomicSpace } from '#types/classification.
 
 const SOCIAL_GOOD_INDICATORS = [
   // Natural / atmospheric / geological
-  'air', 'oxygen', 'atmosphere', 'atmospheric', 'sunlight', 'sunshine',
-  'daylight', 'gravity', 'wind', 'rain', 'rainfall', 'weather',
-  'ocean current', 'tide', 'tidal',
+  'air',
+  'oxygen',
+  'atmosphere',
+  'atmospheric',
+  'sunlight',
+  'sunshine',
+  'daylight',
+  'gravity',
+  'wind',
+  'rain',
+  'rainfall',
+  'weather',
+  'ocean current',
+  'tide',
+  'tidal',
   // Fundamental natural resources (unowned)
-  'breathable air', 'fresh air', 'natural light',
-  'cosmic radiation', 'magnetosphere',
+  'breathable air',
+  'fresh air',
+  'natural light',
+  'cosmic radiation',
+  'magnetosphere',
   // Biological commons
-  'photosynthesis', 'pollination', 'natural pollination',
-  'biodiversity', 'ecosystem service',
+  'photosynthesis',
+  'pollination',
+  'natural pollination',
+  'biodiversity',
+  'ecosystem service',
 ];
 
 const COMMON_GOOD_INDICATORS = [
   // Knowledge / cultural commons
-  'public domain', 'open knowledge', 'open data',
-  'public education', 'universal education',
-  'public health system', 'universal healthcare',
-  'public infrastructure', 'public road', 'public highway',
+  'public domain',
+  'open knowledge',
+  'open data',
+  'public education',
+  'universal education',
+  'public health system',
+  'universal healthcare',
+  'public infrastructure',
+  'public road',
+  'public highway',
   // Digital commons
-  'creative commons', 'open standard',
+  'creative commons',
+  'open standard',
   // Governance
-  'rule of law', 'democracy', 'public safety',
-  'national defense', 'public defense',
+  'rule of law',
+  'democracy',
+  'public safety',
+  'national defense',
+  'public defense',
 ];
 
 // Contextual signals that reinforce social good classification
 const SOCIAL_CONTEXT_SIGNALS = [
-  'freely available', 'naturally occurring', 'no cost',
-  'ubiquitous by nature', 'not produced', 'not manufactured',
-  'available to all', 'grows naturally', 'grow crops',
-  'natural resource', 'cannot be owned', 'non-excludable',
-  'non-rivalrous', 'atmospheric', 'environmental',
+  'freely available',
+  'naturally occurring',
+  'no cost',
+  'ubiquitous by nature',
+  'not produced',
+  'not manufactured',
+  'available to all',
+  'grows naturally',
+  'grow crops',
+  'natural resource',
+  'cannot be owned',
+  'non-excludable',
+  'non-rivalrous',
+  'atmospheric',
+  'environmental',
 ];
 
 // Contextual signals that reinforce common good classification
 const COMMON_CONTEXT_SIGNALS = [
-  'collectively managed', 'public ownership', 'shared resource',
-  'community owned', 'government provided', 'taxpayer funded',
-  'social ownership', 'decommodified', 'post-commodity',
-  'universal access', 'public provision',
+  'collectively managed',
+  'public ownership',
+  'shared resource',
+  'community owned',
+  'government provided',
+  'taxpayer funded',
+  'social ownership',
+  'decommodified',
+  'post-commodity',
+  'universal access',
+  'public provision',
 ];
 
 // ─── Classification logic ──────────────────────────────────────────────────
@@ -96,23 +141,27 @@ function matchIndicators(text: string, indicators: string[]): { count: number; m
  * @param {string} context       - Business / usage context
  * @returns {ClassificationResult}
  */
-export function classifyComponent(componentName: string, context: string = ''): ClassificationResult {
+export function classifyComponent(
+  componentName: string,
+  context: string = '',
+): ClassificationResult {
   const name = normalize(componentName);
-  const ctx  = normalize(context);
+  const ctx = normalize(context);
   const combined = `${name} ${ctx}`;
 
   // ── Social good detection ──────────────────────────────────────────────
 
-  const socialName    = matchIndicators(name, SOCIAL_GOOD_INDICATORS);
-  const socialCtx     = matchIndicators(ctx, SOCIAL_CONTEXT_SIGNALS);
+  const socialName = matchIndicators(name, SOCIAL_GOOD_INDICATORS);
+  const socialCtx = matchIndicators(ctx, SOCIAL_CONTEXT_SIGNALS);
   const socialCombined = matchIndicators(combined, SOCIAL_GOOD_INDICATORS);
 
   // Strong match: component name IS a social good indicator
   if (socialName.count > 0) {
     return {
       space: 'social_good',
-      reason: `"${componentName}" is a naturally available resource (matched: ${socialName.matched.join(', ')}). ` +
-              `Social goods exist outside the economic space and cannot be meaningfully placed on the Wardley evolution axis.`,
+      reason:
+        `"${componentName}" is a naturally available resource (matched: ${socialName.matched.join(', ')}). ` +
+        `Social goods exist outside the economic space and cannot be meaningfully placed on the Wardley evolution axis.`,
       requiresReQuestion: true,
     };
   }
@@ -121,9 +170,10 @@ export function classifyComponent(componentName: string, context: string = ''): 
   if (socialCombined.count > 0 && socialCtx.count > 0) {
     return {
       space: 'social_good',
-      reason: `"${componentName}" in this context appears to be a social good ` +
-              `(indicators: ${socialCombined.matched.join(', ')}; context signals: ${socialCtx.matched.join(', ')}). ` +
-              `Social goods require re-framing before evolution evaluation.`,
+      reason:
+        `"${componentName}" in this context appears to be a social good ` +
+        `(indicators: ${socialCombined.matched.join(', ')}; context signals: ${socialCtx.matched.join(', ')}). ` +
+        `Social goods require re-framing before evolution evaluation.`,
       requiresReQuestion: true,
     };
   }
@@ -132,24 +182,26 @@ export function classifyComponent(componentName: string, context: string = ''): 
   if (socialCtx.count >= 2) {
     return {
       space: 'social_good',
-      reason: `The context for "${componentName}" strongly suggests a social good ` +
-              `(signals: ${socialCtx.matched.join(', ')}). Consider whether this component ` +
-              `participates in market dynamics before evaluating evolution.`,
+      reason:
+        `The context for "${componentName}" strongly suggests a social good ` +
+        `(signals: ${socialCtx.matched.join(', ')}). Consider whether this component ` +
+        `participates in market dynamics before evaluating evolution.`,
       requiresReQuestion: true,
     };
   }
 
   // ── Common good detection ─────────────────────────────────────────────
 
-  const commonName    = matchIndicators(name, COMMON_GOOD_INDICATORS);
-  const commonCtx     = matchIndicators(ctx, COMMON_CONTEXT_SIGNALS);
+  const commonName = matchIndicators(name, COMMON_GOOD_INDICATORS);
+  const commonCtx = matchIndicators(ctx, COMMON_CONTEXT_SIGNALS);
   const commonCombined = matchIndicators(combined, COMMON_GOOD_INDICATORS);
 
   if (commonName.count > 0) {
     return {
       space: 'common_good',
-      reason: `"${componentName}" is a common good (matched: ${commonName.matched.join(', ')}). ` +
-              `Common goods have transcended market dynamics and cannot be placed on the standard evolution axis.`,
+      reason:
+        `"${componentName}" is a common good (matched: ${commonName.matched.join(', ')}). ` +
+        `Common goods have transcended market dynamics and cannot be placed on the standard evolution axis.`,
       requiresReQuestion: true,
     };
   }
@@ -157,9 +209,10 @@ export function classifyComponent(componentName: string, context: string = ''): 
   if (commonCombined.count > 0 && commonCtx.count > 0) {
     return {
       space: 'common_good',
-      reason: `"${componentName}" in this context appears to be a common good ` +
-              `(indicators: ${commonCombined.matched.join(', ')}; context signals: ${commonCtx.matched.join(', ')}). ` +
-              `Common goods require re-framing before evolution evaluation.`,
+      reason:
+        `"${componentName}" in this context appears to be a common good ` +
+        `(indicators: ${commonCombined.matched.join(', ')}; context signals: ${commonCtx.matched.join(', ')}). ` +
+        `Common goods require re-framing before evolution evaluation.`,
       requiresReQuestion: true,
     };
   }
@@ -167,9 +220,10 @@ export function classifyComponent(componentName: string, context: string = ''): 
   if (commonCtx.count >= 2) {
     return {
       space: 'common_good',
-      reason: `The context for "${componentName}" strongly suggests a common good ` +
-              `(signals: ${commonCtx.matched.join(', ')}). Consider whether this component ` +
-              `still participates in market dynamics.`,
+      reason:
+        `The context for "${componentName}" strongly suggests a common good ` +
+        `(signals: ${commonCtx.matched.join(', ')}). Consider whether this component ` +
+        `still participates in market dynamics.`,
       requiresReQuestion: true,
     };
   }
@@ -191,7 +245,10 @@ export function classifyComponent(componentName: string, context: string = ''): 
  * @param {string} componentName
  * @returns {string[]}
  */
-export function buildReQuestions(classification: ClassificationResult, componentName: string): string[] {
+export function buildReQuestions(
+  classification: ClassificationResult,
+  componentName: string,
+): string[] {
   if (!classification.requiresReQuestion) return [];
 
   if (classification.space === 'social_good') {

@@ -28,17 +28,25 @@ interface Seed {
   label?: LabelOffset;
 }
 
-function chain(seeds: Seed[], links: Array<{ from: string; to: string }> = []): PositionedValueChain {
+function chain(
+  seeds: Seed[],
+  links: Array<{ from: string; to: string }> = [],
+): PositionedValueChain {
   return {
     metadata: {
-      title: 't', angle: '', scope: '', objective: '',
-      imperatives: [], temporality: 'present', contextSummary: '',
+      title: 't',
+      angle: '',
+      scope: '',
+      objective: '',
+      imperatives: [],
+      temporality: 'present',
+      contextSummary: '',
     },
-    components: seeds.map<PositionedComponent>(s => ({
+    components: seeds.map<PositionedComponent>((s) => ({
       name: s.name,
       type: s.role === 'anchor' ? 'anchor' : 'component',
       role: s.role,
-      
+
       visibility: s.visibility,
       evolution: s.evolution ?? 0.5,
       label: s.label ?? { dx: 0, dy: 25 },
@@ -52,7 +60,7 @@ const emitOpts = { style: 'plain' as const };
 const HARD_KINDS = new Set(['label-label', 'component-label', 'label-canvas']);
 function countHard(c: PositionedValueChain): number {
   const geometry = computeGeometry(c, emitOpts);
-  return detectAllOverlaps(geometry).filter(o => HARD_KINDS.has(o.kind)).length;
+  return detectAllOverlaps(geometry).filter((o) => HARD_KINDS.has(o.kind)).length;
 }
 
 // ─── Canonical candidate set ──────────────────────────────────────────
@@ -65,29 +73,35 @@ describe('canonicalOffsetsFor', () => {
   });
 
   it('LEFT cardinal scales with label length', () => {
-    const short = canonicalOffsetsFor('Foo');           // 3 chars
-    const longer = canonicalOffsetsFor('Foo Bar Baz');  // 11 chars
-    const dxShort = short.find(c => c.dx < 0 && c.dy === 0)!.dx;
-    const dxLong  = longer.find(c => c.dx < 0 && c.dy === 0)!.dx;
+    const short = canonicalOffsetsFor('Foo'); // 3 chars
+    const longer = canonicalOffsetsFor('Foo Bar Baz'); // 11 chars
+    const dxShort = short.find((c) => c.dx < 0 && c.dy === 0)!.dx;
+    const dxLong = longer.find((c) => c.dx < 0 && c.dy === 0)!.dx;
     assert.equal(dxShort, -(3 * LABEL_CHAR_WIDTH + LEFT_FLUSH_BUFFER_PX));
-    assert.equal(dxLong,  -(11 * LABEL_CHAR_WIDTH + LEFT_FLUSH_BUFFER_PX));
+    assert.equal(dxLong, -(11 * LABEL_CHAR_WIDTH + LEFT_FLUSH_BUFFER_PX));
     assert.ok(dxLong < dxShort, 'longer name → more negative dx');
   });
 
   it('RIGHT cardinal stays at +RIGHT_OFFSET_PX regardless of length', () => {
-    assert.equal(canonicalOffsetsFor('Foo').find(c => c.dx > 0 && c.dy === 0)!.dx, RIGHT_OFFSET_PX);
-    assert.equal(canonicalOffsetsFor('Long Long Long').find(c => c.dx > 0 && c.dy === 0)!.dx, RIGHT_OFFSET_PX);
+    assert.equal(
+      canonicalOffsetsFor('Foo').find((c) => c.dx > 0 && c.dy === 0)!.dx,
+      RIGHT_OFFSET_PX,
+    );
+    assert.equal(
+      canonicalOffsetsFor('Long Long Long').find((c) => c.dx > 0 && c.dy === 0)!.dx,
+      RIGHT_OFFSET_PX,
+    );
   });
 
   it('emits 4 cardinals + 4 diagonals', () => {
     const cs = canonicalOffsetsFor('A');
-    const cardinals = cs.filter(c => c.dx === 0 || c.dy === 0);
-    const diagonals = cs.filter(c => c.dx !== 0 && c.dy !== 0);
+    const cardinals = cs.filter((c) => c.dx === 0 || c.dy === 0);
+    const diagonals = cs.filter((c) => c.dx !== 0 && c.dy !== 0);
     assert.equal(cardinals.length, 4);
     assert.equal(diagonals.length, 4);
-    assert.ok(cs.some(c => c.dx === 0 && c.dy === BOTTOM_OFFSET_PX));
-    assert.ok(cs.some(c => c.dx === 0 && c.dy === TOP_OFFSET_PX));
-    assert.ok(diagonals.every(c => Math.abs(c.dy) === DIAGONAL_DY_OFFSET_PX));
+    assert.ok(cs.some((c) => c.dx === 0 && c.dy === BOTTOM_OFFSET_PX));
+    assert.ok(cs.some((c) => c.dx === 0 && c.dy === TOP_OFFSET_PX));
+    assert.ok(diagonals.every((c) => Math.abs(c.dy) === DIAGONAL_DY_OFFSET_PX));
   });
 });
 
@@ -96,8 +110,8 @@ describe('canonicalOffsetsFor', () => {
 describe('snapToCanonical — clean baseline', () => {
   it('hard count stays at 0 when input is already canonical-friendly', () => {
     const c = chain([
-      { name: 'A', role: 'anchor',     visibility: 0.95, evolution: 0.5,  label: { dx: -100, dy: 0 } },
-      { name: 'B', role: 'capability', visibility: 0.5,  evolution: 0.5,  label: { dx: 0, dy: 25 } },
+      { name: 'A', role: 'anchor', visibility: 0.95, evolution: 0.5, label: { dx: -100, dy: 0 } },
+      { name: 'B', role: 'capability', visibility: 0.5, evolution: 0.5, label: { dx: 0, dy: 25 } },
     ]);
     assert.equal(countHard(c), 0, 'precondition: no hard violation');
     const out = snapToCanonical(c, emitOpts);
@@ -115,10 +129,10 @@ describe('snapToCanonical — preferences canonical at hard ties', () => {
       { name: 'A', role: 'capability', visibility: 0.5, evolution: 0.5, label: { dx: 3, dy: 22 } },
     ]);
     const out = snapToCanonical(c, emitOpts);
-    const a = out.chain.components.find(x => x.name === 'A')!;
+    const a = out.chain.components.find((x) => x.name === 'A')!;
     // The chosen offset must be one of the canonicals.
     const canonical = canonicalOffsetsFor('A');
-    const isCanonical = canonical.some(c => c.dx === a.label.dx && c.dy === a.label.dy);
+    const isCanonical = canonical.some((c) => c.dx === a.label.dx && c.dy === a.label.dy);
     assert.ok(isCanonical, `expected canonical offset, got ${JSON.stringify(a.label)}`);
     assert.ok(out.snapped.includes('A'), 'expected A in snapped list');
   });
@@ -127,15 +141,14 @@ describe('snapToCanonical — preferences canonical at hard ties', () => {
 describe('snapToCanonical — anchor immobility', () => {
   it('never snaps an anchor label', () => {
     const c = chain([
-      { name: 'A', role: 'anchor',     visibility: 0.95, evolution: 0.95, label: { dx: -100, dy: 0 } },
-      { name: 'B', role: 'capability', visibility: 0.5,  evolution: 0.5 },
+      { name: 'A', role: 'anchor', visibility: 0.95, evolution: 0.95, label: { dx: -100, dy: 0 } },
+      { name: 'B', role: 'capability', visibility: 0.5, evolution: 0.5 },
     ]);
     const out = snapToCanonical(c, emitOpts);
-    const a = out.chain.components.find(x => x.name === 'A')!;
+    const a = out.chain.components.find((x) => x.name === 'A')!;
     assert.equal(a.label.dx, -100);
     assert.equal(a.label.dy, 0);
-    assert.ok(!out.snapped.includes('A'),
-      'anchor must not appear in snapped list');
+    assert.ok(!out.snapped.includes('A'), 'anchor must not appear in snapped list');
   });
 });
 
@@ -146,13 +159,18 @@ describe('snapToCanonical — hard-guarantee preserved', () => {
     const c = chain([
       { name: 'A', role: 'capability', visibility: 0.7, evolution: 0.3, label: { dx: 7, dy: 18 } },
       { name: 'B', role: 'capability', visibility: 0.5, evolution: 0.5, label: { dx: -3, dy: 22 } },
-      { name: 'C', role: 'capability', visibility: 0.3, evolution: 0.7, label: { dx: 12, dy: -10 } },
+      {
+        name: 'C',
+        role: 'capability',
+        visibility: 0.3,
+        evolution: 0.7,
+        label: { dx: 12, dy: -10 },
+      },
     ]);
     const before = countHard(c);
     const out = snapToCanonical(c, emitOpts);
     const after = countHard(out.chain);
-    assert.ok(after <= before,
-      `hard count increased: before=${before} after=${after}`);
+    assert.ok(after <= before, `hard count increased: before=${before} after=${after}`);
   });
 });
 
@@ -164,8 +182,7 @@ describe('snapToCanonical — output integrity', () => {
     const beforeLabel = c.components[0].label;
     snapToCanonical(c, emitOpts);
     const afterLabel = c.components[0].label;
-    assert.equal(beforeLabel, afterLabel,
-      'input chain reference should be unchanged');
+    assert.equal(beforeLabel, afterLabel, 'input chain reference should be unchanged');
   });
 
   it('outputs integer label offsets only', () => {

@@ -10,10 +10,7 @@
 // The algorithm is geometry-only and framework-agnostic; file location
 // preserved for this checkpoint, physical relocation deferred.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import { WardleyMapSchema, type WardleyMap } from '#schemas/wardley-map.schema.mjs';
 import {
@@ -53,7 +50,11 @@ export class OverlapCheckStrategy extends CoreBaseStrategy<unknown, OverlapCheck
         signals: [{ name: 'input-valid', value: false, source: 'computed', capturedAt }],
         reasoning: [],
         insights: [
-          { text: 'overlap-check skipped: input is not a canonical WardleyMap', by: NEW_METHOD_ID_OVERLAP_CHECK, type: 'other' },
+          {
+            text: 'overlap-check skipped: input is not a canonical WardleyMap',
+            by: NEW_METHOD_ID_OVERLAP_CHECK,
+            type: 'other',
+          },
         ],
         result: null,
       };
@@ -64,22 +65,32 @@ export class OverlapCheckStrategy extends CoreBaseStrategy<unknown, OverlapCheck
     const { chain, report } = verifyLayout(toPositionedValueChain(parsed.data), {});
     const totals: VerifyReport = report;
     const totalSoft = totals.unresolvedSpacing + totals.unresolvedEdge + totals.unresolvedAxis;
-    const insights = totals.unresolvedHard > 0
-      ? [{
-          text: `Hard overlap residuals: ${totals.unresolvedHard} (post-projection — indicates a geometry corner case).`,
-          by: NEW_METHOD_ID_OVERLAP_CHECK,
-          type: 'other' as const,
-        }]
-      : totalSoft > 0
-        ? [{
-            text: `Soft overlap residuals: spacing=${totals.unresolvedSpacing}, edge=${totals.unresolvedEdge}, axis=${totals.unresolvedAxis}.`,
-            by: NEW_METHOD_ID_OVERLAP_CHECK,
-            type: 'other' as const,
-          }]
-        : [];
+    const insights =
+      totals.unresolvedHard > 0
+        ? [
+            {
+              text: `Hard overlap residuals: ${totals.unresolvedHard} (post-projection — indicates a geometry corner case).`,
+              by: NEW_METHOD_ID_OVERLAP_CHECK,
+              type: 'other' as const,
+            },
+          ]
+        : totalSoft > 0
+          ? [
+              {
+                text: `Soft overlap residuals: spacing=${totals.unresolvedSpacing}, edge=${totals.unresolvedEdge}, axis=${totals.unresolvedAxis}.`,
+                by: NEW_METHOD_ID_OVERLAP_CHECK,
+                type: 'other' as const,
+              },
+            ]
+          : [];
     return {
       signals: [
-        { name: 'componentCount', value: parsed.data.components.length, source: 'computed', capturedAt },
+        {
+          name: 'componentCount',
+          value: parsed.data.components.length,
+          source: 'computed',
+          capturedAt,
+        },
         { name: 'iterations', value: report.iterations, source: 'computed', capturedAt },
         { name: 'unresolvedHard', value: report.unresolvedHard, source: 'computed', capturedAt },
       ],

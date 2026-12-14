@@ -26,15 +26,12 @@ import {
 function approx(actual, expected, tolerance = 0.05) {
   assert.ok(
     Math.abs(actual - expected) <= tolerance,
-    `Expected ~${expected} (±${tolerance}), got ${actual}`
+    `Expected ~${expected} (±${tolerance}), got ${actual}`,
   );
 }
 
 function inRange(value, min, max) {
-  assert.ok(
-    value >= min && value <= max,
-    `Expected value in [${min}, ${max}], got ${value}`
-  );
+  assert.ok(value >= min && value <= max, `Expected value in [${min}, ${max}], got ${value}`);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -349,15 +346,15 @@ describe('aggregateCertitude', () => {
     const scores = { convergenceHHI: 1.0 }; // others missing
     const result = aggregateCertitude(scores);
     // Only convergenceHHI contributes: 1.0 * 0.30 = 0.30
-    approx(result.value, 0.30, 0.001);
+    approx(result.value, 0.3, 0.001);
   });
 });
 
 describe('weight renormalization', () => {
   it('renormalizes when one indicator is disabled', () => {
     const config = [
-      { key: 'convergenceHHI', weight: 0.30, enabled: true },
-      { key: 'stabiliteTaxonomique', weight: 0.20, enabled: false }, // DISABLED
+      { key: 'convergenceHHI', weight: 0.3, enabled: true },
+      { key: 'stabiliteTaxonomique', weight: 0.2, enabled: false }, // DISABLED
       { key: 'densiteCitation', weight: 0.25, enabled: true },
       { key: 'retrecissementClaims', weight: 0.25, enabled: true },
     ];
@@ -377,8 +374,8 @@ describe('weight renormalization', () => {
 
   it('renormalizes correctly with varied scores and disabled indicator', () => {
     const config = [
-      { key: 'convergenceHHI', weight: 0.30, enabled: true },
-      { key: 'stabiliteTaxonomique', weight: 0.20, enabled: false },
+      { key: 'convergenceHHI', weight: 0.3, enabled: true },
+      { key: 'stabiliteTaxonomique', weight: 0.2, enabled: false },
       { key: 'densiteCitation', weight: 0.25, enabled: true },
       { key: 'retrecissementClaims', weight: 0.25, enabled: true },
     ];
@@ -396,7 +393,7 @@ describe('weight renormalization', () => {
   });
 
   it('returns 0 when all indicators disabled', () => {
-    const config = CERTITUDE_INDICATORS.map(i => ({ ...i, enabled: false }));
+    const config = CERTITUDE_INDICATORS.map((i) => ({ ...i, enabled: false }));
     const result = aggregateCertitude({ convergenceHHI: 1 }, config);
     assert.equal(result.value, 0);
     assert.equal(result.enabledCount, 0);
@@ -404,8 +401,8 @@ describe('weight renormalization', () => {
 
   it('normalizes to same result with single enabled indicator', () => {
     const config = [
-      { key: 'convergenceHHI', weight: 0.30, enabled: true },
-      { key: 'stabiliteTaxonomique', weight: 0.20, enabled: false },
+      { key: 'convergenceHHI', weight: 0.3, enabled: true },
+      { key: 'stabiliteTaxonomique', weight: 0.2, enabled: false },
       { key: 'densiteCitation', weight: 0.25, enabled: false },
       { key: 'retrecissementClaims', weight: 0.25, enabled: false },
     ];
@@ -502,8 +499,8 @@ describe('computeAllIndicators', () => {
     };
 
     // Disable one certitude indicator
-    const customCertitude = CERTITUDE_INDICATORS.map(i =>
-      i.key === 'stabiliteTaxonomique' ? { ...i, enabled: false } : i
+    const customCertitude = CERTITUDE_INDICATORS.map((i) =>
+      i.key === 'stabiliteTaxonomique' ? { ...i, enabled: false } : i,
     );
 
     const result = computeAllIndicators(patentData, {
@@ -512,7 +509,7 @@ describe('computeAllIndicators', () => {
 
     assert.equal(result.certitude.enabledCount, 3);
     // stabiliteTaxonomique should NOT appear in breakdown
-    const keys = result.certitude.breakdown.map(b => b.key);
+    const keys = result.certitude.breakdown.map((b) => b.key);
     assert.ok(!keys.includes('stabiliteTaxonomique'));
   });
 });

@@ -9,22 +9,11 @@
 import { z } from 'zod';
 
 /** Wardley capability nature. */
-export const CapabilityNatureSchema = z.enum([
-  'activity',
-  'practice',
-  'knowledge',
-  'data',
-  'none',
-]);
+export const CapabilityNatureSchema = z.enum(['activity', 'practice', 'knowledge', 'data', 'none']);
 export type CapabilityNature = z.infer<typeof CapabilityNatureSchema>;
 
 /** Discrete phase (1-4) of the Wardley model. */
-export const WardleyPhaseSchema = z.union([
-  z.literal(1),
-  z.literal(2),
-  z.literal(3),
-  z.literal(4),
-]);
+export const WardleyPhaseSchema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 export type WardleyPhase = z.infer<typeof WardleyPhaseSchema>;
 
 /** Phase label aligned with PHASE_LABELS. */
@@ -37,10 +26,10 @@ export type PhaseLabel = z.infer<typeof PhaseLabelSchema>;
  * in s-curve.mts and PHASE_CENTROIDS in logprob-distribution-strategy.mts.
  */
 export const PHASE_CENTROIDS = {
-  phase1: 0.09,  // Genesis   [0, 0.18]
-  phase2: 0.29,  // Custom    [0.18, 0.40]
-  phase3: 0.48,  // Product   [0.40, 0.70]
-  phase4: 0.85,  // Commodity [0.70, 1.0]
+  phase1: 0.09, // Genesis   [0, 0.18]
+  phase2: 0.29, // Custom    [0.18, 0.40]
+  phase3: 0.48, // Product   [0.40, 0.70]
+  phase4: 0.85, // Commodity [0.70, 1.0]
 } as const;
 
 /**
@@ -48,20 +37,28 @@ export const PHASE_CENTROIDS = {
  * Consumed by strategies that estimate phase from a distribution
  * rather than a single (certitude, ubiquity) point.
  */
-export const PhaseDistributionSchema = z.object({
-  bins: z.array(z.object({
-    position: z.number().min(0).max(1),
-    probability: z.number().min(0).max(1),
-  })).min(1),
-}).refine(
-  d => Math.abs(d.bins.reduce((s, b) => s + b.probability, 0) - 1) < 0.01,
-  { message: 'Probabilities must sum to ~1' },
-);
+export const PhaseDistributionSchema = z
+  .object({
+    bins: z
+      .array(
+        z.object({
+          position: z.number().min(0).max(1),
+          probability: z.number().min(0).max(1),
+        }),
+      )
+      .min(1),
+  })
+  .refine((d) => Math.abs(d.bins.reduce((s, b) => s + b.probability, 0) - 1) < 0.01, {
+    message: 'Probabilities must sum to ~1',
+  });
 export type PhaseDistribution = z.infer<typeof PhaseDistributionSchema>;
 
 /** Shorthand constructor for the canonical 4-phase discrete case. */
 export function phase4Distribution(
-  p1: number, p2: number, p3: number, p4: number,
+  p1: number,
+  p2: number,
+  p3: number,
+  p4: number,
 ): PhaseDistribution {
   return {
     bins: [

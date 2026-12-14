@@ -393,7 +393,9 @@ export function projectToWardleyMap(
 
   for (const c of extraction.components) {
     if (c.pipeline !== undefined && c.type === 'anchor') {
-      warnings.push(`pipeline band on anchor "${c.name}" ignored (anchors cannot carry pipelineGeometry)`);
+      warnings.push(
+        `pipeline band on anchor "${c.name}" ignored (anchors cannot carry pipelineGeometry)`,
+      );
     }
   }
 
@@ -706,7 +708,12 @@ export class RenderWardleyMapImageParsePngStrategy extends BaseStrategy<
     const signals: StrategyResult<RenderWardleyMapImageParsePngResult>['signals'] = [
       { name: 'input-valid', value: true, source: 'computed', capturedAt },
       { name: 'llm-used', value: llmCall !== null, source: 'computed', capturedAt },
-      { name: 'componentCount', value: map?.components.length ?? 0, source: 'computed', capturedAt },
+      {
+        name: 'componentCount',
+        value: map?.components.length ?? 0,
+        source: 'computed',
+        capturedAt,
+      },
       { name: 'relationCount', value: map?.relations.length ?? 0, source: 'computed', capturedAt },
     ];
 

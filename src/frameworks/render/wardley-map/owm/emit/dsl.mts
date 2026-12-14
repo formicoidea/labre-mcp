@@ -105,7 +105,10 @@ function emitMap(map: WardleyMap, losses: Map<string, number>, phases?: string[]
       note(losses, 'empty map `context` not emitted (the `// context:` header requires a value)');
     } else {
       if (/\r?\n/.test(map.context)) {
-        note(losses, 'map `context` contained line breaks; folded to spaces in the `// context:` header');
+        note(
+          losses,
+          'map `context` contained line breaks; folded to spaces in the `// context:` header',
+        );
       }
       lines.push(emitHeaderComment('context', map.context));
     }
@@ -119,7 +122,10 @@ function emitMap(map: WardleyMap, losses: Map<string, number>, phases?: string[]
     if (phases.length === 4) {
       lines.push(emitEvolutionAxis(phases));
     } else {
-      note(losses, `custom phase nomenclature with ${phases.length} label(s) dropped: the OWM \`evolution\` directive round-trips only with exactly 4`);
+      note(
+        losses,
+        `custom phase nomenclature with ${phases.length} label(s) dropped: the OWM \`evolution\` directive round-trips only with exactly 4`,
+      );
     }
   }
 
@@ -137,17 +143,30 @@ function emitMap(map: WardleyMap, losses: Map<string, number>, phases?: string[]
     };
 
     if (c.label.name.trim().length === 0) {
-      note(losses, 'a component has an empty label; OWM substitutes "Component" and the round-trip is not byte-stable');
+      note(
+        losses,
+        'a component has an empty label; OWM substitutes "Component" and the round-trip is not byte-stable',
+      );
     }
     if (GRAMMAR_HOSTILE.test(c.label.name)) {
-      note(losses, 'a label contains characters the OWM grammar reserves ([ ] -> ; \\n); the round-trip is not byte-stable');
+      note(
+        losses,
+        'a label contains characters the OWM grammar reserves ([ ] -> ; \\n); the round-trip is not byte-stable',
+      );
     }
     if (DECORATOR_HOSTILE.test(c.label.name)) {
-      note(losses, 'a label contains OWM decorator keywords (inertia / (build|buy|…)); the vendored parser detects them by substring and the round-trip is not byte-stable');
+      note(
+        losses,
+        'a label contains OWM decorator keywords (inertia / (build|buy|…)); the vendored parser detects them by substring and the round-trip is not byte-stable',
+      );
     }
-    if (c.description !== undefined) note(losses, 'component descriptions have no OWM equivalent and were dropped');
+    if (c.description !== undefined)
+      note(losses, 'component descriptions have no OWM equivalent and were dropped');
     if (c.accelerator || c.deaccelerator || c.step || c.color) {
-      note(losses, 'component decorators (accelerator/step/color) have no OWM equivalent and were dropped');
+      note(
+        losses,
+        'component decorators (accelerator/step/color) have no OWM equivalent and were dropped',
+      );
     }
 
     // `evolve <name> <maturity>` — first target only; OWM has one arrow per
@@ -158,20 +177,35 @@ function emitMap(map: WardleyMap, losses: Map<string, number>, phases?: string[]
     if (c.evolvesTo !== undefined && c.evolvesTo.length > 0) {
       const target = c.evolvesTo[0];
       if (c.evolvesTo.length > 1) {
-        note(losses, 'only the first evolvesTo target is projected (OWM has a single `evolve` per component)');
+        note(
+          losses,
+          'only the first evolvesTo target is projected (OWM has a single `evolve` per component)',
+        );
       }
       if (target.position.visibility.scalar !== c.position.visibility.scalar) {
-        note(losses, 'evolvesTo target visibility differs from the component row; OWM `evolve` keeps the row');
+        note(
+          losses,
+          'evolvesTo target visibility differs from the component row; OWM `evolve` keeps the row',
+        );
       }
       if (target.evolveType !== undefined && target.evolveType !== 'natural') {
-        note(losses, `evolveType "${target.evolveType}" has no OWM equivalent and was dropped (re-parses as natural)`);
+        note(
+          losses,
+          `evolveType "${target.evolveType}" has no OWM equivalent and was dropped (re-parses as natural)`,
+        );
       }
       if (EVOLVE_MATURITY_PATTERN.test(` ${c.label.name}`)) {
-        note(losses, 'evolvesTo dropped: the component name embeds a decimal number, which the OWM evolve grammar would misread as the maturity and rebind to the wrong component');
+        note(
+          losses,
+          'evolvesTo dropped: the component name embeds a decimal number, which the OWM evolve grammar would misread as the maturity and rebind to the wrong component',
+        );
       } else if (emitComponent(c.label.name, coords).includes('"')) {
         // formatComponentName wraps long names in quotes; the vendored evolve
         // extraction splits a quoted name on the first space and rebinds.
-        note(losses, 'evolvesTo dropped: the component name is long enough to be quote-wrapped, which the OWM evolve grammar cannot reference');
+        note(
+          losses,
+          'evolvesTo dropped: the component name is long enough to be quote-wrapped, which the OWM evolve grammar cannot reference',
+        );
       } else {
         evolveLines.push(emitEvolve(c.label.name, target.position.evolution.scalar));
       }
@@ -183,9 +217,13 @@ function emitMap(map: WardleyMap, losses: Map<string, number>, phases?: string[]
       // so an offset (or a taxonomy) would be lost on the way back and break
       // byte-identity. Drop them explicitly instead.
       if (c.subtype !== undefined || c.nature !== undefined) note(losses, TAXONOMY_LOSS);
-      if (c.label.position) note(losses, 'anchor label offsets have no OWM equivalent and were dropped');
+      if (c.label.position)
+        note(losses, 'anchor label offsets have no OWM equivalent and were dropped');
       if (c.inertia || c.method || c.pipelineGeometry) {
-        note(losses, 'anchor inertia/method/pipeline markers have no OWM equivalent and were dropped');
+        note(
+          losses,
+          'anchor inertia/method/pipeline markers have no OWM equivalent and were dropped',
+        );
       }
       lines.push(emitAnchor(c.label.name, coords));
       continue;
@@ -193,11 +231,18 @@ function emitMap(map: WardleyMap, losses: Map<string, number>, phases?: string[]
 
     let emittedPipeline = false;
     if (c.pipelineGeometry !== undefined) {
-      const pipelineLine = emitPipelineLine(c.label.name, c.pipelineGeometry.evoStart, c.pipelineGeometry.evoEnd);
+      const pipelineLine = emitPipelineLine(
+        c.label.name,
+        c.pipelineGeometry.evoStart,
+        c.pipelineGeometry.evoEnd,
+      );
       if (pipelineLine.includes('"')) {
         // Same quote-wrapping hazard as evolve: the companion line could not
         // be re-matched to its component declaration on the way back.
-        note(losses, 'pipelineGeometry dropped: the component name is long enough to be quote-wrapped, which the OWM pipeline grammar cannot reference reliably');
+        note(
+          losses,
+          'pipelineGeometry dropped: the component name is long enough to be quote-wrapped, which the OWM pipeline grammar cannot reference reliably',
+        );
       } else {
         pipelineLines.push(pipelineLine);
         emittedPipeline = true;
@@ -229,7 +274,10 @@ function emitMap(map: WardleyMap, losses: Map<string, number>, phases?: string[]
       if (r === 'build' || r === 'buy' || r === 'outsource') {
         decorators.push(r);
       } else {
-        note(losses, 'method decorators outside (build|buy|outsource) have no OWM equivalent and were dropped');
+        note(
+          losses,
+          'method decorators outside (build|buy|outsource) have no OWM equivalent and were dropped',
+        );
       }
     }
 
@@ -251,7 +299,10 @@ function emitMap(map: WardleyMap, losses: Map<string, number>, phases?: string[]
       continue;
     }
     if (r.type !== 'DependsOn' || r.flow !== undefined) {
-      note(losses, 'relation type/flow annotations are not projected (only the plain `A->B` dependency is emitted)');
+      note(
+        losses,
+        'relation type/flow annotations are not projected (only the plain `A->B` dependency is emitted)',
+      );
     }
     // OWM `A->B` reads "A consumes B": from = consumer, to = supplier.
     lines.push(emitLink(consumer, supplier));
@@ -304,7 +355,9 @@ export class RenderWardleyMapOwmEmitDslStrategy extends BaseStrategy<
     const rawLabels = view?.style?.background?.phases?.default?.labels;
     const phases: string[] | undefined = Array.isArray(rawLabels)
       ? rawLabels
-          .map((l: unknown) => (l && typeof l === 'object' ? (l as { text?: unknown }).text : undefined))
+          .map((l: unknown) =>
+            l && typeof l === 'object' ? (l as { text?: unknown }).text : undefined,
+          )
           .filter((t: unknown): t is string => typeof t === 'string')
       : undefined;
 

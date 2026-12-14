@@ -125,7 +125,12 @@ describe('DegradationCollector', () => {
   it('merge() copies events and propagates degraded flag without re-emitting logs', () => {
     const a = new DegradationCollector('parent');
     const b = new DegradationCollector('child');
-    b.record({ source: 'web-search', reason: 'rate limited', severity: 'warning', recoverable: true });
+    b.record({
+      source: 'web-search',
+      reason: 'rate limited',
+      severity: 'warning',
+      recoverable: true,
+    });
 
     cap.messages.length = 0; // reset capture before the merge
 
@@ -149,7 +154,13 @@ describe('DegradationCollector', () => {
     const c = new DegradationCollector('tool-g');
     c.record({ source: 'x', reason: 'r', severity: 'info', recoverable: true });
     const snapshot = c.getEvents();
-    snapshot.push({ source: 'mut', reason: 'mut', severity: 'warning', recoverable: true, at: 'now' });
+    snapshot.push({
+      source: 'mut',
+      reason: 'mut',
+      severity: 'warning',
+      recoverable: true,
+      at: 'now',
+    });
     assert.equal(c.getEvents().length, 1, 'mutations to snapshot must not affect collector');
   });
 });

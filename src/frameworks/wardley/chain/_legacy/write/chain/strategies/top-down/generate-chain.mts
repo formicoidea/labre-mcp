@@ -32,7 +32,9 @@ function hasCycle(names: ReadonlySet<string>, links: readonly DependencyLink[]):
   for (const name of names) adj.set(name, []);
   for (const { from, to } of links) adj.get(from)!.push(to);
 
-  const WHITE = 0, GRAY = 1, BLACK = 2;
+  const WHITE = 0,
+    GRAY = 1,
+    BLACK = 2;
   const color = new Map<string, number>();
   for (const name of names) color.set(name, WHITE);
 
@@ -99,14 +101,11 @@ export function parseRawValueChainResponse(text: string): RawValueChain {
     components.push(c);
   }
 
-  const nameSet = new Set(components.map(c => c.name));
+  const nameSet = new Set(components.map((c) => c.name));
   const links: DependencyLink[] = [];
   for (const link of parsed.links) {
     if (!nameSet.has(link.from) || !nameSet.has(link.to)) {
-      warn(
-        'llm:write-chain:generate-chain',
-        `orphan link dropped: ${link.from} -> ${link.to}`,
-      );
+      warn('llm:write-chain:generate-chain', `orphan link dropped: ${link.from} -> ${link.to}`);
       continue;
     }
     if (link.from === link.to) {
@@ -124,7 +123,13 @@ export function parseRawValueChainResponse(text: string): RawValueChain {
   // to be absent here. Fill with a stub so the type-system stays strict; the
   // caller overrides immediately.
   const metadata: ChainMetadata = parsed.metadata ?? {
-    title: '', angle: '', scope: '', objective: '', imperatives: [], temporality: 'present', contextSummary: '',
+    title: '',
+    angle: '',
+    scope: '',
+    objective: '',
+    imperatives: [],
+    temporality: 'present',
+    contextSummary: '',
   };
 
   return { metadata, components, links };

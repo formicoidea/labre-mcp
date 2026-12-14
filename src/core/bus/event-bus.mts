@@ -4,9 +4,9 @@
 // One bus instance per recipe execution (scoped, not global) — V2 may add
 // session-level scope without breaking the interface.
 
-import { Subject, filter as rxFilter, firstValueFrom } from "rxjs";
-import type { Observable } from "rxjs";
-import type { PipelineEvent } from "./event.schema.mjs";
+import { Subject, filter as rxFilter, firstValueFrom } from 'rxjs';
+import type { Observable } from 'rxjs';
+import type { PipelineEvent } from './event.schema.mjs';
 
 export type EventFilter = (event: PipelineEvent) => boolean;
 
@@ -81,9 +81,6 @@ async function* iterableFromObservable(
 }
 
 // Helper: await the first event matching a predicate (handy for tests).
-export async function waitForEvent(
-  bus: EventBus,
-  predicate: EventFilter,
-): Promise<PipelineEvent> {
+export async function waitForEvent(bus: EventBus, predicate: EventFilter): Promise<PipelineEvent> {
   return firstValueFrom(bus.observe(predicate));
 }

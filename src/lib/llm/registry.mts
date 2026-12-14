@@ -30,8 +30,8 @@ const providerCache = new Map<string, LLMProvider>();
 const testOverrides = new Map<CallCacheKey, unknown>();
 
 const PROVIDER_FACTORIES: Record<ProviderKind, (cfg: ProviderConfig) => LLMProvider> = {
-  'agent-sdk':   () => createAgentSdkProvider(),
-  'http-api':    (cfg) => createHttpApiProvider(cfg),
+  'agent-sdk': () => createAgentSdkProvider(),
+  'http-api': (cfg) => createHttpApiProvider(cfg),
   'copilot-sdk': (cfg) => createCopilotSdkProvider(cfg),
 };
 
@@ -121,7 +121,11 @@ function getOrCreate<T>(id: string, cap: LLMCapability, factory: () => T): T {
   return created;
 }
 
-function callFor<T>(id: string, cap: LLMCapability, make: (s: StrategyConfig, p: LLMProvider) => T): T {
+function callFor<T>(
+  id: string,
+  cap: LLMCapability,
+  make: (s: StrategyConfig, p: LLMProvider) => T,
+): T {
   const cfg = loadLLMConfig();
   return getOrCreate(id, cap, () => {
     const { strategy, provider, providerId } = resolveStrategy(id, cfg);
@@ -138,7 +142,9 @@ export function getStrategyStructuredLLM<T = unknown>(
   id: string,
   schema: Record<string, unknown>,
 ): StructuredLLMCall<T> {
-  return callFor(id, 'structured', (strategy, provider) => provider.structured<T>(strategy, schema));
+  return callFor(id, 'structured', (strategy, provider) =>
+    provider.structured<T>(strategy, schema),
+  );
 }
 
 export function getStrategyLogprobLLM(id: string): LogprobLLMCall {

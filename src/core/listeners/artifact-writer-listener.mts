@@ -10,13 +10,13 @@
 // 30 s). On timeout, the promise resolves to `null` so callers awaiting
 // `artifactPath` cannot hang on a stalled disk (NFS, slow filesystem).
 
-import type { EventBus } from "../bus/event-bus.mjs";
-import type { PipelineEvent } from "../bus/event.schema.mjs";
-import type { RequestContext } from "../context/request-context.mjs";
+import type { EventBus } from '../bus/event-bus.mjs';
+import type { PipelineEvent } from '../bus/event.schema.mjs';
+import type { RequestContext } from '../context/request-context.mjs';
 import {
   writeArtifact as defaultWriteArtifact,
   type WriteArtifactOptions,
-} from "../persistence/artifact-writer.mjs";
+} from '../persistence/artifact-writer.mjs';
 
 export const ARTIFACT_WRITE_TIMEOUT_MS = 30_000;
 
@@ -76,7 +76,7 @@ export function attachArtifactWriter(options: AttachArtifactWriterOptions): Arti
 
   const subscription = options.bus.observe().subscribe(async (event) => {
     events.push(event);
-    if (event.phase === "run-end") {
+    if (event.phase === 'run-end') {
       const result = await withTimeout(
         writeFn({
           context: options.context,

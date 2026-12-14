@@ -1,10 +1,6 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  assertQuotaOk,
-  isOverBudget,
-  QuotaExceededError,
-} from './quota-guard.mjs';
+import { assertQuotaOk, isOverBudget, QuotaExceededError } from './quota-guard.mjs';
 import { runWithLedgerAuth } from './ledger-auth-context.mjs';
 
 const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1MSJ9.sig';
@@ -21,10 +17,7 @@ describe('isOverBudget (pure)', () => {
   });
 
   it('handles PostgREST bigints serialised as strings', () => {
-    assert.equal(
-      isOverBudget([{ tokens_this_hour: '300000', tokens_limit_hour: '300000' }]),
-      true,
-    );
+    assert.equal(isOverBudget([{ tokens_this_hour: '300000', tokens_limit_hour: '300000' }]), true);
   });
 
   it('degrades OPEN on anything unreadable — a denial needs a real answer', () => {
@@ -88,13 +81,16 @@ describe('assertQuotaOk', () => {
   });
 
   // Would have caught: a lab_ key escaping the budget on the hosted daemon.
-  it('reads a lab_ key owner\'s budget through the key-based RPC, and refuses when spent', async () => {
+  it("reads a lab_ key owner's budget through the key-based RPC, and refuses when spent", async () => {
     let sent: { url: string; init?: RequestInit } | undefined;
     globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
       sent = { url: String(url), init };
       return new Response(JSON.stringify(usage(300000, 300000)), { status: 200 });
     }) as typeof fetch;
-    await assert.rejects(() => runWithLedgerAuth('lab_deadbeef', () => assertQuotaOk()), QuotaExceededError);
+    await assert.rejects(
+      () => runWithLedgerAuth('lab_deadbeef', () => assertQuotaOk()),
+      QuotaExceededError,
+    );
     assert.equal(sent?.url, 'http://supabase.test/rest/v1/rpc/ai_usage_for_api_key');
     const headers = sent?.init?.headers as Record<string, string>;
     assert.equal(headers['content-profile'], 'labre_mcp');

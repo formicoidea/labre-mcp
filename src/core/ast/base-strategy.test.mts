@@ -5,7 +5,11 @@ import { METHOD_ID_5_SEGMENT_REGEX, methodIdSchema } from './base-strategy.mjs';
 describe('METHOD_ID_5_SEGMENT_REGEX', () => {
   it('accepts canonical 5-segment ids', () => {
     assert.ok(METHOD_ID_5_SEGMENT_REGEX.test('wardley:map:value-chain:generate:top-down'));
-    assert.ok(METHOD_ID_5_SEGMENT_REGEX.test('wardley:map:climate:position-functional-in-evolution:s-curve'));
+    assert.ok(
+      METHOD_ID_5_SEGMENT_REGEX.test(
+        'wardley:map:climate:position-functional-in-evolution:s-curve',
+      ),
+    );
     assert.ok(METHOD_ID_5_SEGMENT_REGEX.test('render:wardley-map:owm:parse:dsl'));
     assert.ok(METHOD_ID_5_SEGMENT_REGEX.test('common:toolbox:list:emit:default'));
     assert.ok(METHOD_ID_5_SEGMENT_REGEX.test('a:b:c:d:e'));
@@ -13,7 +17,11 @@ describe('METHOD_ID_5_SEGMENT_REGEX', () => {
 
   it('accepts ids with optional @x.y.z SemVer suffix', () => {
     assert.ok(METHOD_ID_5_SEGMENT_REGEX.test('wardley:map:value-chain:generate:top-down@0.1.0'));
-    assert.ok(METHOD_ID_5_SEGMENT_REGEX.test('wardley:map:climate:position-functional-in-evolution:s-curve@1.2.3'));
+    assert.ok(
+      METHOD_ID_5_SEGMENT_REGEX.test(
+        'wardley:map:climate:position-functional-in-evolution:s-curve@1.2.3',
+      ),
+    );
     assert.ok(METHOD_ID_5_SEGMENT_REGEX.test('a:b:c:d:e@0.0.1'));
   });
 
@@ -24,10 +32,10 @@ describe('METHOD_ID_5_SEGMENT_REGEX', () => {
   });
 
   it('rejects malformed version suffixes', () => {
-    assert.ok(!METHOD_ID_5_SEGMENT_REGEX.test('a:b:c:d:e@1.2'));     // missing patch
-    assert.ok(!METHOD_ID_5_SEGMENT_REGEX.test('a:b:c:d:e@v1.2.3'));  // v prefix
+    assert.ok(!METHOD_ID_5_SEGMENT_REGEX.test('a:b:c:d:e@1.2')); // missing patch
+    assert.ok(!METHOD_ID_5_SEGMENT_REGEX.test('a:b:c:d:e@v1.2.3')); // v prefix
     assert.ok(!METHOD_ID_5_SEGMENT_REGEX.test('a:b:c:d:e@1.2.3.4')); // too many parts
-    assert.ok(!METHOD_ID_5_SEGMENT_REGEX.test('a:b:c:d:e@'));        // empty version
+    assert.ok(!METHOD_ID_5_SEGMENT_REGEX.test('a:b:c:d:e@')); // empty version
   });
 
   it('rejects uppercase, leading digits, and disallowed characters', () => {

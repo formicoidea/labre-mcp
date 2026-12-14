@@ -82,9 +82,7 @@ const MOCK_SPARSE = {
   totalPatents: 5,
   patents: [],
   cpcDistribution: [{ cpc: 'G06N', count: 5 }],
-  yearlyClassifications: [
-    { year: 2023, cpcCodes: ['G06N'] },
-  ],
+  yearlyClassifications: [{ year: 2023, cpcCodes: ['G06N'] }],
   citationData: { totalForwardCitations: 2, patentCount: 5 },
   claimsTimeline: [{ year: 2023, avgIndependentClaims: 14 }],
   assigneeData: { uniqueAssignees: 3, totalPatents: 5 },
@@ -175,8 +173,7 @@ async function main() {
     for (let i = 1; i < counts.length; i++) {
       const prev = computeDataQuality(counts[i - 1]);
       const curr = computeDataQuality(counts[i]);
-      assert.ok(curr >= prev,
-        `dq(${counts[i]})=${curr} should be >= dq(${counts[i-1]})=${prev}`);
+      assert.ok(curr >= prev, `dq(${counts[i]})=${curr} should be >= dq(${counts[i - 1]})=${prev}`);
     }
   });
 
@@ -184,8 +181,7 @@ async function main() {
     // From 0.2 at 0 patents to 0.4 at 10 patents (linear)
     const dq5 = computeDataQuality(5);
     // Should be approximately 0.3 (midpoint of [0.2, 0.4])
-    assert.ok(Math.abs(dq5 - 0.3) < 0.01,
-      `dq(5) should be ~0.3 (linear), got ${dq5}`);
+    assert.ok(Math.abs(dq5 - 0.3) < 0.01, `dq(5) should be ~0.3 (linear), got ${dq5}`);
   });
 
   await runTest('logarithmic approach in >100 range', () => {
@@ -195,8 +191,10 @@ async function main() {
     const dq20000 = computeDataQuality(20000);
     const gap1 = dq2000 - dq200;
     const gap2 = dq20000 - dq2000;
-    assert.ok(gap1 >= gap2,
-      `gap(200-2000)=${gap1} should be >= gap(2000-20000)=${gap2} (logarithmic/sublinear)`);
+    assert.ok(
+      gap1 >= gap2,
+      `gap(200-2000)=${gap1} should be >= gap(2000-20000)=${gap2} (logarithmic/sublinear)`,
+    );
     // Also verify that the function doesn't grow linearly
     // by checking the rate of change decreases
     const dq150 = computeDataQuality(150);
@@ -205,8 +203,10 @@ async function main() {
     // Average rate of change should decrease
     const rate1 = (dq500 - dq150) / (500 - 150);
     const rate2 = (dq5000 - dq500) / (5000 - 500);
-    assert.ok(rate1 >= rate2,
-      `rate(150-500)=${rate1} should be >= rate(500-5000)=${rate2} (diminishing returns)`);
+    assert.ok(
+      rate1 >= rate2,
+      `rate(150-500)=${rate1} should be >= rate(500-5000)=${rate2} (diminishing returns)`,
+    );
   });
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -263,8 +263,10 @@ async function main() {
   await runTest('competitive > extra-competitive (always)', () => {
     const mcCompetitive = computeModelConfidence({ zone: 'competitive', distToCenter: 0.3 });
     const mcExtra = computeModelConfidence({ zone: 'extra-competitive-market', bandDistance: 0 });
-    assert.ok(mcCompetitive >= mcExtra,
-      `competitive(${mcCompetitive}) should be >= extra-competitive(${mcExtra})`);
+    assert.ok(
+      mcCompetitive >= mcExtra,
+      `competitive(${mcCompetitive}) should be >= extra-competitive(${mcExtra})`,
+    );
   });
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -327,15 +329,21 @@ async function main() {
     // 0.333*0.5 + 0.666*0.5 = 0.1665 + 0.333 = 0.4995
     // Rounded to 3 decimals: 0.5 (or 0.500 which prints as 0.5)
     const decimalPlaces = c.toString().split('.')[1]?.length ?? 0;
-    assert.ok(decimalPlaces <= 3,
-      `confidence ${c} should have at most 3 decimal places, got ${decimalPlaces}`);
+    assert.ok(
+      decimalPlaces <= 3,
+      `confidence ${c} should have at most 3 decimal places, got ${decimalPlaces}`,
+    );
   });
 
   await runTest('always returns a number (not NaN)', () => {
     const testCases = [
-      [0, 0], [1, 1], [0.5, 0.5],
-      [0.1, 0.9], [0.9, 0.1],
-      [0.2, 0.7], [0.7, 0.2],
+      [0, 0],
+      [1, 1],
+      [0.5, 0.5],
+      [0.1, 0.9],
+      [0.9, 0.1],
+      [0.2, 0.7],
+      [0.7, 0.2],
     ];
     for (const [dq, mc] of testCases) {
       const c = computeConfidence(dq, mc);
@@ -435,10 +443,14 @@ async function main() {
     }
 
     // Rich(300) >= Moderate(50) >= Sparse(5)
-    assert.ok(results[0].confidence >= results[1].confidence,
-      `rich(${results[0].confidence}) should be >= moderate(${results[1].confidence})`);
-    assert.ok(results[1].confidence >= results[2].confidence,
-      `moderate(${results[1].confidence}) should be >= sparse(${results[2].confidence})`);
+    assert.ok(
+      results[0].confidence >= results[1].confidence,
+      `rich(${results[0].confidence}) should be >= moderate(${results[1].confidence})`,
+    );
+    assert.ok(
+      results[1].confidence >= results[2].confidence,
+      `moderate(${results[1].confidence}) should be >= sparse(${results[2].confidence})`,
+    );
   });
 
   await runTest('trace confidence step has dataQuality and modelConfidence', async () => {
@@ -447,7 +459,7 @@ async function main() {
       cpcMapper: mockCpcMapper,
     });
     const result = await strategy.evaluate({ name: 'TCP/IP', capability: 'network protocol' });
-    const confStep = result.trace.find(t => t.step === 'confidence');
+    const confStep = result.trace.find((t) => t.step === 'confidence');
 
     assert.ok(confStep, 'trace must have confidence step');
     assert.ok('dataQuality' in confStep, 'confidence step must include dataQuality');
@@ -457,8 +469,11 @@ async function main() {
     // Verify formula matches: combined = dq*0.5 + mc*0.5 bounded [0.1, 0.95]
     const expectedRaw = confStep.dataQuality * 0.5 + confStep.modelConfidence * 0.5;
     const expectedBounded = Math.round(Math.max(0.1, Math.min(0.95, expectedRaw)) * 1000) / 1000;
-    assert.equal(confStep.combined, expectedBounded,
-      `combined(${confStep.combined}) should equal bounded(dq*0.5 + mc*0.5)=${expectedBounded}`);
+    assert.equal(
+      confStep.combined,
+      expectedBounded,
+      `combined(${confStep.combined}) should equal bounded(dq*0.5 + mc*0.5)=${expectedBounded}`,
+    );
   });
 
   await runTest('trace confidence combined equals result.confidence', async () => {
@@ -467,10 +482,13 @@ async function main() {
       cpcMapper: mockCpcMapper,
     });
     const result = await strategy.evaluate({ name: 'Test', capability: 'test' });
-    const confStep = result.trace.find(t => t.step === 'confidence');
+    const confStep = result.trace.find((t) => t.step === 'confidence');
 
-    assert.equal(result.confidence, confStep.combined,
-      `result.confidence(${result.confidence}) should equal trace.combined(${confStep.combined})`);
+    assert.equal(
+      result.confidence,
+      confStep.combined,
+      `result.confidence(${result.confidence}) should equal trace.combined(${confStep.combined})`,
+    );
   });
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -487,8 +505,8 @@ async function main() {
     const result = await strategy.evaluate({ name: 'TCP/IP', capability: 'network protocol' });
 
     // Extract components from trace
-    const patentCountStep = result.trace.find(t => t.step === 'patent-count');
-    const scurveStep = result.trace.find(t => t.step === 's-curve');
+    const patentCountStep = result.trace.find((t) => t.step === 'patent-count');
+    const scurveStep = result.trace.find((t) => t.step === 's-curve');
 
     // Recompute dataQuality from patent count
     const dq = computeDataQuality(patentCountStep.value);
@@ -499,8 +517,11 @@ async function main() {
     // Recompute combined confidence
     const expected = computeConfidence(dq, mc);
 
-    assert.equal(result.confidence, expected,
-      `confidence(${result.confidence}) should match recomputed(${expected})`);
+    assert.equal(
+      result.confidence,
+      expected,
+      `confidence(${result.confidence}) should match recomputed(${expected})`,
+    );
   });
 
   await runTest('s-curve result drives modelConfidence correctly', async () => {
@@ -540,15 +561,16 @@ async function main() {
     const dq9 = computeDataQuality(9);
     const dq10 = computeDataQuality(10);
     const dq11 = computeDataQuality(11);
-    assert.ok(Math.abs(dq10 - dq9) < 0.05,
-      `discontinuity at 10: dq(9)=${dq9}, dq(10)=${dq10}`);
+    assert.ok(Math.abs(dq10 - dq9) < 0.05, `discontinuity at 10: dq(9)=${dq9}, dq(10)=${dq10}`);
 
     // Test continuity at the 100-patent boundary
     const dq99 = computeDataQuality(99);
     const dq100 = computeDataQuality(100);
     const dq101 = computeDataQuality(101);
-    assert.ok(Math.abs(dq100 - dq99) < 0.05,
-      `discontinuity at 100: dq(99)=${dq99}, dq(100)=${dq100}`);
+    assert.ok(
+      Math.abs(dq100 - dq99) < 0.05,
+      `discontinuity at 100: dq(99)=${dq99}, dq(100)=${dq100}`,
+    );
   });
 
   await runTest('computeConfidence with equal weights is symmetric', () => {
@@ -563,8 +585,10 @@ async function main() {
     for (let dq = 0; dq <= 1; dq += 0.1) {
       for (let mc = 0; mc <= 1; mc += 0.1) {
         const c = computeConfidence(dq, mc);
-        assert.ok(c >= 0 && c <= 1,
-          `confidence(${dq}, ${mc})=${c} must be in [0, 1] for BaseStrategy`);
+        assert.ok(
+          c >= 0 && c <= 1,
+          `confidence(${dq}, ${mc})=${c} must be in [0, 1] for BaseStrategy`,
+        );
       }
     }
   });
@@ -583,7 +607,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('\n\u2717 AC 9 tests CRASHED:', err);
   process.exit(1);
 });

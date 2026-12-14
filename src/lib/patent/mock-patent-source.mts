@@ -57,7 +57,10 @@ function commodityFixture() {
       { year: 2021, avgIndependentClaims: 3 },
     ],
     assigneeData: { uniqueAssignees: 200, totalPatents: 500 },
-    geoData: { jurisdictionCount: 8, jurisdictions: ['US', 'EP', 'CN', 'JP', 'KR', 'IN', 'BR', 'AU'] },
+    geoData: {
+      jurisdictionCount: 8,
+      jurisdictions: ['US', 'EP', 'CN', 'JP', 'KR', 'IN', 'BR', 'AU'],
+    },
     sectorData: { uniqueSections: 5, uniqueClasses: 20 },
     expirationData: { expiredCount: 350, totalPatents: 500 },
   };
@@ -143,13 +146,9 @@ function sparseFixture() {
       { cpc: 'G06N', count: 2 },
       { cpc: 'B25J', count: 1 },
     ],
-    yearlyClassifications: [
-      { year: 2023, cpcCodes: ['G06N', 'B25J'] },
-    ],
+    yearlyClassifications: [{ year: 2023, cpcCodes: ['G06N', 'B25J'] }],
     citationData: { totalForwardCitations: 1, patentCount: 3 },
-    claimsTimeline: [
-      { year: 2023, avgIndependentClaims: 12 },
-    ],
+    claimsTimeline: [{ year: 2023, avgIndependentClaims: 12 }],
     assigneeData: { uniqueAssignees: 2, totalPatents: 3 },
     geoData: { jurisdictionCount: 1, jurisdictions: ['US'] },
     sectorData: { uniqueSections: 1, uniqueClasses: 2 },
@@ -163,10 +162,10 @@ function sparseFixture() {
  */
 export const FIXTURES = Object.freeze({
   commodity: commodityFixture,
-  genesis:   genesisFixture,
-  product:   productFixture,
-  empty:     emptyPatentData,
-  sparse:    sparseFixture,
+  genesis: genesisFixture,
+  product: productFixture,
+  empty: emptyPatentData,
+  sparse: sparseFixture,
 });
 
 // ─── MockPatentSource class ─────────────────────────────────────────────────
@@ -221,22 +220,29 @@ export class MockPatentSource extends PatentDataSource {
    * @param {function(string[]): void} [options.onFetch]
    *   Optional callback invoked with the CPC codes on each fetchByCpc call.
    */
-  constructor(options: {
-    data?: PatentData | (() => PatentData);
-    error?: Error;
-    delay?: number;
-    perCpc?: Map<string, PatentData | (() => PatentData)> | Record<string, PatentData | (() => PatentData)>;
-    onFetch?: (cpcCodes: string[]) => void;
-  } = {}) {
+  constructor(
+    options: {
+      data?: PatentData | (() => PatentData);
+      error?: Error;
+      delay?: number;
+      perCpc?:
+        | Map<string, PatentData | (() => PatentData)>
+        | Record<string, PatentData | (() => PatentData)>;
+      onFetch?: (cpcCodes: string[]) => void;
+    } = {},
+  ) {
     super();
 
     // Configuration
     this._data = options.data ?? null;
     this._error = options.error ?? null;
     this._delay = options.delay ?? 0;
-    this._perCpc = options.perCpc instanceof Map
-      ? options.perCpc
-      : options.perCpc ? new Map(Object.entries(options.perCpc)) : null;
+    this._perCpc =
+      options.perCpc instanceof Map
+        ? options.perCpc
+        : options.perCpc
+          ? new Map(Object.entries(options.perCpc))
+          : null;
     this._onFetch = options.onFetch ?? null;
 
     // Instrumentation
@@ -273,7 +279,7 @@ export class MockPatentSource extends PatentDataSource {
 
     // Simulate latency
     if (this._delay > 0) {
-      await new Promise(resolve => setTimeout(resolve, this._delay));
+      await new Promise((resolve) => setTimeout(resolve, this._delay));
     }
 
     // Simulate error
@@ -335,7 +341,7 @@ export function createMockSource(fixtureName: string, options: Record<string, un
   const factory = (FIXTURES as Record<string, () => PatentData>)[fixtureName];
   if (!factory) {
     throw new Error(
-      `Unknown fixture "${fixtureName}". Available: ${Object.keys(FIXTURES).join(', ')}`
+      `Unknown fixture "${fixtureName}". Available: ${Object.keys(FIXTURES).join(', ')}`,
     );
   }
   return new MockPatentSource({ data: factory, ...options });

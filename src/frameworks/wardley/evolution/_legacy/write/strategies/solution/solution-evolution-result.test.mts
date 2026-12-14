@@ -26,14 +26,18 @@ import {
   PROPERTY_NAME_TO_ID,
 } from './solution-evolution-result.mjs';
 import { BaseStrategy } from '../capacity/base-strategy.mjs';
-import { SolutionBaseStrategy, PHASE_TO_EVOLUTION, PHASE_LABELS } from './solution-base-strategy.mjs';
+import {
+  SolutionBaseStrategy,
+  PHASE_TO_EVOLUTION,
+  PHASE_LABELS,
+} from './solution-base-strategy.mjs';
 
 // ─── Test Data Helpers ───────────────────────────────────────────────────────
 
 /** Build 12 PropertyScore instances, one per canonical property. */
 function build12Scores(phase = 3) {
   return PROPERTY_IDS.map((id, i) =>
-    PropertyScore.create(id, PROPERTY_NAMES[i], phase, `Phase ${phase} for ${PROPERTY_NAMES[i]}`)
+    PropertyScore.create(id, PROPERTY_NAMES[i], phase, `Phase ${phase} for ${PROPERTY_NAMES[i]}`),
   );
 }
 
@@ -41,10 +45,11 @@ function build12Scores(phase = 3) {
 function buildMixedScores() {
   return PROPERTY_IDS.map((id, i) =>
     PropertyScore.create(
-      id, PROPERTY_NAMES[i],
+      id,
+      PROPERTY_NAMES[i],
       i < 6 ? 2 : 4,
-      `Mixed evaluation for ${PROPERTY_NAMES[i]}`
-    )
+      `Mixed evaluation for ${PROPERTY_NAMES[i]}`,
+    ),
   );
 }
 
@@ -109,7 +114,6 @@ describe('Constants', () => {
 // ─── PropertyScore ───────────────────────────────────────────────────────────
 
 describe('PropertyScore', () => {
-
   describe('construction', () => {
     it('creates with all fields', () => {
       const score = new PropertyScore({
@@ -162,35 +166,35 @@ describe('PropertyScore', () => {
     it('rejects missing id', () => {
       assert.throws(
         () => new PropertyScore({ id: '', property: 'Market', phase: 2 }),
-        /id must be a non-empty string/
+        /id must be a non-empty string/,
       );
     });
 
     it('rejects missing property name', () => {
       assert.throws(
         () => new PropertyScore({ id: 'market', property: '', phase: 2 }),
-        /property must be a non-empty string/
+        /property must be a non-empty string/,
       );
     });
 
     it('rejects phase below 1', () => {
       assert.throws(
         () => new PropertyScore({ id: 'market', property: 'Market', phase: 0 }),
-        /phase must be 1–4/
+        /phase must be 1–4/,
       );
     });
 
     it('rejects phase above 4', () => {
       assert.throws(
         () => new PropertyScore({ id: 'market', property: 'Market', phase: 5 }),
-        /phase must be 1–4/
+        /phase must be 1–4/,
       );
     });
 
     it('rejects NaN phase', () => {
       assert.throws(
         () => new PropertyScore({ id: 'market', property: 'Market', phase: NaN }),
-        /phase must be 1–4/
+        /phase must be 1–4/,
       );
     });
   });
@@ -335,7 +339,6 @@ describe('PropertyScore', () => {
 // ─── ConfidenceMetadata ─────────────────────────────────────────────────────
 
 describe('ConfidenceMetadata', () => {
-
   describe('construction', () => {
     it('creates with all fields', () => {
       const meta = new ConfidenceMetadata({
@@ -381,21 +384,21 @@ describe('ConfidenceMetadata', () => {
     it('rejects coverage < 0', () => {
       assert.throws(
         () => new ConfidenceMetadata({ coverage: -0.1, evaluatedCount: 0 }),
-        /coverage must be 0–1/
+        /coverage must be 0–1/,
       );
     });
 
     it('rejects coverage > 1', () => {
       assert.throws(
         () => new ConfidenceMetadata({ coverage: 1.1, evaluatedCount: 12 }),
-        /coverage must be 0–1/
+        /coverage must be 0–1/,
       );
     });
 
     it('rejects negative evaluatedCount', () => {
       assert.throws(
         () => new ConfidenceMetadata({ coverage: 0.5, evaluatedCount: -1 }),
-        /evaluatedCount must be >= 0/
+        /evaluatedCount must be >= 0/,
       );
     });
   });
@@ -432,7 +435,6 @@ describe('ConfidenceMetadata', () => {
 // ─── SolutionEvolutionResult ────────────────────────────────────────────────
 
 describe('SolutionEvolutionResult', () => {
-
   describe('construction', () => {
     it('creates with required fields', () => {
       const result = new SolutionEvolutionResult({
@@ -471,28 +473,28 @@ describe('SolutionEvolutionResult', () => {
     it('rejects non-number evolution', () => {
       assert.throws(
         () => new SolutionEvolutionResult({ evolution: 'bad', confidence: 0.8, method: 'x' }),
-        /evolution must be a number/
+        /evolution must be a number/,
       );
     });
 
     it('rejects NaN evolution', () => {
       assert.throws(
         () => new SolutionEvolutionResult({ evolution: NaN, confidence: 0.8, method: 'x' }),
-        /evolution must be a number/
+        /evolution must be a number/,
       );
     });
 
     it('rejects confidence out of range', () => {
       assert.throws(
         () => new SolutionEvolutionResult({ evolution: 0.5, confidence: 1.5, method: 'x' }),
-        /confidence must be 0–1/
+        /confidence must be 0–1/,
       );
     });
 
     it('rejects empty method', () => {
       assert.throws(
         () => new SolutionEvolutionResult({ evolution: 0.5, confidence: 0.8, method: '' }),
-        /method must be a non-empty string/
+        /method must be a non-empty string/,
       );
     });
   });
@@ -528,7 +530,10 @@ describe('SolutionEvolutionResult', () => {
     it('computes mean of all property phases', () => {
       const scores = build12Scores(3);
       const r = new SolutionEvolutionResult({
-        evolution: 0.55, confidence: 0.85, method: 'x', properties: scores,
+        evolution: 0.55,
+        confidence: 0.85,
+        method: 'x',
+        properties: scores,
       });
       assert.equal(r.meanPhase, 3);
     });
@@ -536,7 +541,10 @@ describe('SolutionEvolutionResult', () => {
     it('computes mean for mixed phases', () => {
       const scores = buildMixedScores();
       const r = new SolutionEvolutionResult({
-        evolution: 0.57, confidence: 0.8, method: 'x', properties: scores,
+        evolution: 0.57,
+        confidence: 0.8,
+        method: 'x',
+        properties: scores,
       });
       // 6*2 + 6*4 = 12+24 = 36, mean = 36/12 = 3
       assert.equal(r.meanPhase, 3);
@@ -547,7 +555,10 @@ describe('SolutionEvolutionResult', () => {
     it('returns correct distribution for uniform phases', () => {
       const scores = build12Scores(3);
       const r = new SolutionEvolutionResult({
-        evolution: 0.55, confidence: 0.85, method: 'x', properties: scores,
+        evolution: 0.55,
+        confidence: 0.85,
+        method: 'x',
+        properties: scores,
       });
       assert.deepEqual(r.phaseDistribution, { 1: 0, 2: 0, 3: 12, 4: 0 });
     });
@@ -555,7 +566,10 @@ describe('SolutionEvolutionResult', () => {
     it('returns correct distribution for mixed phases', () => {
       const scores = buildMixedScores();
       const r = new SolutionEvolutionResult({
-        evolution: 0.57, confidence: 0.8, method: 'x', properties: scores,
+        evolution: 0.57,
+        confidence: 0.8,
+        method: 'x',
+        properties: scores,
       });
       assert.deepEqual(r.phaseDistribution, { 1: 0, 2: 6, 3: 0, 4: 6 });
     });
@@ -645,19 +659,20 @@ describe('SolutionEvolutionResult', () => {
     it('throws on empty scores array', () => {
       assert.throws(
         () => SolutionEvolutionResult.fromPropertyScores([], { method: 'test' }),
-        /non-empty array/
+        /non-empty array/,
       );
     });
 
     it('computes meanPropertyConfidence when scores have confidence', () => {
-      const scores = PROPERTY_IDS.map((id, i) =>
-        new PropertyScore({
-          id,
-          property: PROPERTY_NAMES[i],
-          phase: 3,
-          confidence: 0.8 + (i % 3) * 0.05,
-          reason: 'Test',
-        })
+      const scores = PROPERTY_IDS.map(
+        (id, i) =>
+          new PropertyScore({
+            id,
+            property: PROPERTY_NAMES[i],
+            phase: 3,
+            confidence: 0.8 + (i % 3) * 0.05,
+            reason: 'Test',
+          }),
       );
       const result = SolutionEvolutionResult.fromPropertyScores(scores, { method: 'test' });
       assert.ok(result.confidenceMetadata.meanPropertyConfidence != null);

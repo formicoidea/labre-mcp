@@ -34,7 +34,11 @@
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import { logDebug, logWarning } from '#lib/mcp-notifications.mjs';
 import { classifyAndLogLLMError } from '#lib/llm/llm-error-handler.mjs';
-import type { WebSearchVerificationResult, WebSearchEvidence, WebSearchReference } from '#types/routing.mjs';
+import type {
+  WebSearchVerificationResult,
+  WebSearchEvidence,
+  WebSearchReference,
+} from '#types/routing.mjs';
 import { toErrorMessage, errorCode } from '#lib/errors.mjs';
 import { parseKeyValueBlock, parseDelimitedBlock } from '#lib/prompts/parsers.mjs';
 import { getPrompt } from '#lib/prompts/registry.mjs';
@@ -50,8 +54,14 @@ const INITIAL_BACKOFF_MS = 1500;
 
 /** Retryable error patterns (network-level issues) */
 const RETRYABLE_PATTERNS = [
-  'timeout', 'rate', 'overloaded', 'temporarily', 'network',
-  'concurrency', 'empty response', 'unknown error',
+  'timeout',
+  'rate',
+  'overloaded',
+  'temporarily',
+  'network',
+  'concurrency',
+  'empty response',
+  'unknown error',
 ];
 
 function isRetryableError(err: unknown): boolean {
@@ -59,7 +69,9 @@ function isRetryableError(err: unknown): boolean {
   return RETRYABLE_PATTERNS.some((p: string) => msg.includes(p));
 }
 
-function sleep(ms: number): Promise<void> { return new Promise(r => setTimeout(r, ms)); }
+function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
 
 // ─── Result Types ─────────────────────────────────────────────────────────────
 
@@ -132,7 +144,7 @@ export function parseWebSearchResponse(text: string, name: string) {
   // ── Build result ─────────────────────────────────────────────────────
   if (classValue) {
     const classification = classValue === 'solution' ? 'solution' : 'capability';
-    const rawConf = raw.confidence !== undefined ? parseFloat(raw.confidence) : 0.70;
+    const rawConf = raw.confidence !== undefined ? parseFloat(raw.confidence) : 0.7;
     const confidence = Math.round(Math.max(0, Math.min(1, rawConf)) * 100) / 100;
     const reasoning = raw.reasoning ?? `Web search classified "${name}" as ${classification}`;
 
@@ -163,7 +175,7 @@ function parseEvidenceBlock(text: string) {
 
   if (!block) return evidence;
 
-  const lines = block.split('\n').filter(l => l.trim().length > 0);
+  const lines = block.split('\n').filter((l) => l.trim().length > 0);
 
   for (const line of lines) {
     const fields: Record<string, string> = {};
@@ -183,9 +195,10 @@ function parseEvidenceBlock(text: string) {
         type: normalizeEvidenceType(fields.type),
         description: fields.description,
         source: fields.source || undefined,
-        supports: (fields.supports || 'solution').toLowerCase() === 'capability'
-          ? 'capability'
-          : 'solution',
+        supports:
+          (fields.supports || 'solution').toLowerCase() === 'capability'
+            ? 'capability'
+            : 'solution',
       });
     }
   }
@@ -205,7 +218,7 @@ function parseReferencesBlock(text: string) {
 
   if (!block) return references;
 
-  const lines = block.split('\n').filter(l => l.trim().length > 0);
+  const lines = block.split('\n').filter((l) => l.trim().length > 0);
 
   for (const line of lines) {
     const fields: Record<string, string> = {};
@@ -237,10 +250,19 @@ function parseReferencesBlock(text: string) {
  * @returns {string} Normalized evidence type
  */
 function normalizeEvidenceType(raw: string | null | undefined): string {
-  const normalized = (raw || '').toLowerCase().replace(/[\s_]+/g, '-').trim();
+  const normalized = (raw || '')
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
+    .trim();
   const validTypes = [
-    'product-page', 'wikipedia', 'vendor-association', 'pricing',
-    'repository', 'concept-article', 'multi-implementation', 'generic',
+    'product-page',
+    'wikipedia',
+    'vendor-association',
+    'pricing',
+    'repository',
+    'concept-article',
+    'multi-implementation',
+    'generic',
   ];
   return validTypes.includes(normalized) ? normalized : 'generic';
 }
@@ -254,21 +276,53 @@ function normalizeEvidenceType(raw: string | null | undefined): string {
  * @param {WebSearchReference[]} references - Any references parsed
  * @returns {WebSearchVerificationResult}
  */
-function inferFromKeywords(text: string, name: string, evidence: WebSearchEvidence[], references: WebSearchReference[]): WebSearchVerificationResult {
+function inferFromKeywords(
+  text: string,
+  name: string,
+  evidence: WebSearchEvidence[],
+  references: WebSearchReference[],
+): WebSearchVerificationResult {
   const lower = text.toLowerCase();
 
   // Count solution vs capability evidence keywords
   const solutionKeywords = [
-    'official website', 'product page', 'developed by', 'created by',
-    'maintained by', 'vendor', 'pricing', 'license', 'download',
-    'install', 'version', 'release', 'commercial', 'open.?source project',
-    'software', 'platform', 'tool', 'framework', 'service',
+    'official website',
+    'product page',
+    'developed by',
+    'created by',
+    'maintained by',
+    'vendor',
+    'pricing',
+    'license',
+    'download',
+    'install',
+    'version',
+    'release',
+    'commercial',
+    'open.?source project',
+    'software',
+    'platform',
+    'tool',
+    'framework',
+    'service',
   ];
   const capabilityKeywords = [
-    'concept', 'methodology', 'practice', 'discipline', 'technique',
-    'abstract', 'general.?purpose', 'category', 'type of', 'class of',
-    'multiple implementations', 'various products', 'umbrella term',
-    'capability', 'activity', 'process',
+    'concept',
+    'methodology',
+    'practice',
+    'discipline',
+    'technique',
+    'abstract',
+    'general.?purpose',
+    'category',
+    'type of',
+    'class of',
+    'multiple implementations',
+    'various products',
+    'umbrella term',
+    'capability',
+    'activity',
+    'process',
   ];
 
   let solutionScore = 0;
@@ -294,7 +348,7 @@ function inferFromKeywords(text: string, name: string, evidence: WebSearchEviden
 
   const isSolution = solutionScore > capabilityScore;
   const dominance = Math.max(solutionScore, capabilityScore) / total;
-  const confidence = Math.round(Math.min(0.85, 0.50 + dominance * 0.35) * 100) / 100;
+  const confidence = Math.round(Math.min(0.85, 0.5 + dominance * 0.35) * 100) / 100;
 
   return {
     classification: isSolution ? 'solution' : 'capability',
@@ -317,7 +371,7 @@ function inferFromKeywords(text: string, name: string, evidence: WebSearchEviden
 function createFallbackResult(name: string, reason: string): WebSearchVerificationResult {
   return {
     classification: 'capability',
-    confidence: 0.40,
+    confidence: 0.4,
     method: 'web-search',
     reasoning: `Could not verify "${name}" via web search: ${reason} — defaulting to capability`,
     isSolution: false,
@@ -341,10 +395,7 @@ function createFallbackResult(name: string, reason: string): WebSearchVerificati
  */
 // any: config bag accepts diverse Claude Agent SDK options (model, effort, maxTurns, ...)
 export function createWebSearchCall(config: any = {}) {
-  const {
-    model = 'claude-sonnet-4-6',
-    maxTurns = 3,
-  } = config;
+  const { model = 'claude-sonnet-4-6', maxTurns = 3 } = config;
 
   return async function webSearchCall(prompt: string): Promise<string> {
     // Prevent nested session detection
@@ -369,7 +420,7 @@ export function createWebSearchCall(config: any = {}) {
       try {
         let resultText = '';
         for await (const message of query({ prompt, options } as Parameters<typeof query>[0])) {
-          const msg = message as any;  // any: Claude Agent SDK streaming message (untyped union)
+          const msg = message as any; // any: Claude Agent SDK streaming message (untyped union)
           if (msg.type === 'result') {
             if (msg.subtype === 'success') {
               resultText = msg.result || '';
@@ -386,8 +437,11 @@ export function createWebSearchCall(config: any = {}) {
       } catch (err) {
         lastError = err;
         if (isRetryableError(err) && attempt < MAX_RETRIES - 1) {
-          const backoff = INITIAL_BACKOFF_MS * (2 ** attempt);
-          logDebug(TOOL, `Retrying web search (attempt ${attempt + 2}/${MAX_RETRIES}) after ${backoff}ms...`);
+          const backoff = INITIAL_BACKOFF_MS * 2 ** attempt;
+          logDebug(
+            TOOL,
+            `Retrying web search (attempt ${attempt + 2}/${MAX_RETRIES}) after ${backoff}ms...`,
+          );
           await sleep(backoff);
           continue;
         }
@@ -419,7 +473,10 @@ export function createWebSearchCall(config: any = {}) {
  * @param {string} [options.context] - Additional context about the component
  * @returns {Promise<WebSearchVerificationResult>}
  */
-export async function verifyViaWebSearch(name: string, options: { description?: string; context?: string; webSearchCall?: any; timeoutMs?: number } = {}): Promise<WebSearchVerificationResult> {
+export async function verifyViaWebSearch(
+  name: string,
+  options: { description?: string; context?: string; webSearchCall?: any; timeoutMs?: number } = {},
+): Promise<WebSearchVerificationResult> {
   const trimmed = (name || '').trim();
 
   if (!trimmed) {
@@ -447,10 +504,12 @@ export async function verifyViaWebSearch(name: string, options: { description?: 
     const response = await webSearchCall(built.user, undefined, { systemPrompt: built.system });
     const result = p.parse(response, trimmed);
 
-    logDebug(TOOL,
+    logDebug(
+      TOOL,
       `Web search result for "${trimmed}": ${result.classification} ` +
-      `(confidence=${result.confidence}, evidence=${result.evidence?.length ?? 0}, ` +
-      `references=${result.references?.length ?? 0})`);
+        `(confidence=${result.confidence}, evidence=${result.evidence?.length ?? 0}, ` +
+        `references=${result.references?.length ?? 0})`,
+    );
 
     return result;
   } catch (err) {
@@ -493,7 +552,10 @@ export async function verifyViaWebSearch(name: string, options: { description?: 
  * @returns {WebSearchVerificationResult} Combined result
  */
 // any: priorResult/webResult are heterogeneous; combination merges loose fields
-export function combineWithPriorResult(priorResult: any, webResult: WebSearchVerificationResult): any {
+export function combineWithPriorResult(
+  priorResult: any,
+  webResult: WebSearchVerificationResult,
+): any {
   if (!priorResult || !webResult) {
     return webResult || priorResult || createFallbackResult('unknown', 'No results to combine');
   }
@@ -504,9 +566,9 @@ export function combineWithPriorResult(priorResult: any, webResult: WebSearchVer
   if (priorClass === webClass) {
     // Agreement: boost confidence (average + agreement bonus)
     // Bonus of 0.10 matches the detect-solution.mjs agreement pattern
-    const boosted = Math.round(
-      Math.min(0.98, (priorResult.confidence + webResult.confidence) / 2 + 0.10) * 100
-    ) / 100;
+    const boosted =
+      Math.round(Math.min(0.98, (priorResult.confidence + webResult.confidence) / 2 + 0.1) * 100) /
+      100;
 
     return {
       ...webResult,
@@ -518,9 +580,7 @@ export function combineWithPriorResult(priorResult: any, webResult: WebSearchVer
 
   // Disagreement: trust web search (has real evidence), but lower confidence
   // Penalty of 0.10 matches the detect-solution.mjs disagreement pattern
-  const reduced = Math.round(
-    Math.max(0.45, webResult.confidence - 0.10) * 100
-  ) / 100;
+  const reduced = Math.round(Math.max(0.45, webResult.confidence - 0.1) * 100) / 100;
 
   return {
     ...webResult,
@@ -531,4 +591,3 @@ export function combineWithPriorResult(priorResult: any, webResult: WebSearchVer
 }
 
 // ─── Exports for Testing ─────────────────────────────────────────────────────
-

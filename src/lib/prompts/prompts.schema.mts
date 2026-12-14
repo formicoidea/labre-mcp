@@ -47,10 +47,7 @@ export const PromptEntrySchema = z.discriminatedUnion('kind', [
   }),
 ]);
 
-export const PromptsConfigSchema = z.record(
-  z.string(),
-  z.record(z.string(), PromptEntrySchema),
-);
+export const PromptsConfigSchema = z.record(z.string(), z.record(z.string(), PromptEntrySchema));
 
 export type ParserConfig = z.infer<typeof ParserConfigSchema>;
 export type TemplateFile = z.infer<typeof TemplateFileSchema>;
@@ -58,8 +55,6 @@ export type PromptEntry = z.infer<typeof PromptEntrySchema>;
 export type PromptsConfig = z.infer<typeof PromptsConfigSchema>;
 
 /** Runtime guard: is templateFile the split {system, user} shape? */
-export function isSplitTemplateFile(
-  tf: TemplateFile,
-): tf is { system: string; user: string } {
+export function isSplitTemplateFile(tf: TemplateFile): tf is { system: string; user: string } {
   return typeof tf === 'object' && tf !== null && 'system' in tf && 'user' in tf;
 }

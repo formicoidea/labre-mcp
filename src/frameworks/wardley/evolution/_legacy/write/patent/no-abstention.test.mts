@@ -50,15 +50,23 @@ function assertValidResult(result, context = '') {
   // Must have all required fields
   assert.equal(typeof result.evolution, 'number', `${prefix}evolution must be a number`);
   assert.ok(!Number.isNaN(result.evolution), `${prefix}evolution must not be NaN`);
-  assert.ok(result.evolution >= 0 && result.evolution <= 1,
-    `${prefix}evolution ${result.evolution} must be in [0, 1]`);
+  assert.ok(
+    result.evolution >= 0 && result.evolution <= 1,
+    `${prefix}evolution ${result.evolution} must be in [0, 1]`,
+  );
 
   assert.equal(typeof result.confidence, 'number', `${prefix}confidence must be a number`);
   assert.ok(!Number.isNaN(result.confidence), `${prefix}confidence must not be NaN`);
-  assert.ok(result.confidence >= 0.1 && result.confidence <= 0.95,
-    `${prefix}confidence ${result.confidence} must be in [0.1, 0.95]`);
+  assert.ok(
+    result.confidence >= 0.1 && result.confidence <= 0.95,
+    `${prefix}confidence ${result.confidence} must be in [0.1, 0.95]`,
+  );
 
-  assert.equal(result.method, 'write:capacity:cpc-evolution', `${prefix}method must be 'write:capacity:cpc-evolution'`);
+  assert.equal(
+    result.method,
+    'write:capacity:cpc-evolution',
+    `${prefix}method must be 'write:capacity:cpc-evolution'`,
+  );
 
   assert.equal(typeof result.certitude, 'number', `${prefix}certitude must be a number`);
   assert.ok(!Number.isNaN(result.certitude), `${prefix}certitude must not be NaN`);
@@ -78,7 +86,10 @@ function assertValidResult(result, context = '') {
 const MOCK_PATENT_DATA_RICH = {
   totalPatents: 250,
   patents: [],
-  cpcDistribution: [{ cpc: 'H04L', count: 150 }, { cpc: 'G06F', count: 100 }],
+  cpcDistribution: [
+    { cpc: 'H04L', count: 150 },
+    { cpc: 'G06F', count: 100 },
+  ],
   yearlyClassifications: [
     { year: 2020, cpcCodes: ['H04L', 'G06F'] },
     { year: 2021, cpcCodes: ['H04L', 'G06F'] },
@@ -97,7 +108,9 @@ const MOCK_PATENT_DATA_RICH = {
 const COMPONENT = { name: 'Test Component', capability: 'testing' };
 
 /** An LLM that is down — keeps the default mapper away from any real model. */
-const FAILING_LLM = async () => { throw new Error('LLM down'); };
+const FAILING_LLM = async () => {
+  throw new Error('LLM down');
+};
 
 /** Dependencies that produce an answer. */
 const RICH_DEPS = {
@@ -140,7 +153,11 @@ async function main() {
 
   await runTest('CPC mapper throws Error → rejects with it', async () => {
     const strategy = new CpcEvolutionStrategy({
-      cpcMapper: { mapToCpc: async () => { throw new Error('LLM timeout'); } },
+      cpcMapper: {
+        mapToCpc: async () => {
+          throw new Error('LLM timeout');
+        },
+      },
       patentSource: { fetchByCpc: async () => MOCK_PATENT_DATA_RICH },
     });
     await assert.rejects(strategy.evaluate(COMPONENT), /LLM timeout/);
@@ -148,7 +165,11 @@ async function main() {
 
   await runTest('CPC mapper throws TypeError → rejects with it', async () => {
     const strategy = new CpcEvolutionStrategy({
-      cpcMapper: { mapToCpc: async () => { throw new TypeError('null ref'); } },
+      cpcMapper: {
+        mapToCpc: async () => {
+          throw new TypeError('null ref');
+        },
+      },
       patentSource: { fetchByCpc: async () => MOCK_PATENT_DATA_RICH },
     });
     await assert.rejects(strategy.evaluate(COMPONENT), TypeError);
@@ -187,7 +208,11 @@ async function main() {
   await runTest('patent source throws Error → rejects with it', async () => {
     const strategy = new CpcEvolutionStrategy({
       cpcMapper: { mapToCpc: async () => ['H04L'] },
-      patentSource: { fetchByCpc: async () => { throw new Error('BigQuery 503'); } },
+      patentSource: {
+        fetchByCpc: async () => {
+          throw new Error('BigQuery 503');
+        },
+      },
     });
     await assert.rejects(strategy.evaluate(COMPONENT), /BigQuery 503/);
   });
@@ -195,7 +220,11 @@ async function main() {
   await runTest('patent source throws network error → rejects with it', async () => {
     const strategy = new CpcEvolutionStrategy({
       cpcMapper: { mapToCpc: async () => ['H04L'] },
-      patentSource: { fetchByCpc: async () => { throw new Error('ECONNREFUSED'); } },
+      patentSource: {
+        fetchByCpc: async () => {
+          throw new Error('ECONNREFUSED');
+        },
+      },
     });
     await assert.rejects(strategy.evaluate(COMPONENT), /ECONNREFUSED/);
   });
@@ -230,7 +259,8 @@ async function main() {
       // No patentSource — the default BigQuery source needs a project id.
     });
     await withoutBigQueryEnv(() =>
-      assert.rejects(strategy.evaluate(COMPONENT), /BigQuery project ID is required/));
+      assert.rejects(strategy.evaluate(COMPONENT), /BigQuery project ID is required/),
+    );
   });
 
   // ── 4. Both CPC mapper AND data source fail simultaneously ────────────
@@ -239,8 +269,16 @@ async function main() {
 
   await runTest('both mapper and source throw → rejects with the first failure', async () => {
     const strategy = new CpcEvolutionStrategy({
-      cpcMapper: { mapToCpc: async () => { throw new Error('LLM dead'); } },
-      patentSource: { fetchByCpc: async () => { throw new Error('BQ dead'); } },
+      cpcMapper: {
+        mapToCpc: async () => {
+          throw new Error('LLM dead');
+        },
+      },
+      patentSource: {
+        fetchByCpc: async () => {
+          throw new Error('BQ dead');
+        },
+      },
     });
     await assert.rejects(strategy.evaluate(COMPONENT), /LLM dead/);
   });
@@ -255,10 +293,13 @@ async function main() {
     await assert.rejects(strategy.evaluate({ name: 'X' }), /no CPC code could be resolved/);
   });
 
-  await runTest('no dependencies with empty component name → rejects before any LLM call', async () => {
-    const strategy = new CpcEvolutionStrategy();
-    await assert.rejects(strategy.evaluate({ name: '' }), /capability is empty/);
-  });
+  await runTest(
+    'no dependencies with empty component name → rejects before any LLM call',
+    async () => {
+      const strategy = new CpcEvolutionStrategy();
+      await assert.rejects(strategy.evaluate({ name: '' }), /capability is empty/);
+    },
+  );
 
   // ── 5. Degraded data quality scenarios ────────────────────────────────
 
@@ -286,8 +327,10 @@ async function main() {
     assertValidResult(result, '1 patent');
     // dataQuality(1) ≈ 0.22, modelConfidence depends on S-curve band position
     // Combined can reach ~0.55-0.60 when point is inside the band
-    assert.ok(result.confidence <= 0.65,
-      `1 patent: confidence ${result.confidence} should be <= 0.65`);
+    assert.ok(
+      result.confidence <= 0.65,
+      `1 patent: confidence ${result.confidence} should be <= 0.65`,
+    );
   });
 
   await runTest('5 patents returns valid result with low confidence', async () => {
@@ -345,33 +388,63 @@ async function main() {
 
   await runTest('no fallback result: a pipeline failure rejects', async () => {
     const strategy = new CpcEvolutionStrategy({
-      cpcMapper: { mapToCpc: async () => { throw new Error('forced fail'); } },
-      patentSource: { fetchByCpc: async () => { throw new Error('forced fail'); } },
+      cpcMapper: {
+        mapToCpc: async () => {
+          throw new Error('forced fail');
+        },
+      },
+      patentSource: {
+        fetchByCpc: async () => {
+          throw new Error('forced fail');
+        },
+      },
     });
     await assert.rejects(strategy.evaluate(COMPONENT), /forced fail/);
   });
 
   await runTest('no neutral certitude/ubiquity when both dependencies fail', async () => {
     const strategy = new CpcEvolutionStrategy({
-      cpcMapper: { mapToCpc: async () => { throw new Error('forced'); } },
-      patentSource: { fetchByCpc: async () => { throw new Error('forced'); } },
+      cpcMapper: {
+        mapToCpc: async () => {
+          throw new Error('forced');
+        },
+      },
+      patentSource: {
+        fetchByCpc: async () => {
+          throw new Error('forced');
+        },
+      },
     });
     const [outcome] = await Promise.allSettled([strategy.evaluate(COMPONENT)]);
-    assert.equal(outcome.status, 'rejected', 'a failed pipeline must not yield a (0.5, 0.5) result');
+    assert.equal(
+      outcome.status,
+      'rejected',
+      'a failed pipeline must not yield a (0.5, 0.5) result',
+    );
   });
 
   await runTest('no top-level safety net: an internal crash propagates', async () => {
     const strategy = new CpcEvolutionStrategy(RICH_DEPS);
-    assert.equal(strategy._buildFallbackResult, undefined, '_buildFallbackResult must stay removed');
+    assert.equal(
+      strategy._buildFallbackResult,
+      undefined,
+      '_buildFallbackResult must stay removed',
+    );
     // Crash a step past the dependencies: the old safety net turned this
     // into a neutral 0.5 / 0.5 result at confidence 0.1.
-    strategy._computeIndicators = async () => { throw new Error('Unexpected internal crash'); };
+    strategy._computeIndicators = async () => {
+      throw new Error('Unexpected internal crash');
+    };
     await assert.rejects(strategy.evaluate(COMPONENT), /Unexpected internal crash/);
   });
 
   await runTest('the rejection carries the error reason', async () => {
     const strategy = new CpcEvolutionStrategy({
-      cpcMapper: { mapToCpc: async () => { throw new Error('test failure reason'); } },
+      cpcMapper: {
+        mapToCpc: async () => {
+          throw new Error('test failure reason');
+        },
+      },
     });
     await assert.rejects(strategy.evaluate(COMPONENT), { message: 'test failure reason' });
   });
@@ -380,22 +453,37 @@ async function main() {
 
   console.log('\nPhase B Enrichment Compatibility:');
 
-  await runTest('result.certitude is a number when answered, and there is no result otherwise', async () => {
-    const answered = await new CpcEvolutionStrategy(RICH_DEPS).evaluate(COMPONENT);
-    assert.equal(typeof answered.certitude, 'number', 'certitude must be number');
-    assert.equal(typeof answered.ubiquity, 'number', 'ubiquity must be number');
-    assert.ok(!Number.isNaN(answered.certitude), 'certitude must not be NaN');
-    assert.ok(!Number.isNaN(answered.ubiquity), 'ubiquity must not be NaN');
+  await runTest(
+    'result.certitude is a number when answered, and there is no result otherwise',
+    async () => {
+      const answered = await new CpcEvolutionStrategy(RICH_DEPS).evaluate(COMPONENT);
+      assert.equal(typeof answered.certitude, 'number', 'certitude must be number');
+      assert.equal(typeof answered.ubiquity, 'number', 'ubiquity must be number');
+      assert.ok(!Number.isNaN(answered.certitude), 'certitude must not be NaN');
+      assert.ok(!Number.isNaN(answered.ubiquity), 'ubiquity must not be NaN');
 
-    const refused = [
-      { cpcMapper: { mapToCpc: async () => [] }, patentSource: { fetchByCpc: async () => ({ totalPatents: 0, patents: [] }) } },
-      { cpcMapper: { mapToCpc: async () => { throw new Error('fail'); } } },
-      { llmCall: FAILING_LLM },  // default mapper, LLM down
-    ];
-    for (const [i, opts] of refused.entries()) {
-      await assert.rejects(new CpcEvolutionStrategy(opts).evaluate(COMPONENT), `scenario ${i} must reject`);
-    }
-  });
+      const refused = [
+        {
+          cpcMapper: { mapToCpc: async () => [] },
+          patentSource: { fetchByCpc: async () => ({ totalPatents: 0, patents: [] }) },
+        },
+        {
+          cpcMapper: {
+            mapToCpc: async () => {
+              throw new Error('fail');
+            },
+          },
+        },
+        { llmCall: FAILING_LLM }, // default mapper, LLM down
+      ];
+      for (const [i, opts] of refused.entries()) {
+        await assert.rejects(
+          new CpcEvolutionStrategy(opts).evaluate(COMPONENT),
+          `scenario ${i} must reject`,
+        );
+      }
+    },
+  );
 
   await runTest('a refused evaluation gives Phase B nothing to average', async () => {
     // Phase B averages certitude/ubiquity of the strategies that answered;
@@ -410,14 +498,19 @@ async function main() {
   console.log('\nConfidence Ordering (no data refused, sparse < rich):');
 
   await runTest('confidence increases with data quality', async () => {
-    const makeStrategy = (patentData) => new CpcEvolutionStrategy({
-      cpcMapper: { mapToCpc: async () => ['H04L'] },
-      patentSource: { fetchByCpc: async () => patentData },
-    });
+    const makeStrategy = (patentData) =>
+      new CpcEvolutionStrategy({
+        cpcMapper: { mapToCpc: async () => ['H04L'] },
+        patentSource: { fetchByCpc: async () => patentData },
+      });
 
-    await assert.rejects(makeStrategy({ totalPatents: 0, patents: [] }).evaluate(COMPONENT), /no patent found/);
+    await assert.rejects(
+      makeStrategy({ totalPatents: 0, patents: [] }).evaluate(COMPONENT),
+      /no patent found/,
+    );
     const sparseData = await makeStrategy({
-      totalPatents: 5, patents: [],
+      totalPatents: 5,
+      patents: [],
       cpcDistribution: [{ cpc: 'H04L', count: 5 }],
       yearlyClassifications: [{ year: 2023, cpcCodes: ['H04L'] }],
       citationData: { totalForwardCitations: 5, patentCount: 5 },
@@ -433,8 +526,10 @@ async function main() {
     assertValidResult(richData, 'rich');
 
     // Confidence should increase with data quality
-    assert.ok(sparseData.confidence <= richData.confidence,
-      `sparse confidence (${sparseData.confidence}) should be <= rich (${richData.confidence})`);
+    assert.ok(
+      sparseData.confidence <= richData.confidence,
+      `sparse confidence (${sparseData.confidence}) should be <= rich (${richData.confidence})`,
+    );
   });
 
   // ── 10. Regression: evaluate() is async and does not return null ──────
@@ -499,7 +594,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('\n\u2717 AC 11: Refusal Over Default tests CRASHED:', err);
   process.exit(1);
 });

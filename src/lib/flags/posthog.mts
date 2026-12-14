@@ -80,7 +80,7 @@ export interface BuildPostHogOptions {
   client?: PostHogClientLike;
 }
 
-export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
+export const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com';
 
 /**
  * Flag key convention shared with the labre-admin back-office:
@@ -89,7 +89,7 @@ export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
  * a segment is normalised to a dash defensively).
  */
 export function recipeFlagKey(ref: RecipeRef): string {
-  const clean = (segment: string): string => segment.replaceAll(":", "-");
+  const clean = (segment: string): string => segment.replaceAll(':', '-');
   return `mcp-recipe-${clean(ref.domain)}-${clean(ref.tool)}-${clean(ref.name)}`;
 }
 
@@ -97,7 +97,7 @@ export function recipeFlagKey(ref: RecipeRef): string {
  * Prefix for prompt-experiment flag keys. Exported so callers (and the
  * labre-admin back-office) can invert a flag key back to its strategyId.
  */
-export const PROMPT_EXPERIMENT_FLAG_PREFIX = "mcp-prompt-";
+export const PROMPT_EXPERIMENT_FLAG_PREFIX = 'mcp-prompt-';
 
 /**
  * Flag key for a strategy's prompt experiment, shared with labre-admin:
@@ -106,7 +106,7 @@ export const PROMPT_EXPERIMENT_FLAG_PREFIX = "mcp-prompt-";
  * recipeFlagKey).
  */
 export function promptExperimentFlagKey(strategyId: string): string {
-  return `${PROMPT_EXPERIMENT_FLAG_PREFIX}${strategyId.replaceAll(":", "-")}`;
+  return `${PROMPT_EXPERIMENT_FLAG_PREFIX}${strategyId.replaceAll(':', '-')}`;
 }
 
 export function buildPostHog(options: BuildPostHogOptions): PostHogFlags {
@@ -114,7 +114,7 @@ export function buildPostHog(options: BuildPostHogOptions): PostHogFlags {
   // daemon actually builds the instance. An injected fake short-circuits it.
   const clientPromise: Promise<PostHogClientLike> = options.client
     ? Promise.resolve(options.client)
-    : import("posthog-node").then(
+    : import('posthog-node').then(
         (mod) =>
           new mod.PostHog(options.apiKey, {
             host: options.host ?? DEFAULT_POSTHOG_HOST,
@@ -129,7 +129,7 @@ export function buildPostHog(options: BuildPostHogOptions): PostHogFlags {
       const key = recipeFlagKey(ref);
       try {
         const client = await clientPromise;
-        const enabled = await client.isFeatureEnabled(key, userId ?? "anonymous");
+        const enabled = await client.isFeatureEnabled(key, userId ?? 'anonymous');
         // `undefined` = flag not defined in PostHog → allowed (fail-open):
         // an operator who never created the flag has not opted into gating.
         return enabled !== false;
@@ -147,7 +147,7 @@ export function buildPostHog(options: BuildPostHogOptions): PostHogFlags {
         const value = all?.[key];
         // Only a multivariate (string) value selects a variant; a boolean is
         // the rollout gate handled by isRecipeEnabled — no variant here.
-        return typeof value === "string" ? value : undefined;
+        return typeof value === 'string' ? value : undefined;
       } catch {
         // PostHog unreachable / client broken → no variant (fail-open).
         return undefined;
@@ -164,7 +164,7 @@ export function buildPostHog(options: BuildPostHogOptions): PostHogFlags {
         for (const [key, value] of Object.entries(all)) {
           // Only multivariate (string-valued) flags under the prompt prefix are
           // variant selectors; boolean rollout toggles are ignored.
-          if (typeof value !== "string") continue;
+          if (typeof value !== 'string') continue;
           if (!key.startsWith(PROMPT_EXPERIMENT_FLAG_PREFIX)) continue;
           const strategyId = key.slice(PROMPT_EXPERIMENT_FLAG_PREFIX.length);
           // The variant name IS the prompt name by convention (see header).

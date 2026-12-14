@@ -14,9 +14,9 @@
 /** An auth door = one credential family the daemon will accept.
  *  Named to match the runtime provenance stamped on the context
  *  (`auth.source: 'supabase' | 'oidc' | 'api-key'`) — one vocabulary. */
-export type AuthDoor = "supabase" | "oidc" | "api-key";
+export type AuthDoor = 'supabase' | 'oidc' | 'api-key';
 
-const KNOWN_DOORS: readonly AuthDoor[] = ["supabase", "oidc", "api-key"];
+const KNOWN_DOORS: readonly AuthDoor[] = ['supabase', 'oidc', 'api-key'];
 
 /**
  * Parse LABRE_AUTH into the set of enabled doors. Order-independent, whitespace
@@ -27,13 +27,16 @@ const KNOWN_DOORS: readonly AuthDoor[] = ["supabase", "oidc", "api-key"];
 export function parseAuthDoors(raw: string | undefined = process.env.LABRE_AUTH): Set<AuthDoor> {
   const doors = new Set<AuthDoor>();
   if (!raw) return doors;
-  for (const entry of raw.split(",").map((s) => s.trim()).filter(Boolean)) {
-    if (entry === "none") continue; // explicit no-op token
+  for (const entry of raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)) {
+    if (entry === 'none') continue; // explicit no-op token
     if ((KNOWN_DOORS as readonly string[]).includes(entry)) {
       doors.add(entry as AuthDoor);
     } else {
       throw new Error(
-        `Invalid LABRE_AUTH entry: "${entry}" (expected a comma-separated list of: ${KNOWN_DOORS.join(", ")}, or "none")`,
+        `Invalid LABRE_AUTH entry: "${entry}" (expected a comma-separated list of: ${KNOWN_DOORS.join(', ')}, or "none")`,
       );
     }
   }

@@ -79,7 +79,7 @@ export interface LabelOffset {
 
 export interface PositionedComponent extends ValueChainComponent {
   visibility: number; // Y, [0, 1]
-  evolution: number;  // X, [0, 1]
+  evolution: number; // X, [0, 1]
   label: LabelOffset;
 }
 

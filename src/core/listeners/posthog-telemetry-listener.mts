@@ -13,13 +13,13 @@
 // particular no prompt text, LLM output, or user content — and the run-end
 // extraction below forwards numbers exclusively (never string signal values).
 
-import type { EventBus } from "../bus/event-bus.mjs";
+import type { EventBus } from '../bus/event-bus.mjs';
 import {
   type PostHogFlags,
   type RecipeRef,
   promptExperimentFlagKey,
   recipeFlagKey,
-} from "#lib/flags/posthog.mjs";
+} from '#lib/flags/posthog.mjs';
 
 export interface AttachPostHogTelemetryOptions {
   bus: EventBus;
@@ -65,17 +65,16 @@ export function attachPostHogTelemetry(
   }
 
   const subscription = options.bus
-    .observe((event) => event.phase === "run-end" || event.phase === "step-error")
+    .observe((event) => event.phase === 'run-end' || event.phase === 'step-error')
     .subscribe((event) => {
       // On run-end only, mine the event payload for run-level performance
       // numbers: LLM usage (CP9) and numeric quality metrics (CP10). Numbers
       // only — no string signal values, no prompt/output content ever.
-      const perfProps =
-        event.phase === "run-end" ? extractRunEndPerfProps(event.payload) : {};
+      const perfProps = event.phase === 'run-end' ? extractRunEndPerfProps(event.payload) : {};
       // capture() is fire-and-forget and never throws, so a telemetry outage
       // cannot disturb the run in progress.
       options.flags.capture(
-        event.phase === "run-end" ? "mcp_run_end" : "mcp_step_error",
+        event.phase === 'run-end' ? 'mcp_run_end' : 'mcp_step_error',
         options.distinctId,
         {
           recipeRunId: event.recipeRunId,
@@ -111,22 +110,22 @@ export function attachPostHogTelemetry(
  * names are sanitized for PostHog property-key safety.
  */
 function extractRunEndPerfProps(payload: unknown): Record<string, number> {
-  if (!payload || typeof payload !== "object") return {};
+  if (!payload || typeof payload !== 'object') return {};
   const props: Record<string, number> = {};
 
   const usage = (payload as { usage?: unknown }).usage;
-  if (usage && typeof usage === "object") {
+  if (usage && typeof usage === 'object') {
     const u = usage as { llmCalls?: unknown; inputTokens?: unknown; outputTokens?: unknown };
-    if (typeof u.llmCalls === "number") props.llmCalls = u.llmCalls;
-    if (typeof u.inputTokens === "number") props.inputTokens = u.inputTokens;
-    if (typeof u.outputTokens === "number") props.outputTokens = u.outputTokens;
+    if (typeof u.llmCalls === 'number') props.llmCalls = u.llmCalls;
+    if (typeof u.inputTokens === 'number') props.inputTokens = u.inputTokens;
+    if (typeof u.outputTokens === 'number') props.outputTokens = u.outputTokens;
   }
 
   const quality = (payload as { quality?: unknown }).quality;
-  if (quality && typeof quality === "object") {
+  if (quality && typeof quality === 'object') {
     for (const [name, value] of Object.entries(quality as Record<string, unknown>)) {
       // Numbers only: never forward a string/object signal value (privacy).
-      if (typeof value !== "number" || !Number.isFinite(value)) continue;
+      if (typeof value !== 'number' || !Number.isFinite(value)) continue;
       props[`quality_${sanitizePropertyName(name)}`] = value;
     }
   }
@@ -137,5 +136,5 @@ function extractRunEndPerfProps(payload: unknown): Record<string, number> {
 /** Replace any character outside [a-zA-Z0-9_] with '_' so the assembled
  *  PostHog property key stays safe regardless of the signal name's origin. */
 function sanitizePropertyName(name: string): string {
-  return name.replace(/[^a-zA-Z0-9_]/g, "_");
+  return name.replace(/[^a-zA-Z0-9_]/g, '_');
 }

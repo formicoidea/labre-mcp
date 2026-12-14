@@ -96,7 +96,7 @@ export const ENDPOINT_MATCH_TOLERANCE = 0.5;
 /** Phase boundary ratios inside the visible map area, matching the
  *  OWM canonical Genesis|Custom-Built|Product|Commodity divisions
  *  (verified by inspection of cli-owm's `<g id="valueChain">` 2026-05-06). */
-export const PHASE_AXIS_RATIOS: ReadonlyArray<number> = [0.175, 0.40, 0.70];
+export const PHASE_AXIS_RATIOS: ReadonlyArray<number> = [0.175, 0.4, 0.7];
 
 // ─── SVG slicing ────────────────────────────────────────────────────────
 
@@ -157,9 +157,7 @@ function textBbox(x: number, y: number, anchor: string, content: string): Bbox {
   // line-height above. We give a 2px descent below the baseline so
   // the bbox covers descenders of glyphs like `g`, `p`, `y`.
   const top = y - (LABEL_HEIGHT - 2);
-  const left = anchor === 'middle' ? x - width / 2
-             : anchor === 'end'    ? x - width
-             : /* start */            x;
+  const left = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : /* start */ x;
   return { x: left, y: top, width, height: LABEL_HEIGHT };
 }
 
@@ -175,7 +173,7 @@ function extractCanvas(svg: string): Canvas {
   const w = head.match(/\bwidth="([^"]+)"/);
   const h = head.match(/\bheight="([^"]+)"/);
   return {
-    width:  w ? Math.max(0, num(w[1]) || 0) : 0,
+    width: w ? Math.max(0, num(w[1]) || 0) : 0,
     height: h ? Math.max(0, num(h[1]) || 0) : 0,
   };
 }
@@ -190,11 +188,18 @@ function extractMapArea(svg: string, canvas: Canvas): Bbox {
   const rectMatch = svg.match(/<rect\b[^>]*\bid="fillArea"[^>]*\/?>/);
   if (rectMatch) {
     const attrs = readAttrs(rectMatch[0].slice(0, -1)); // strip trailing >
-    const x = num(attrs.x), y = num(attrs.y);
-    const width = num(attrs.width), height = num(attrs.height);
-    if (Number.isFinite(x) && Number.isFinite(y)
-     && Number.isFinite(width) && Number.isFinite(height)
-     && width > 0 && height > 0) {
+    const x = num(attrs.x),
+      y = num(attrs.y);
+    const width = num(attrs.width),
+      height = num(attrs.height);
+    if (
+      Number.isFinite(x) &&
+      Number.isFinite(y) &&
+      Number.isFinite(width) &&
+      Number.isFinite(height) &&
+      width > 0 &&
+      height > 0
+    ) {
       return { x, y, width, height };
     }
   }
@@ -206,7 +211,7 @@ function extractMapArea(svg: string, canvas: Canvas): Bbox {
  *  (width <= 0). */
 function computePhaseAxes(mapArea: Bbox): number[] {
   if (mapArea.width <= 0) return [];
-  return PHASE_AXIS_RATIOS.map(r => mapArea.x + r * mapArea.width);
+  return PHASE_AXIS_RATIOS.map((r) => mapArea.x + r * mapArea.width);
 }
 
 interface PositionedName {
@@ -228,10 +233,7 @@ interface ItemsAndPositions {
  *  directly from middle-anchored `<text>` tokens. Also records the
  *  endpoint position for each named component/anchor so edges can be
  *  resolved later. */
-function parseItemsAndPositions(
-  svg: string,
-  knownNames: ReadonlySet<string>,
-): ItemsAndPositions {
+function parseItemsAndPositions(svg: string, knownNames: ReadonlySet<string>): ItemsAndPositions {
   const stripped = stripDecorationGroups(svg);
   const items: GeometryReport = [];
   const positions: PositionedName[] = [];
@@ -244,12 +246,13 @@ function parseItemsAndPositions(
 
   while (circleMatch !== null || textMatch !== null) {
     const useCircle =
-      textMatch === null ||
-      (circleMatch !== null && circleMatch.index < textMatch.index);
+      textMatch === null || (circleMatch !== null && circleMatch.index < textMatch.index);
 
     if (useCircle && circleMatch !== null) {
       const attrs = readAttrs(circleMatch[1]);
-      const cx = num(attrs.cx), cy = num(attrs.cy), r = num(attrs.r);
+      const cx = num(attrs.cx),
+        cy = num(attrs.cy),
+        r = num(attrs.r);
       if (Number.isFinite(cx) && Number.isFinite(cy) && Number.isFinite(r)) {
         pendingCircle = { cx, cy, r, index: circleMatch.index };
       }
@@ -259,7 +262,8 @@ function parseItemsAndPositions(
 
     if (textMatch !== null) {
       const attrs = readAttrs(textMatch[1]);
-      const x = num(attrs.x), y = num(attrs.y);
+      const x = num(attrs.x),
+        y = num(attrs.y);
       const anchor = attrs['text-anchor'] ?? 'start';
       const name = decodeText(textMatch[2]).trim();
 
@@ -270,7 +274,11 @@ function parseItemsAndPositions(
           positions.push({ name, x, y });
           pendingCircle = null;
         } else if (pendingCircle !== null) {
-          items.push({ name, kind: 'component', bbox: circleBbox(pendingCircle.cx, pendingCircle.cy, pendingCircle.r) });
+          items.push({
+            name,
+            kind: 'component',
+            bbox: circleBbox(pendingCircle.cx, pendingCircle.cy, pendingCircle.r),
+          });
           items.push({ name, kind: 'label', bbox: lbl });
           positions.push({ name, x: pendingCircle.cx, y: pendingCircle.cy });
           pendingCircle = null;
@@ -286,8 +294,10 @@ function parseItemsAndPositions(
 
 function matchEndpoint(x: number, y: number, positions: readonly PositionedName[]): string | null {
   for (const p of positions) {
-    if (Math.abs(p.x - x) < ENDPOINT_MATCH_TOLERANCE
-     && Math.abs(p.y - y) < ENDPOINT_MATCH_TOLERANCE) {
+    if (
+      Math.abs(p.x - x) < ENDPOINT_MATCH_TOLERANCE &&
+      Math.abs(p.y - y) < ENDPOINT_MATCH_TOLERANCE
+    ) {
       return p.name;
     }
   }
@@ -308,10 +318,13 @@ function extractEdges(svg: string, positions: readonly PositionedName[]): EdgeSe
   let m: RegExpExecArray | null;
   while ((m = LINE_RX.exec(stripped)) !== null) {
     const a = readAttrs(m[1]);
-    const x1 = num(a.x1), y1 = num(a.y1), x2 = num(a.x2), y2 = num(a.y2);
+    const x1 = num(a.x1),
+      y1 = num(a.y1),
+      x2 = num(a.x2),
+      y2 = num(a.y2);
     if (![x1, y1, x2, y2].every(Number.isFinite)) continue;
     const from = matchEndpoint(x1, y1, positions);
-    const to   = matchEndpoint(x2, y2, positions);
+    const to = matchEndpoint(x2, y2, positions);
     if (from !== null && to !== null && from !== to) {
       out.push({ from, to, x1, y1, x2, y2 });
     }
@@ -327,10 +340,7 @@ function extractEdges(svg: string, positions: readonly PositionedName[]): EdgeSe
  * `knownNames` survive the filter — this is by design (see file-level
  * comment).
  */
-export function parseSvgGeometry(
-  svg: string,
-  knownNames: ReadonlySet<string>,
-): SvgGeometry {
+export function parseSvgGeometry(svg: string, knownNames: ReadonlySet<string>): SvgGeometry {
   const canvas = extractCanvas(svg);
   const mapArea = extractMapArea(svg, canvas);
   const phaseAxes = computePhaseAxes(mapArea);
@@ -344,9 +354,6 @@ export function parseSvgGeometry(
  * `parseSvgGeometry(...).items`. Existing callers that only need
  * rect-rect collision detection keep working unchanged.
  */
-export function parseSvgToBboxes(
-  svg: string,
-  knownNames: ReadonlySet<string>,
-): GeometryReport {
+export function parseSvgToBboxes(svg: string, knownNames: ReadonlySet<string>): GeometryReport {
   return parseSvgGeometry(svg, knownNames).items;
 }

@@ -39,19 +39,19 @@ function fullValidConfig() {
   return {
     defaultProvider: 'claude',
     providers: {
-      'claude': { kind: 'agent-sdk' },
-      'opencode': { kind: 'http-api', baseUrl: 'https://example.com/v1', apiKeyEnv: 'FAKE_KEY' },
+      claude: { kind: 'agent-sdk' },
+      opencode: { kind: 'http-api', baseUrl: 'https://example.com/v1', apiKeyEnv: 'FAKE_KEY' },
     },
     strategies: {
       'publication-analysis': { provider: 'claude', model: 'claude-sonnet-4-6' },
-      'timeline-benchmark':   { provider: 'claude', model: 'claude-sonnet-4-6' },
-      'llm-direct':           { provider: 'claude', model: 'claude-sonnet-4-6' },
-      'cpc-evolution':        { provider: 'claude', model: 'claude-sonnet-4-6' },
-      'cpc-mapper':           { provider: 'claude', model: 'claude-sonnet-4-6' },
-      'logprob-distribution': { provider: 'opencode',   model: 'kimi-k2.5', topLogprobs: 5 },
-      'properties-strategy':  { provider: 'claude', model: 'claude-sonnet-4-6' },
-      'anchor-evolution':     { provider: 'claude', model: 'claude-sonnet-4-6' },
-      'identify-capability':  { provider: 'claude', model: 'claude-sonnet-4-6' },
+      'timeline-benchmark': { provider: 'claude', model: 'claude-sonnet-4-6' },
+      'llm-direct': { provider: 'claude', model: 'claude-sonnet-4-6' },
+      'cpc-evolution': { provider: 'claude', model: 'claude-sonnet-4-6' },
+      'cpc-mapper': { provider: 'claude', model: 'claude-sonnet-4-6' },
+      'logprob-distribution': { provider: 'opencode', model: 'kimi-k2.5', topLogprobs: 5 },
+      'properties-strategy': { provider: 'claude', model: 'claude-sonnet-4-6' },
+      'anchor-evolution': { provider: 'claude', model: 'claude-sonnet-4-6' },
+      'identify-capability': { provider: 'claude', model: 'claude-sonnet-4-6' },
     },
   };
 }

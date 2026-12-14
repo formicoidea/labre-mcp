@@ -2,12 +2,19 @@
 // Co-located with source — validates validateOneShotInput, resolveClassification, VALID_SPACES
 
 import assert from 'node:assert/strict';
-import { validateOneShotInput, resolveClassification, VALID_SPACES } from './evolution-input-validation.mjs';
+import {
+  validateOneShotInput,
+  resolveClassification,
+  VALID_SPACES,
+} from './evolution-input-validation.mjs';
 
 // ─── VALID_SPACES ───────────────────────────────────────────────────────────
 
-assert.deepStrictEqual(VALID_SPACES, ['economic', 'social_good', 'common_good'],
-  'VALID_SPACES should contain the three canonical spaces');
+assert.deepStrictEqual(
+  VALID_SPACES,
+  ['economic', 'social_good', 'common_good'],
+  'VALID_SPACES should contain the three canonical spaces',
+);
 
 // ─── validateOneShotInput ───────────────────────────────────────────────────
 
@@ -34,7 +41,10 @@ const social = validateOneShotInput({ name: 'X', space: 'social_good' });
 assert.strictEqual(social.space, 'social_good');
 
 // Rejects invalid space (Zod enum mismatch)
-assert.throws(() => validateOneShotInput({ name: 'X', space: 'invalid' }), /invalid_value|invalid_enum/i);
+assert.throws(
+  () => validateOneShotInput({ name: 'X', space: 'invalid' }),
+  /invalid_value|invalid_enum/i,
+);
 
 // Validates numeric fields in [0, 1]
 const withNumerics = validateOneShotInput({ name: 'X', certitude: 0.5, ubiquity: 1 });

@@ -41,7 +41,11 @@ export class WardleyMapValueChainSelectByTypeComponentStrategy extends BaseStrat
         signals: [{ name: 'input-valid', value: false, source: 'computed', capturedAt }],
         reasoning: [],
         insights: [
-          { text: "select-by-type: input is not a canonical WardleyMap", by: METHOD_ID, type: 'other' },
+          {
+            text: 'select-by-type: input is not a canonical WardleyMap',
+            by: METHOD_ID,
+            type: 'other',
+          },
         ],
         result: [],
       };

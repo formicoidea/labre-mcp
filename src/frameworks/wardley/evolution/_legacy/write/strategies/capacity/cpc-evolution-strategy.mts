@@ -42,11 +42,7 @@ import { computeEvolution } from '../../s-curve/s-curve.mjs';
 import { getCpcTitle } from '../../patent/cpc-taxonomy-cache.mjs';
 import type { IndicatorConfig, PatentData, IndicatorResults } from '#types/patent.mjs';
 import { getPrompt } from '#lib/prompts/registry.mjs';
-import {
-  getCurrentCollector,
-  runHealthCheck,
-  tryDegradeAmbient,
-} from '#lib/degradation/index.mjs';
+import { getCurrentCollector, runHealthCheck, tryDegradeAmbient } from '#lib/degradation/index.mjs';
 
 // ─── Response parser (registered in src/lib/prompts/init.mts) ──────────────
 
@@ -80,9 +76,9 @@ export function parseCpcSotExtraction(
  * @type {Record<string, { weight: number, enabled: boolean }>}
  */
 const DEFAULT_CERTITUDE_INDICATORS = {
-  convergenceHHI:       { weight: 0.30, enabled: true },
-  stabiliteTaxonomique: { weight: 0.20, enabled: true },
-  densiteCitation:      { weight: 0.25, enabled: true },
+  convergenceHHI: { weight: 0.3, enabled: true },
+  stabiliteTaxonomique: { weight: 0.2, enabled: true },
+  densiteCitation: { weight: 0.25, enabled: true },
   retrecissementClaims: { weight: 0.25, enabled: true },
 };
 
@@ -92,10 +88,10 @@ const DEFAULT_CERTITUDE_INDICATORS = {
  * @type {Record<string, { weight: number, enabled: boolean }>}
  */
 const DEFAULT_UBIQUITY_INDICATORS = {
-  diversiteAssignees:   { weight: 0.30, enabled: true },
-  couvertureGeo:        { weight: 0.25, enabled: true },
+  diversiteAssignees: { weight: 0.3, enabled: true },
+  couvertureGeo: { weight: 0.25, enabled: true },
   diffusionSectorielle: { weight: 0.25, enabled: true },
-  ratioExpires:         { weight: 0.20, enabled: true },
+  ratioExpires: { weight: 0.2, enabled: true },
 };
 
 // ─── Weight renormalization ─────────────────────────────────────────────────
@@ -109,8 +105,7 @@ const DEFAULT_UBIQUITY_INDICATORS = {
  */
 // any: indicators is a Record<key, {weight, enabled}> internal config shape (not IndicatorConfig[])
 function renormalizeWeights(indicators: any): any {
-  const enabled = Object.entries(indicators)
-    .filter(([, cfg]: [string, any]) => cfg.enabled);
+  const enabled = Object.entries(indicators).filter(([, cfg]: [string, any]) => cfg.enabled);
 
   if (enabled.length === 0) {
     return {};
@@ -217,7 +212,6 @@ function aggregateAxis(indicatorValues: any, weights: Record<string, number>) {
  *   // result.evolution, result.confidence, result.certitude, result.ubiquity
  */
 export class CpcEvolutionStrategy extends BaseStrategy {
-
   /**
    * @param {Object} [options]
    * @param {function(string): Promise<string>} [options.llmCall]
@@ -250,11 +244,11 @@ export class CpcEvolutionStrategy extends BaseStrategy {
     // Merge indicator config with defaults
     this._certitudeIndicators = mergeIndicatorConfig(
       DEFAULT_CERTITUDE_INDICATORS,
-      options.config?.certitudeIndicators
+      options.config?.certitudeIndicators,
     );
     this._ubiquityIndicators = mergeIndicatorConfig(
       DEFAULT_UBIQUITY_INDICATORS,
-      options.config?.ubiquityIndicators
+      options.config?.ubiquityIndicators,
     );
   }
 
@@ -322,7 +316,9 @@ export class CpcEvolutionStrategy extends BaseStrategy {
     // query: whatever followed would be neutral indicators, i.e. a guess.
     const cpcCodes: string[] = await this._resolveCpcCodes(component);
     if (cpcCodes.length === 0) {
-      throw new Error(`cpc-evolution: no CPC code could be resolved for "${component.capability || component.name || ''}"`);
+      throw new Error(
+        `cpc-evolution: no CPC code could be resolved for "${component.capability || component.name || ''}"`,
+      );
     }
 
     // Step 2: Fetch patent data. Zero patents would feed only neutral
@@ -355,7 +351,9 @@ export class CpcEvolutionStrategy extends BaseStrategy {
     // Step 8: Generate .wm pipeline insight
     const cpcTitles = cpcCodes.map((code: string) => ({ code, title: getCpcTitle(code) }));
     const insight = await this._generatePipelineInsight(
-      component, scurveResult.evolution, cpcTitles
+      component,
+      scurveResult.evolution,
+      cpcTitles,
     );
 
     // Build result following BaseStrategy contract + Phase B enrichment pattern
@@ -370,7 +368,11 @@ export class CpcEvolutionStrategy extends BaseStrategy {
       trace: [
         { step: 'cpc-codes', value: cpcTitles },
         { step: 'patent-count', value: patentCount },
-        { step: 'certitude-indicators', value: indicatorValues.certitude, weights: certitudeWeights },
+        {
+          step: 'certitude-indicators',
+          value: indicatorValues.certitude,
+          weights: certitudeWeights,
+        },
         { step: 'ubiquity-indicators', value: indicatorValues.ubiquity, weights: ubiquityWeights },
         { step: 'aggregated', certitude, ubiquity },
         { step: 's-curve', ...scurveResult },
@@ -394,14 +396,12 @@ export class CpcEvolutionStrategy extends BaseStrategy {
    * @throws {Error} If the indicator key is not found on the given axis
    */
   setIndicatorEnabled(axis: string, key: string, enabled: boolean): void {
-    const indicators = axis === 'certitude'
-      ? this._certitudeIndicators
-      : this._ubiquityIndicators;
+    const indicators = axis === 'certitude' ? this._certitudeIndicators : this._ubiquityIndicators;
 
     if (!(key in indicators)) {
       throw new Error(
         `Unknown ${axis} indicator: "${key}". ` +
-        `Valid keys: ${Object.keys(indicators).join(', ')}`
+          `Valid keys: ${Object.keys(indicators).join(', ')}`,
       );
     }
     indicators[key] = { ...indicators[key], enabled: Boolean(enabled) };
@@ -420,14 +420,20 @@ export class CpcEvolutionStrategy extends BaseStrategy {
     if (toggles.certitude) {
       for (const [key, enabled] of Object.entries(toggles.certitude)) {
         if (key in this._certitudeIndicators) {
-          this._certitudeIndicators[key] = { ...this._certitudeIndicators[key], enabled: Boolean(enabled) };
+          this._certitudeIndicators[key] = {
+            ...this._certitudeIndicators[key],
+            enabled: Boolean(enabled),
+          };
         }
       }
     }
     if (toggles.ubiquity) {
       for (const [key, enabled] of Object.entries(toggles.ubiquity)) {
         if (key in this._ubiquityIndicators) {
-          this._ubiquityIndicators[key] = { ...this._ubiquityIndicators[key], enabled: Boolean(enabled) };
+          this._ubiquityIndicators[key] = {
+            ...this._ubiquityIndicators[key],
+            enabled: Boolean(enabled),
+          };
         }
       }
     }
@@ -510,7 +516,8 @@ export class CpcEvolutionStrategy extends BaseStrategy {
       const stateOfArt = await this._getStateOfArtExample(component, evolution, cpcTitles);
 
       // 3. Compute positions
-      const stateOfArtEvolution = stateOfArt?.evolution ?? Math.max(STATE_OF_ART_MIN, evolution + 0.1);
+      const stateOfArtEvolution =
+        stateOfArt?.evolution ?? Math.max(STATE_OF_ART_MIN, evolution + 0.1);
       const pipelineMin = Math.round(Math.max(0, evolution - 0.05) * 100) / 100;
       const pipelineMax = Math.round(Math.min(1, stateOfArtEvolution + 0.02) * 100) / 100;
       const evoRounded = Math.round(evolution * 1000) / 1000;
@@ -529,8 +536,10 @@ export class CpcEvolutionStrategy extends BaseStrategy {
       ];
 
       if (stateOfArt) {
-        const sotName = stateOfArt.name.includes(' ') || stateOfArt.name.includes('"')
-          ? `"${stateOfArt.name.replace(/"/g, "'")}"` : stateOfArt.name;
+        const sotName =
+          stateOfArt.name.includes(' ') || stateOfArt.name.includes('"')
+            ? `"${stateOfArt.name.replace(/"/g, "'")}"`
+            : stateOfArt.name;
         const sotLabel = stateOfArt.description
           ? `"${stateOfArt.name.replace(/"/g, "'")}\\n${stateOfArt.description.replace(/"/g, "'")}"`
           : sotName;
@@ -570,8 +579,8 @@ export class CpcEvolutionStrategy extends BaseStrategy {
     // Use first CPC title, cleaned up
     if (cpcTitles.length > 0 && cpcTitles[0].title !== cpcTitles[0].code) {
       let title = cpcTitles[0].title
-        .replace(/,?\s*e\.g\..*$/i, '')    // Remove "e.g. ..." suffixes
-        .replace(/\s*\[.*?\]/g, '')         // Remove [CPU] style brackets
+        .replace(/,?\s*e\.g\..*$/i, '') // Remove "e.g. ..." suffixes
+        .replace(/\s*\[.*?\]/g, '') // Remove [CPU] style brackets
         .replace(/\s+/g, ' ')
         .trim();
       // Truncate if too long for a .wm component name
@@ -590,13 +599,15 @@ export class CpcEvolutionStrategy extends BaseStrategy {
     if (!this._llmCall) return null;
 
     const phase =
-      evolution <= 0.18 ? 'Genesis' :
-      evolution <= 0.26 ? 'Custom' :
-      evolution <= 0.70 ? 'Product' : 'Commodity';
+      evolution <= 0.18
+        ? 'Genesis'
+        : evolution <= 0.26
+          ? 'Custom'
+          : evolution <= 0.7
+            ? 'Product'
+            : 'Commodity';
 
-    const cpcContext = cpcTitles
-      .map((t: any) => `${t.code}: ${t.title}`)
-      .join('\n');
+    const cpcContext = cpcTitles.map((t: any) => `${t.code}: ${t.title}`).join('\n');
 
     const p = getPrompt('cpc-evolution', 'sot-extraction');
     const built = p.build({
@@ -608,13 +619,18 @@ export class CpcEvolutionStrategy extends BaseStrategy {
 
     try {
       const response = await this._llmCall(built.user, undefined, { systemPrompt: built.system });
-      const raw = p.parse(response) as { name: string; description: string; evolution: number | null } | null;
+      const raw = p.parse(response) as {
+        name: string;
+        description: string;
+        evolution: number | null;
+      } | null;
       if (raw) {
         return {
           name: raw.name,
           description: raw.description,
           // Clamp policy: SotA evolution cannot be lower than the component's own score.
-          evolution: raw.evolution !== null ? Math.max(evolution, Math.min(1, raw.evolution)) : null,
+          evolution:
+            raw.evolution !== null ? Math.max(evolution, Math.min(1, raw.evolution)) : null,
         };
       }
     } catch {
@@ -703,10 +719,12 @@ export class CpcEvolutionStrategy extends BaseStrategy {
     const indicators = await import('#lib/patent/patent-indicators.mjs');
 
     // Build certitude indicator config from strategy config (for toggling)
-    const certitudeConfig = Object.entries(this._certitudeIndicators)
-      .map(([key, cfg]: [string, any]) => ({ key, weight: cfg.weight, enabled: cfg.enabled }));
-    const ubiquiteConfig = Object.entries(this._ubiquityIndicators)
-      .map(([key, cfg]: [string, any]) => ({ key, weight: cfg.weight, enabled: cfg.enabled }));
+    const certitudeConfig = Object.entries(this._certitudeIndicators).map(
+      ([key, cfg]: [string, any]) => ({ key, weight: cfg.weight, enabled: cfg.enabled }),
+    );
+    const ubiquiteConfig = Object.entries(this._ubiquityIndicators).map(
+      ([key, cfg]: [string, any]) => ({ key, weight: cfg.weight, enabled: cfg.enabled }),
+    );
 
     // Delegate to computeAllIndicators which calls each pure function
     const result = indicators.computeAllIndicators(patentData, {
@@ -718,16 +736,16 @@ export class CpcEvolutionStrategy extends BaseStrategy {
     // scores its own missing data, so it only guards a key the result omits.
     return {
       certitude: {
-        convergenceHHI:       result.scores.convergenceHHI ?? 0.5,
+        convergenceHHI: result.scores.convergenceHHI ?? 0.5,
         stabiliteTaxonomique: result.scores.stabiliteTaxonomique ?? 0.5,
-        densiteCitation:      result.scores.densiteCitation ?? 0.5,
+        densiteCitation: result.scores.densiteCitation ?? 0.5,
         retrecissementClaims: result.scores.retrecissementClaims ?? 0.5,
       },
       ubiquity: {
-        diversiteAssignees:   result.scores.diversiteAssignees ?? 0.5,
-        couvertureGeo:        result.scores.couvertureGeo ?? 0.5,
+        diversiteAssignees: result.scores.diversiteAssignees ?? 0.5,
+        couvertureGeo: result.scores.couvertureGeo ?? 0.5,
         diffusionSectorielle: result.scores.diffusionSectorielle ?? 0.5,
-        ratioExpires:         result.scores.ratioExpires ?? 0.5,
+        ratioExpires: result.scores.ratioExpires ?? 0.5,
       },
     };
   }
@@ -778,10 +796,7 @@ export {
 // in place — 13 test/lib files import it directly and rely on its options
 // constructor. V1.5 cleanup will consolidate the two surfaces.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import type { LLMCall } from '#types/llm.mjs';
 
@@ -806,7 +821,7 @@ export class CpcEvolutionStrategyCore extends CoreBaseStrategy<ComponentInput, E
     const legacy = new CpcEvolutionStrategy(this._llmCall ? { llmCall: this._llmCall } : {});
     // any: legacy result carries certitude/ubiquity/trace on top of EvolutionResult;
     // trace entries are open-shape (each step contributes a different payload).
-    const result = await legacy.evaluate(component) as EvolutionResult & {
+    const result = (await legacy.evaluate(component)) as EvolutionResult & {
       certitude?: number;
       ubiquity?: number;
       trace?: Array<Record<string, any>>;
@@ -817,13 +832,34 @@ export class CpcEvolutionStrategyCore extends CoreBaseStrategy<ComponentInput, E
     const capturedAt = new Date().toISOString();
     const signals = [
       ...(component.capability
-        ? [{ name: 'capability', value: component.capability, source: 'user-input' as const, capturedAt }]
+        ? [
+            {
+              name: 'capability',
+              value: component.capability,
+              source: 'user-input' as const,
+              capturedAt,
+            },
+          ]
         : []),
       ...(typeof result.certitude === 'number'
-        ? [{ name: 'certitude', value: result.certitude, source: 'cpc-database' as const, capturedAt }]
+        ? [
+            {
+              name: 'certitude',
+              value: result.certitude,
+              source: 'cpc-database' as const,
+              capturedAt,
+            },
+          ]
         : []),
       ...(typeof result.ubiquity === 'number'
-        ? [{ name: 'ubiquity', value: result.ubiquity, source: 'cpc-database' as const, capturedAt }]
+        ? [
+            {
+              name: 'ubiquity',
+              value: result.ubiquity,
+              source: 'cpc-database' as const,
+              capturedAt,
+            },
+          ]
         : []),
     ];
     // Extract the LLM-generated SotA insight produced by _generatePipelineInsight.
@@ -835,13 +871,16 @@ export class CpcEvolutionStrategyCore extends CoreBaseStrategy<ComponentInput, E
       | { name?: string; description?: string; evolution?: number | null }
       | null
       | undefined;
-    const insights = insightValue && insightValue.description
-      ? [{
-          text: insightValue.description,
-          by: NEW_METHOD_ID_CPC,
-          type: 'historical-context' as const,
-        }]
-      : [];
+    const insights =
+      insightValue && insightValue.description
+        ? [
+            {
+              text: insightValue.description,
+              by: NEW_METHOD_ID_CPC,
+              type: 'historical-context' as const,
+            },
+          ]
+        : [];
     return {
       signals,
       reasoning: [],

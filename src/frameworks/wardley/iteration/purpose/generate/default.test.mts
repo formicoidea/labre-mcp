@@ -10,7 +10,10 @@ import {
 import type { RequestContext } from '#core/context/request-context.mjs';
 
 const requestCtx: RequestContext = {
-  projectId: 't', projectRoot: '/t', sessionId: 's', domain: 'wardley',
+  projectId: 't',
+  projectRoot: '/t',
+  sessionId: 's',
+  domain: 'wardley',
 };
 
 const FULL_CONTEXT = {
@@ -70,7 +73,9 @@ describe('strategy.evaluate', () => {
 
   it('degrades to a skeleton Context (title = topic) when the LLM is unavailable', async () => {
     const strat = new WardleyIterationPurposeGenerateDefaultStrategy({
-      llmCall: async () => { throw new Error('offline'); },
+      llmCall: async () => {
+        throw new Error('offline');
+      },
     });
     const res = await strat.evaluate({ topic: 'Épargne salariale' }, requestCtx);
     assert.equal(res.result.title, 'Épargne salariale');

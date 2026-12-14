@@ -33,10 +33,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { validateOrThrow } from '#lib/zod/validate-or-throw.mjs';
-import {
-  registerBundleRecipe,
-  resetBundleRecipes,
-} from '#core/recipe/recipe-loader.mjs';
+import { registerBundleRecipe, resetBundleRecipes } from '#core/recipe/recipe-loader.mjs';
 import type { Recipe } from '#core/recipe/recipe.schema.mjs';
 import type { BundlePromptPair } from '#lib/prompts/override-context.mjs';
 import { assertBundlePromptsOverridable } from '#lib/prompts/override-validation.mjs';
@@ -277,7 +274,9 @@ export function buildSupabaseBundleSource(
     try {
       client = await clientFactory(bearerToken);
     } catch (err) {
-      degrade(`Supabase client init failed — serving previously loaded bundles: ${(err as Error).message}`);
+      degrade(
+        `Supabase client init failed — serving previously loaded bundles: ${(err as Error).message}`,
+      );
       return;
     }
     // The token is not referenced past this point; the client (which carries

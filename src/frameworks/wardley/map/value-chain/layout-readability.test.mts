@@ -23,10 +23,25 @@ const fixture = WardleyMapSchema.parse(
   JSON.parse(readFileSync(join(here, '__fixtures__/teashop.wardley-map.json'), 'utf8')),
 );
 
-const R = 5, CW = 7, LH = 16;
-interface Pt { cx: number; cy: number; }
-interface Box { left: number; top: number; right: number; bottom: number; }
-interface Lbl { x: number; y: number; text: string; b: Box; }
+const R = 5,
+  CW = 7,
+  LH = 16;
+interface Pt {
+  cx: number;
+  cy: number;
+}
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+interface Lbl {
+  x: number;
+  y: number;
+  text: string;
+  b: Box;
+}
 
 // Slice one SVG layer's markup by its data-layer marker.
 function layer(svg: string, name: string): string {
@@ -38,16 +53,22 @@ function layer(svg: string, name: string): string {
 function parseNodes(svg: string): Pt[] {
   const part = layer(svg, 'nodes');
   const re = /<circle\s+cx="([-\d.]+)"\s+cy="([-\d.]+)"\s+r="5"/g;
-  const out: Pt[] = []; let m: RegExpExecArray | null;
+  const out: Pt[] = [];
+  let m: RegExpExecArray | null;
   while ((m = re.exec(part))) out.push({ cx: +m[1], cy: +m[2] });
   return out;
 }
 function parseLabels(svg: string): Lbl[] {
   const part = layer(svg, 'labels');
-  const re = /<text[^>]*\bx="([-\d.]+)"[^>]*\by="([-\d.]+)"[^>]*text-anchor="(start|end|middle)"[^>]*>([^<]*)<\/text>/g;
-  const out: Lbl[] = []; let m: RegExpExecArray | null;
+  const re =
+    /<text[^>]*\bx="([-\d.]+)"[^>]*\by="([-\d.]+)"[^>]*text-anchor="(start|end|middle)"[^>]*>([^<]*)<\/text>/g;
+  const out: Lbl[] = [];
+  let m: RegExpExecArray | null;
   while ((m = re.exec(part))) {
-    const x = +m[1], y = +m[2], anchor = m[3], text = m[4];
+    const x = +m[1],
+      y = +m[2],
+      anchor = m[3],
+      text = m[4];
     const w = text.length * CW;
     const left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
     const right = anchor === 'start' ? x + w : anchor === 'end' ? x : x + w / 2;
@@ -63,7 +84,9 @@ function nearestNodeDist(p: { x: number; y: number }, nodes: Pt[]): number {
 }
 
 async function organizeY(map: WardleyMap): Promise<WardleyMap> {
-  return WardleyMapSchema.parse((await new WardleyMapValueChainOrganizedYPositionDefaultStrategy().evaluate(map, ctx)).result);
+  return WardleyMapSchema.parse(
+    (await new WardleyMapValueChainOrganizedYPositionDefaultStrategy().evaluate(map, ctx)).result,
+  );
 }
 async function renderPipeline(map: WardleyMap): Promise<string> {
   const y = await organizeY(map);
@@ -90,16 +113,29 @@ function assertReadable(svg: string, expectedCount: number): void {
     }
   for (let i = 0; i < labels.length; i++)
     for (let j = i + 1; j < labels.length; j++)
-      assert.ok(!boxesOverlap(labels[i].b, labels[j].b), `labels overlap: "${labels[i].text}" / "${labels[j].text}"`);
+      assert.ok(
+        !boxesOverlap(labels[i].b, labels[j].b),
+        `labels overlap: "${labels[i].text}" / "${labels[j].text}"`,
+      );
   for (const lb of labels)
     for (const n of nodes) {
-      const inBox = n.cx > lb.b.left - R && n.cx < lb.b.right + R && n.cy > lb.b.top - R && n.cy < lb.b.bottom + R;
+      const inBox =
+        n.cx > lb.b.left - R &&
+        n.cx < lb.b.right + R &&
+        n.cy > lb.b.top - R &&
+        n.cy < lb.b.bottom + R;
       if (!inBox) continue;
       const own = nearestNodeDist({ x: lb.x, y: lb.y }, nodes);
-      assert.ok(Math.hypot(n.cx - lb.x, n.cy - lb.y) <= own + 1e-6, `label "${lb.text}" covers a foreign node`);
+      assert.ok(
+        Math.hypot(n.cx - lb.x, n.cy - lb.y) <= own + 1e-6,
+        `label "${lb.text}" covers a foreign node`,
+      );
     }
   for (const lb of labels)
-    assert.ok(nearestNodeDist({ x: lb.x, y: lb.y }, nodes) <= 60, `label "${lb.text}" detached from any node`);
+    assert.ok(
+      nearestNodeDist({ x: lb.x, y: lb.y }, nodes) <= 60,
+      `label "${lb.text}" detached from any node`,
+    );
 }
 
 describe('draw-value-chain layout readability (teashop fixture, measured from the render command)', () => {
@@ -111,7 +147,10 @@ describe('draw-value-chain layout readability (teashop fixture, measured from th
     const y = await organizeY(fixture);
     const vis = new Map(y.components.map((c) => [c.id, c.position.visibility.scalar]));
     for (const r of y.relations)
-      assert.ok(vis.get(r.consumer)! <= vis.get(r.supplier)!, `edge ${r.consumer}->${r.supplier} not top-down`);
+      assert.ok(
+        vis.get(r.consumer)! <= vis.get(r.supplier)!,
+        `edge ${r.consumer}->${r.supplier} not top-down`,
+      );
   });
 });
 
@@ -144,6 +183,9 @@ describe('two connected value chains (two anchors, two shared junctions)', () =>
     // Every edge still renders top-down across both chains.
     const vis = new Map(y.components.map((c) => [c.id, c.position.visibility.scalar]));
     for (const r of y.relations)
-      assert.ok(vis.get(r.consumer)! <= vis.get(r.supplier)!, `edge ${r.consumer}->${r.supplier} not top-down`);
+      assert.ok(
+        vis.get(r.consumer)! <= vis.get(r.supplier)!,
+        `edge ${r.consumer}->${r.supplier} not top-down`,
+      );
   });
 });

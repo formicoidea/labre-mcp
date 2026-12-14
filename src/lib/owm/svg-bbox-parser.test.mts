@@ -42,8 +42,8 @@ describe('parseSvgToBboxes — synthetic fixtures', () => {
     </svg>`;
     const out = parseSvgToBboxes(svg, new Set(['Need A']));
     assert.equal(out.length, 2);
-    const comp = out.find(g => g.kind === 'component');
-    const lbl = out.find(g => g.kind === 'label');
+    const comp = out.find((g) => g.kind === 'component');
+    const lbl = out.find((g) => g.kind === 'label');
     assert.ok(comp && lbl);
     assert.deepEqual(comp.bbox, {
       x: 150 - COMPONENT_RADIUS,
@@ -87,7 +87,7 @@ describe('parseSvgToBboxes — synthetic fixtures', () => {
     </svg>`;
     const out = parseSvgToBboxes(svg, new Set(['A & B']));
     assert.equal(out.length, 2);
-    assert.ok(out.every(g => g.name === 'A & B'));
+    assert.ok(out.every((g) => g.name === 'A & B'));
   });
 
   it('handles multiple component+label pairs in document order', () => {
@@ -98,12 +98,12 @@ describe('parseSvgToBboxes — synthetic fixtures', () => {
       <text x="205" y="200">Beta</text>
     </svg>`;
     const out = parseSvgToBboxes(svg, new Set(['Alpha', 'Beta']));
-    const comps = out.filter(g => g.kind === 'component');
-    const labels = out.filter(g => g.kind === 'label');
+    const comps = out.filter((g) => g.kind === 'component');
+    const labels = out.filter((g) => g.kind === 'label');
     assert.equal(comps.length, 2);
     assert.equal(labels.length, 2);
-    assert.ok(comps.find(g => g.name === 'Alpha'));
-    assert.ok(comps.find(g => g.name === 'Beta'));
+    assert.ok(comps.find((g) => g.name === 'Alpha'));
+    assert.ok(comps.find((g) => g.name === 'Beta'));
   });
 
   it('returns an empty report when knownNames is empty', () => {
@@ -135,7 +135,8 @@ describe('parseSvgGeometry — canvas extraction', () => {
 
 describe('parseSvgGeometry — map area + phase axes', () => {
   it('extracts mapArea from <rect id="fillArea">', () => {
-    const svg = '<svg width="605" height="737"><rect x="0" y="0" width="500" height="600" fill="white" id="fillArea"/></svg>';
+    const svg =
+      '<svg width="605" height="737"><rect x="0" y="0" width="500" height="600" fill="white" id="fillArea"/></svg>';
     const out = parseSvgGeometry(svg, new Set());
     assert.deepEqual(out.mapArea, { x: 0, y: 0, width: 500, height: 600 });
   });
@@ -147,7 +148,8 @@ describe('parseSvgGeometry — map area + phase axes', () => {
   });
 
   it('computes 3 phase axes scaled to the map area at default 500-wide map', () => {
-    const svg = '<svg width="605" height="737"><rect x="0" y="0" width="500" height="600" id="fillArea"/></svg>';
+    const svg =
+      '<svg width="605" height="737"><rect x="0" y="0" width="500" height="600" id="fillArea"/></svg>';
     const out = parseSvgGeometry(svg, new Set());
     // 0.175 × 500, 0.40 × 500, 0.70 × 500 = 87.5, 200, 350
     assert.equal(out.phaseAxes.length, 3);
@@ -157,7 +159,8 @@ describe('parseSvgGeometry — map area + phase axes', () => {
   });
 
   it('computes 3 phase axes scaled to a custom 1216-wide map', () => {
-    const svg = '<svg width="1286" height="787"><rect x="0" y="0" width="1216" height="650" id="fillArea"/></svg>';
+    const svg =
+      '<svg width="1286" height="787"><rect x="0" y="0" width="1216" height="650" id="fillArea"/></svg>';
     const out = parseSvgGeometry(svg, new Set());
     // 0.175 × 1216, 0.40 × 1216, 0.70 × 1216 = 212.8, 486.4, 851.2
     assert.equal(out.phaseAxes.length, 3);
@@ -251,26 +254,23 @@ describe('parseSvgToBboxes — round-trip via CliOwmAdapter', () => {
       'Need A->Capability X',
     ].join('\n');
     const svg = new CliOwmAdapter().render(dsl);
-    const out = parseSvgToBboxes(
-      svg,
-      new Set(['User', 'Need A', 'Capability X']),
-    );
+    const out = parseSvgToBboxes(svg, new Set(['User', 'Need A', 'Capability X']));
 
     // Anchor: 1 entry. Each of the 2 components: 2 entries (component + label).
-    const anchors = out.filter(g => g.kind === 'anchor');
-    const comps   = out.filter(g => g.kind === 'component');
-    const labels  = out.filter(g => g.kind === 'label');
+    const anchors = out.filter((g) => g.kind === 'anchor');
+    const comps = out.filter((g) => g.kind === 'component');
+    const labels = out.filter((g) => g.kind === 'label');
     assert.equal(anchors.length, 1, 'expected 1 anchor');
     assert.equal(comps.length, 2, 'expected 2 components');
     assert.equal(labels.length, 2, 'expected 2 labels');
 
     assert.equal(anchors[0].name, 'User');
-    assert.ok(comps.find(g => g.name === 'Need A'));
-    assert.ok(comps.find(g => g.name === 'Capability X'));
+    assert.ok(comps.find((g) => g.name === 'Need A'));
+    assert.ok(comps.find((g) => g.name === 'Capability X'));
 
     // Sanity: every bbox has positive width and height.
     for (const g of out) {
-      assert.ok(g.bbox.width > 0,  `${g.name} ${g.kind} width <= 0`);
+      assert.ok(g.bbox.width > 0, `${g.name} ${g.kind} width <= 0`);
       assert.ok(g.bbox.height > 0, `${g.name} ${g.kind} height <= 0`);
     }
   });
@@ -287,18 +287,15 @@ describe('parseSvgToBboxes — round-trip via CliOwmAdapter', () => {
       'Need A->Capability X',
     ].join('\n');
     const svg = new CliOwmAdapter().render(dsl);
-    const out = parseSvgGeometry(
-      svg,
-      new Set(['User', 'Need A', 'Capability X']),
-    );
+    const out = parseSvgGeometry(svg, new Set(['User', 'Need A', 'Capability X']));
 
     // Two declared dependencies → two extracted edges.
     assert.equal(out.edges.length, 2, 'expected 2 edges');
-    const fromTo = out.edges.map(e => `${e.from}->${e.to}`).sort();
+    const fromTo = out.edges.map((e) => `${e.from}->${e.to}`).sort();
     assert.deepEqual(fromTo, ['Need A->Capability X', 'User->Need A']);
 
     // Canvas honours the DSL `size [800, 1000]` (plus cli-owm padding).
-    assert.ok(out.canvas.width  >= 800,  `canvas.width  ${out.canvas.width} should reflect 800`);
+    assert.ok(out.canvas.width >= 800, `canvas.width  ${out.canvas.width} should reflect 800`);
     assert.ok(out.canvas.height >= 1000, `canvas.height ${out.canvas.height} should reflect 1000`);
   });
 });

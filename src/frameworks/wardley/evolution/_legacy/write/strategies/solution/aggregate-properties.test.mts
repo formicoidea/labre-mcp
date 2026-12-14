@@ -29,11 +29,7 @@ import {
   MIN_CONFIDENCE,
   MAX_CONFIDENCE,
 } from './aggregate-properties.mjs';
-import {
-  PropertyScore,
-  PROPERTY_IDS,
-  PROPERTY_NAMES,
-} from './solution-evolution-result.mjs';
+import { PropertyScore, PROPERTY_IDS, PROPERTY_NAMES } from './solution-evolution-result.mjs';
 import { PHASE_TO_EVOLUTION } from './solution-base-strategy.mjs';
 
 // ─── Test Data Helpers ─────────────────────────────────────────────────────────
@@ -61,7 +57,7 @@ function buildAlternating(phaseA, phaseB) {
 /** Build 12 PropertyScore instances, all at the same phase. */
 function build12Scores(phase = 3) {
   return PROPERTY_IDS.map((id, i) =>
-    PropertyScore.create(id, PROPERTY_NAMES[i], phase, `Phase ${phase}`)
+    PropertyScore.create(id, PROPERTY_NAMES[i], phase, `Phase ${phase}`),
   );
 }
 
@@ -86,7 +82,7 @@ describe('Aggregation Constants', () => {
   });
 
   it('MIN_CONFIDENCE is 0.10', () => {
-    assert.equal(MIN_CONFIDENCE, 0.10);
+    assert.equal(MIN_CONFIDENCE, 0.1);
   });
 
   it('MAX_CONFIDENCE is 0.95', () => {
@@ -124,8 +120,8 @@ describe('renormalizeWeights', () => {
 
   it('renormalized weights sum to 1.0', () => {
     const config = {
-      a: { weight: 0.30, enabled: true },
-      b: { weight: 0.20, enabled: false },
+      a: { weight: 0.3, enabled: true },
+      b: { weight: 0.2, enabled: false },
       c: { weight: 0.25, enabled: true },
       d: { weight: 0.25, enabled: true },
     };
@@ -136,14 +132,14 @@ describe('renormalizeWeights', () => {
 
   it('renormalizes proportionally', () => {
     const config = {
-      a: { weight: 0.40, enabled: true },
-      b: { weight: 0.20, enabled: false },
-      c: { weight: 0.40, enabled: true },
+      a: { weight: 0.4, enabled: true },
+      b: { weight: 0.2, enabled: false },
+      c: { weight: 0.4, enabled: true },
     };
     const result = renormalizeWeights(config);
     // a and c both had 0.40 → should be 0.50 each after renormalization
-    assert.ok(Math.abs(result.a - 0.50) < 0.001, `Expected 0.50, got ${result.a}`);
-    assert.ok(Math.abs(result.c - 0.50) < 0.001, `Expected 0.50, got ${result.c}`);
+    assert.ok(Math.abs(result.a - 0.5) < 0.001, `Expected 0.50, got ${result.a}`);
+    assert.ok(Math.abs(result.c - 0.5) < 0.001, `Expected 0.50, got ${result.c}`);
   });
 
   it('returns empty map when all disabled', () => {
@@ -268,15 +264,16 @@ describe('computePhaseAgreement', () => {
     const spread = { 1: 3, 2: 3, 3: 3, 4: 3 };
     const concAgreement = computePhaseAgreement(concentrated, 12);
     const spreadAgreement = computePhaseAgreement(spread, 12);
-    assert.ok(concAgreement > spreadAgreement,
-      `Concentrated (${concAgreement}) should be > spread (${spreadAgreement})`);
+    assert.ok(
+      concAgreement > spreadAgreement,
+      `Concentrated (${concAgreement}) should be > spread (${spreadAgreement})`,
+    );
   });
 });
 
 // ─── aggregatePropertyScores — Basic ────────────────────────────────────────────
 
 describe('aggregatePropertyScores — basic equal-weight', () => {
-
   it('all phase 1 → evolution = 0.09 (Genesis midpoint)', () => {
     const result = aggregatePropertyScores(build12Props(1));
     assert.equal(result.evolution, expectedEvolution(1));
@@ -319,8 +316,11 @@ describe('aggregatePropertyScores — basic equal-weight', () => {
 
   it('full coverage → confidence = 0.85', () => {
     const result = aggregatePropertyScores(build12Props(3));
-    assert.equal(result.confidence, MAX_BASE_CONFIDENCE,
-      `Expected confidence = ${MAX_BASE_CONFIDENCE}, got ${result.confidence}`);
+    assert.equal(
+      result.confidence,
+      MAX_BASE_CONFIDENCE,
+      `Expected confidence = ${MAX_BASE_CONFIDENCE}, got ${result.confidence}`,
+    );
   });
 
   it('returns weight map with 12 entries', () => {
@@ -379,7 +379,6 @@ describe('aggregatePropertyScores — basic equal-weight', () => {
 // ─── aggregatePropertyScores — Property Toggling ────────────────────────────────
 
 describe('aggregatePropertyScores — property toggling (CPC pattern)', () => {
-
   it('disabled properties are excluded from aggregation', () => {
     const props = build12Props(3);
     const result = aggregatePropertyScores(props, {
@@ -405,8 +404,10 @@ describe('aggregatePropertyScores — property toggling (CPC pattern)', () => {
     });
     // Weight map should not contain 'efficiency' or its display name
     for (const key of Object.keys(result.weightMap)) {
-      assert.ok(key.toLowerCase() !== 'efficiency',
-        `Disabled property "efficiency" should not be in weightMap`);
+      assert.ok(
+        key.toLowerCase() !== 'efficiency',
+        `Disabled property "efficiency" should not be in weightMap`,
+      );
     }
   });
 
@@ -445,18 +446,21 @@ describe('aggregatePropertyScores — property toggling (CPC pattern)', () => {
       disabled: ['market'], // market was the phase 4 property
     });
 
-    assert.ok(resultDisabled.evolution < resultAll.evolution,
+    assert.ok(
+      resultDisabled.evolution < resultAll.evolution,
       `Disabling the high-phase property should lower evolution: ` +
-      `all=${resultAll.evolution}, disabled=${resultDisabled.evolution}`);
+        `all=${resultAll.evolution}, disabled=${resultDisabled.evolution}`,
+    );
   });
 
   it('throws when all properties are disabled', () => {
     const props = build12Props(3);
     assert.throws(
-      () => aggregatePropertyScores(props, {
-        disabled: PROPERTY_IDS.slice(), // all 12
-      }),
-      /All properties are disabled/
+      () =>
+        aggregatePropertyScores(props, {
+          disabled: PROPERTY_IDS.slice(), // all 12
+        }),
+      /All properties are disabled/,
     );
   });
 });
@@ -464,19 +468,25 @@ describe('aggregatePropertyScores — property toggling (CPC pattern)', () => {
 // ─── aggregatePropertyScores — Custom Weights ───────────────────────────────────
 
 describe('aggregatePropertyScores — custom weights', () => {
-
   it('custom weights are applied and renormalized', () => {
     const props = build12Props(3);
     const result = aggregatePropertyScores(props, {
       customWeights: { market: 0.5 },
     });
     // Market should have a higher weight than others
-    const marketKey = Object.keys(result.weightMap).find(k => k.toLowerCase().includes('market') && !k.toLowerCase().includes('perception') && !k.toLowerCase().includes('action'));
+    const marketKey = Object.keys(result.weightMap).find(
+      (k) =>
+        k.toLowerCase().includes('market') &&
+        !k.toLowerCase().includes('perception') &&
+        !k.toLowerCase().includes('action'),
+    );
     assert.ok(marketKey, 'Market should be in weight map');
-    const otherKeys = Object.keys(result.weightMap).filter(k => k !== marketKey);
+    const otherKeys = Object.keys(result.weightMap).filter((k) => k !== marketKey);
     for (const k of otherKeys) {
-      assert.ok(result.weightMap[marketKey] > result.weightMap[k],
-        `Market weight (${result.weightMap[marketKey]}) should be > ${k} weight (${result.weightMap[k]})`);
+      assert.ok(
+        result.weightMap[marketKey] > result.weightMap[k],
+        `Market weight (${result.weightMap[marketKey]}) should be > ${k} weight (${result.weightMap[k]})`,
+      );
     }
   });
 
@@ -495,7 +505,6 @@ describe('aggregatePropertyScores — custom weights', () => {
 // ─── aggregatePropertyScores — Partial Coverage ─────────────────────────────────
 
 describe('aggregatePropertyScores — partial coverage', () => {
-
   it('fewer than 12 properties → lower coverage', () => {
     const props = build12Props(3).slice(0, 6); // Only 6 of 12
     const result = aggregatePropertyScores(props);
@@ -505,8 +514,10 @@ describe('aggregatePropertyScores — partial coverage', () => {
   it('partial coverage → lower confidence', () => {
     const fullResult = aggregatePropertyScores(build12Props(3));
     const partialResult = aggregatePropertyScores(build12Props(3).slice(0, 6));
-    assert.ok(partialResult.confidence < fullResult.confidence,
-      `Partial confidence (${partialResult.confidence}) should be < full (${fullResult.confidence})`);
+    assert.ok(
+      partialResult.confidence < fullResult.confidence,
+      `Partial confidence (${partialResult.confidence}) should be < full (${fullResult.confidence})`,
+    );
   });
 
   it('single property works', () => {
@@ -526,47 +537,44 @@ describe('aggregatePropertyScores — partial coverage', () => {
 // ─── aggregatePropertyScores — Confidence Bounds ────────────────────────────────
 
 describe('aggregatePropertyScores — confidence bounds', () => {
-
   it('confidence is never > MAX_CONFIDENCE (0.95)', () => {
     const result = aggregatePropertyScores(build12Props(3));
-    assert.ok(result.confidence <= MAX_CONFIDENCE,
-      `Confidence ${result.confidence} should be <= ${MAX_CONFIDENCE}`);
+    assert.ok(
+      result.confidence <= MAX_CONFIDENCE,
+      `Confidence ${result.confidence} should be <= ${MAX_CONFIDENCE}`,
+    );
   });
 
   it('confidence is at least MIN_CONFIDENCE for valid input', () => {
     // Very few properties
     const props = [{ property: 'Market', phase: 3 }];
     const result = aggregatePropertyScores(props);
-    assert.ok(result.confidence >= MIN_CONFIDENCE,
-      `Confidence ${result.confidence} should be >= ${MIN_CONFIDENCE}`);
+    assert.ok(
+      result.confidence >= MIN_CONFIDENCE,
+      `Confidence ${result.confidence} should be >= ${MIN_CONFIDENCE}`,
+    );
   });
 });
 
 // ─── aggregatePropertyScores — Error Handling ───────────────────────────────────
 
 describe('aggregatePropertyScores — error handling', () => {
-
   it('throws on empty array', () => {
-    assert.throws(
-      () => aggregatePropertyScores([]),
-      /non-empty array/
-    );
+    assert.throws(() => aggregatePropertyScores([]), /non-empty array/);
   });
 
   it('throws on null input', () => {
-    assert.throws(
-      () => aggregatePropertyScores(null),
-      /non-empty array/
-    );
+    assert.throws(() => aggregatePropertyScores(null), /non-empty array/);
   });
 
   it('throws when all phases are invalid', () => {
     assert.throws(
-      () => aggregatePropertyScores([
-        { property: 'Market', phase: 0 },
-        { property: 'Efficiency', phase: 5 },
-      ]),
-      /No valid property evaluations/
+      () =>
+        aggregatePropertyScores([
+          { property: 'Market', phase: 0 },
+          { property: 'Efficiency', phase: 5 },
+        ]),
+      /No valid property evaluations/,
     );
   });
 });
@@ -574,7 +582,6 @@ describe('aggregatePropertyScores — error handling', () => {
 // ─── simpleAggregate (backward compatibility) ───────────────────────────────────
 
 describe('simpleAggregate', () => {
-
   it('returns { evolution, confidence } shape', () => {
     const result = simpleAggregate(build12Props(3));
     assert.equal(typeof result.evolution, 'number');
@@ -599,7 +606,6 @@ describe('simpleAggregate', () => {
 // ─── aggregatePropertyScoreInstances ────────────────────────────────────────────
 
 describe('aggregatePropertyScoreInstances', () => {
-
   it('aggregates PropertyScore instances', () => {
     const scores = build12Scores(3);
     const result = aggregatePropertyScoreInstances(scores);
@@ -619,7 +625,7 @@ describe('aggregatePropertyScoreInstances', () => {
   it('mixed phases produce correct evolution', () => {
     // Half at phase 2, half at phase 4
     const scores = PROPERTY_IDS.map((id, i) =>
-      PropertyScore.create(id, PROPERTY_NAMES[i], i < 6 ? 2 : 4, 'Mixed')
+      PropertyScore.create(id, PROPERTY_NAMES[i], i < 6 ? 2 : 4, 'Mixed'),
     );
     const result = aggregatePropertyScoreInstances(scores);
     // Expected: (6 * 0.29 + 6 * 0.85) / 12 = 0.57
@@ -630,7 +636,6 @@ describe('aggregatePropertyScoreInstances', () => {
 // ─── Integration: Aggregation matches manual calculation ────────────────────────
 
 describe('Aggregation — manual calculation verification', () => {
-
   it('3 at phase 1, 4 at phase 2, 3 at phase 3, 2 at phase 4 → correct evolution', () => {
     const phases = [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4];
     const props = phases.map((phase, i) => ({
@@ -645,11 +650,8 @@ describe('Aggregation — manual calculation verification', () => {
     // 3 × 0.09 + 4 × 0.29 + 3 × 0.55 + 2 × 0.85 = 0.27 + 1.16 + 1.65 + 1.70 = 4.78
     // 4.78 / 12 = 0.398333...
     // Rounded to 3 decimals: 0.398
-    const expected = Math.round(
-      (3 * 0.09 + 4 * 0.29 + 3 * 0.55 + 2 * 0.85) / 12 * 1000
-    ) / 1000;
-    assert.equal(result.evolution, expected,
-      `Expected ${expected}, got ${result.evolution}`);
+    const expected = Math.round(((3 * 0.09 + 4 * 0.29 + 3 * 0.55 + 2 * 0.85) / 12) * 1000) / 1000;
+    assert.equal(result.evolution, expected, `Expected ${expected}, got ${result.evolution}`);
   });
 
   it('equal weights: each property contributes 1/12', () => {
@@ -670,8 +672,10 @@ describe('Aggregation — manual calculation verification', () => {
     // Each remaining weight = (1/12) / (10 × 1/12) = 1/10
     const expectedWeight = 1 / 10;
     for (const w of Object.values(result.weightMap)) {
-      assert.ok(Math.abs(w - expectedWeight) < 0.001,
-        `Expected weight ~${expectedWeight}, got ${w}`);
+      assert.ok(
+        Math.abs(w - expectedWeight) < 0.001,
+        `Expected weight ~${expectedWeight}, got ${w}`,
+      );
     }
   });
 });

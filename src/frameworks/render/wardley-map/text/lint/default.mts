@@ -178,7 +178,14 @@ export class RenderWardleyMapTextLintStrategy extends BaseStrategy<
             type: 'other',
           },
         ],
-        result: { format: null, dsl: null, map: null, linted: false, llmUsed: false, warnings: ['input is not { text: string }'] },
+        result: {
+          format: null,
+          dsl: null,
+          map: null,
+          linted: false,
+          llmUsed: false,
+          warnings: ['input is not { text: string }'],
+        },
       };
     }
 
@@ -190,12 +197,22 @@ export class RenderWardleyMapTextLintStrategy extends BaseStrategy<
     const directMap = tryCanonicalJson(text, warnings);
     if (directMap !== null) {
       return this._done(capturedAt, reasoning, warnings, {
-        format: 'json', dsl: null, map: directMap, linted: true, llmUsed: false, warnings,
+        format: 'json',
+        dsl: null,
+        map: directMap,
+        linted: true,
+        llmUsed: false,
+        warnings,
       });
     }
     if (isCleanOwmDsl(text)) {
       return this._done(capturedAt, reasoning, warnings, {
-        format: 'owm', dsl: text, map: null, linted: true, llmUsed: false, warnings,
+        format: 'owm',
+        dsl: text,
+        map: null,
+        linted: true,
+        llmUsed: false,
+        warnings,
       });
     }
 
@@ -218,7 +235,9 @@ export class RenderWardleyMapTextLintStrategy extends BaseStrategy<
           // Expected on providers without the capability (http-api) — fall back
           // to the text path, but say so instead of swallowing the reason.
           structuredCall = null;
-          warnings.push(`structured output unavailable (${(err as Error).message}); text lint fallback`);
+          warnings.push(
+            `structured output unavailable (${(err as Error).message}); text lint fallback`,
+          );
         }
       }
     }
@@ -238,9 +257,12 @@ export class RenderWardleyMapTextLintStrategy extends BaseStrategy<
       } else {
         const envelope = StructuredLintSchema.pick({ refused: true }).safeParse(value);
         const refused = envelope.success && envelope.data.refused === true;
-        const rawMap = value && typeof value === 'object' ? (value as { map?: unknown }).map : undefined;
+        const rawMap =
+          value && typeof value === 'object' ? (value as { map?: unknown }).map : undefined;
         if (refused) {
-          warnings.push('the linter refused: the source is not a value chain (free prose is value-chain:generate territory)');
+          warnings.push(
+            'the linter refused: the source is not a value chain (free prose is value-chain:generate territory)',
+          );
         } else if (rawMap === null || rawMap === undefined) {
           warnings.push('structured lint returned neither a refusal nor a map');
         } else {
@@ -291,7 +313,9 @@ export class RenderWardleyMapTextLintStrategy extends BaseStrategy<
           // Exact match only: a payload that merely CONTAINS the token
           // somewhere (e.g. quoted inside a linted document) is not a refusal.
           if (payload === REFUSAL) {
-            warnings.push('the linter refused: the source is not a value chain (free prose is value-chain:generate territory)');
+            warnings.push(
+              'the linter refused: the source is not a value chain (free prose is value-chain:generate territory)',
+            );
           } else if (payload.startsWith('{')) {
             map = tryCanonicalJson(payload, warnings);
             if (map !== null) {
@@ -310,7 +334,12 @@ export class RenderWardleyMapTextLintStrategy extends BaseStrategy<
     }
 
     return this._done(capturedAt, reasoning, warnings, {
-      format, dsl, map, linted: format !== null, llmUsed, warnings,
+      format,
+      dsl,
+      map,
+      linted: format !== null,
+      llmUsed,
+      warnings,
     });
   }
 

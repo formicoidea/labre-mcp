@@ -8,7 +8,7 @@
 // SemVer suffix. The kernel does not enforce per-segment values — that is the
 // framework's responsibility.
 
-import { type BaseStrategy, METHOD_ID_5_SEGMENT_REGEX } from "../ast/base-strategy.mjs";
+import { type BaseStrategy, METHOD_ID_5_SEGMENT_REGEX } from '../ast/base-strategy.mjs';
 
 // any: strategy class type — concrete subclasses extend BaseStrategy with their own
 // input/output types AND constructor signatures (some take {llmCall}, some take no args).
@@ -41,7 +41,7 @@ export class StrategyRegistry<TStrategy extends BaseStrategy = BaseStrategy> {
     const cls = this.map.get(methodId);
     if (!cls) {
       throw new Error(
-        `Unknown strategy "${methodId}" (registered: ${this.list().join(", ") || "none"})`,
+        `Unknown strategy "${methodId}" (registered: ${this.list().join(', ') || 'none'})`,
       );
     }
     return cls;

@@ -233,7 +233,7 @@ const MESSAGE_CATALOG = {
 
   'step.evaluation.summary': {
     en: 'Evaluation summary: {{evaluated}} succeeded, {{skipped}} skipped out of {{total}} components',
-    fr: 'Résumé de l\'évaluation : {{evaluated}} réussis, {{skipped}} ignorés sur {{total}} composants',
+    fr: "Résumé de l'évaluation : {{evaluated}} réussis, {{skipped}} ignorés sur {{total}} composants",
     es: 'Resumen de evaluación: {{evaluated}} exitosos, {{skipped}} omitidos de {{total}} componentes',
     de: 'Bewertungszusammenfassung: {{evaluated}} erfolgreich, {{skipped}} übersprungen von {{total}} Komponenten',
     pt: 'Resumo da avaliação: {{evaluated}} bem-sucedidos, {{skipped}} ignorados de {{total}} componentes',
@@ -364,11 +364,11 @@ const MESSAGE_CATALOG = {
 
   'error.parse': {
     en: 'Failed to parse map file: {{error}}',
-    fr: 'Échec de l\'analyse du fichier carte : {{error}}',
+    fr: "Échec de l'analyse du fichier carte : {{error}}",
     es: 'Error al analizar el archivo de mapa: {{error}}',
     de: 'Fehler beim Parsen der Kartendatei: {{error}}',
     pt: 'Falha ao analisar o arquivo do mapa: {{error}}',
-    it: 'Errore nell\'analisi del file mappa: {{error}}',
+    it: "Errore nell'analisi del file mappa: {{error}}",
     nl: 'Fout bij het parseren van het kaartbestand: {{error}}',
     ja: 'マップファイルの解析に失敗: {{error}}',
     zh: '地图文件解析失败: {{error}}',
@@ -451,7 +451,10 @@ export function createMessageResolver(lang: string = 'en'): MessageResolver {
  * @param {Object} args - Tool arguments (name, context, description, etc.)
  * @returns {{ msg: function, lang: string }} Resolver + detected language
  */
-export function createMessageResolverFromArgs(args: Record<string, unknown> | null | undefined): { msg: MessageResolver; lang: string } {
+export function createMessageResolverFromArgs(args: Record<string, unknown> | null | undefined): {
+  msg: MessageResolver;
+  lang: string;
+} {
   const lang = detectLanguageFromArgs(args);
   return {
     msg: createMessageResolver(lang),

@@ -18,7 +18,9 @@ export const CommandCallSchema = z
         '(e.g. "render:wardley-map:owm:parse:dsl"). See docs/architecture/ast-schema.md.',
     ),
     // Input shape is command-specific (object, string, …) — kept open on purpose.
-    input: z.unknown().describe('Input passed verbatim to the target strategy. Shape depends on the command.'),
+    input: z
+      .unknown()
+      .describe('Input passed verbatim to the target strategy. Shape depends on the command.'),
     metadata: z
       .object({
         requestId: z.string().optional(),

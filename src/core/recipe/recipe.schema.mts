@@ -3,8 +3,8 @@
 // behavioural variation comes from listener strategies attached to the same
 // recipe (ARCH-10). A recipe never invokes another recipe.
 
-import { z } from "zod";
-import { methodIdSchema } from "../ast/base-strategy.mjs";
+import { z } from 'zod';
+import { methodIdSchema } from '../ast/base-strategy.mjs';
 
 // Each step references a strategy by its 5-segment methodId. Optional `over`
 // path triggers auto-fanout: when the strategy expects T and the AST node at
@@ -22,7 +22,7 @@ export type RecipeStep = z.infer<typeof RecipeStepSchema>;
 
 export const RecipeSchema = z
   .object({
-    schemaVersion: z.literal("1.0"),
+    schemaVersion: z.literal('1.0'),
     name: z.string().min(1), // canonical name e.g. "evaluate-map"
     domain: z.string().min(1), // e.g. "wardley"
     tool: z.string().min(1), // e.g. "evolution"
@@ -41,8 +41,8 @@ export const RecipeSchema = z
       if (!stepIds.has(stepId)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ["listeners", stepId],
-          message: `listeners key "${stepId}" does not match any step.stepId (${[...stepIds].join(", ")})`,
+          path: ['listeners', stepId],
+          message: `listeners key "${stepId}" does not match any step.stepId (${[...stepIds].join(', ')})`,
         });
       }
     }

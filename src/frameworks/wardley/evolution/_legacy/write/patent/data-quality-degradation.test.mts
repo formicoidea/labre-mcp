@@ -50,33 +50,43 @@ function createMockPatentSource(patentCount) {
     fetchByCpc: async () => ({
       totalPatents: patentCount,
       patents: [],
-      cpcDistribution: patentCount > 0
-        ? [{ cpc: 'H04L', count: Math.ceil(patentCount * 0.6) },
-           { cpc: 'G06F', count: Math.floor(patentCount * 0.4) }]
-        : [],
-      yearlyClassifications: patentCount >= 10
-        ? [{ year: 2019, cpcCodes: ['H04L', 'G06F'] },
-           { year: 2020, cpcCodes: ['H04L', 'G06F'] },
-           { year: 2021, cpcCodes: ['H04L', 'G06F'] }]
-        : patentCount > 0
-          ? [{ year: 2023, cpcCodes: ['H04L'] }]
+      cpcDistribution:
+        patentCount > 0
+          ? [
+              { cpc: 'H04L', count: Math.ceil(patentCount * 0.6) },
+              { cpc: 'G06F', count: Math.floor(patentCount * 0.4) },
+            ]
           : [],
+      yearlyClassifications:
+        patentCount >= 10
+          ? [
+              { year: 2019, cpcCodes: ['H04L', 'G06F'] },
+              { year: 2020, cpcCodes: ['H04L', 'G06F'] },
+              { year: 2021, cpcCodes: ['H04L', 'G06F'] },
+            ]
+          : patentCount > 0
+            ? [{ year: 2023, cpcCodes: ['H04L'] }]
+            : [],
       citationData: { totalForwardCitations: patentCount * 8, patentCount },
-      claimsTimeline: patentCount >= 10
-        ? [{ year: 2018, avgIndependentClaims: 9 },
-           { year: 2020, avgIndependentClaims: 6 },
-           { year: 2022, avgIndependentClaims: 4 }]
-        : patentCount > 0
-          ? [{ year: 2023, avgIndependentClaims: 12 }]
-          : [],
+      claimsTimeline:
+        patentCount >= 10
+          ? [
+              { year: 2018, avgIndependentClaims: 9 },
+              { year: 2020, avgIndependentClaims: 6 },
+              { year: 2022, avgIndependentClaims: 4 },
+            ]
+          : patentCount > 0
+            ? [{ year: 2023, avgIndependentClaims: 12 }]
+            : [],
       assigneeData: { uniqueAssignees: Math.min(patentCount, 80), totalPatents: patentCount },
       geoData: {
         jurisdictionCount: patentCount > 100 ? 5 : patentCount > 10 ? 3 : 1,
-        jurisdictions: patentCount > 100
-          ? ['US', 'EP', 'CN', 'JP', 'KR']
-          : patentCount > 10
-            ? ['US', 'EP', 'CN']
-            : ['US'],
+        jurisdictions:
+          patentCount > 100
+            ? ['US', 'EP', 'CN', 'JP', 'KR']
+            : patentCount > 10
+              ? ['US', 'EP', 'CN']
+              : ['US'],
       },
       sectorData: {
         uniqueSections: patentCount > 100 ? 3 : patentCount > 10 ? 2 : 1,
@@ -134,8 +144,10 @@ async function main() {
     const dq9 = computeDataQuality(9);
     // Linear: dq(5) should be equidistant from dq(0) and dq(10)
     const expectedAt5 = dq0 + (5 / 10) * (0.4 - 0.2);
-    assert.ok(Math.abs(dq5 - expectedAt5) < 0.001,
-      `dq(5)=${dq5} should be ~${expectedAt5} (linear interpolation)`);
+    assert.ok(
+      Math.abs(dq5 - expectedAt5) < 0.001,
+      `dq(5)=${dq5} should be ~${expectedAt5} (linear interpolation)`,
+    );
   });
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -170,8 +182,10 @@ async function main() {
     const dq50 = computeDataQuality(50);
     const dq100 = computeDataQuality(100);
     const expectedAt50 = 0.4 + ((50 - 10) / 90) * 0.3;
-    assert.ok(Math.abs(dq50 - expectedAt50) < 0.001,
-      `dq(50)=${dq50} should be ~${expectedAt50} (linear interpolation)`);
+    assert.ok(
+      Math.abs(dq50 - expectedAt50) < 0.001,
+      `dq(50)=${dq50} should be ~${expectedAt50} (linear interpolation)`,
+    );
   });
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -215,8 +229,10 @@ async function main() {
     // Gap between 200→2000 should be greater than gap between 2000→20000
     const gain1 = computeDataQuality(2000) - computeDataQuality(200);
     const gain2 = computeDataQuality(20000) - computeDataQuality(2000);
-    assert.ok(gain1 > gain2,
-      `gain(200→2000)=${gain1.toFixed(4)} should exceed gain(2000→20000)=${gain2.toFixed(4)}`);
+    assert.ok(
+      gain1 > gain2,
+      `gain(200→2000)=${gain1.toFixed(4)} should exceed gain(2000→20000)=${gain2.toFixed(4)}`,
+    );
   });
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -229,20 +245,19 @@ async function main() {
     const dq9 = computeDataQuality(9);
     const dq10 = computeDataQuality(10);
     const dq11 = computeDataQuality(11);
-    assert.ok(Math.abs(dq10 - dq9) < 0.03,
-      `gap at 9→10: ${Math.abs(dq10 - dq9).toFixed(4)}`);
-    assert.ok(Math.abs(dq11 - dq10) < 0.03,
-      `gap at 10→11: ${Math.abs(dq11 - dq10).toFixed(4)}`);
+    assert.ok(Math.abs(dq10 - dq9) < 0.03, `gap at 9→10: ${Math.abs(dq10 - dq9).toFixed(4)}`);
+    assert.ok(Math.abs(dq11 - dq10) < 0.03, `gap at 10→11: ${Math.abs(dq11 - dq10).toFixed(4)}`);
   });
 
   await runTest('tier 2→3 boundary (99→100→101): continuous, no gap >0.03', () => {
     const dq99 = computeDataQuality(99);
     const dq100 = computeDataQuality(100);
     const dq101 = computeDataQuality(101);
-    assert.ok(Math.abs(dq100 - dq99) < 0.03,
-      `gap at 99→100: ${Math.abs(dq100 - dq99).toFixed(4)}`);
-    assert.ok(Math.abs(dq101 - dq100) < 0.03,
-      `gap at 100→101: ${Math.abs(dq101 - dq100).toFixed(4)}`);
+    assert.ok(Math.abs(dq100 - dq99) < 0.03, `gap at 99→100: ${Math.abs(dq100 - dq99).toFixed(4)}`);
+    assert.ok(
+      Math.abs(dq101 - dq100) < 0.03,
+      `gap at 100→101: ${Math.abs(dq101 - dq100).toFixed(4)}`,
+    );
   });
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -253,17 +268,13 @@ async function main() {
 
   await runTest('strictly non-decreasing across all tiers (50 sample points)', () => {
     const counts = [
-      0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
-      10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100,
-      101, 110, 150, 200, 300, 500, 750, 1000,
-      1500, 2000, 3000, 5000, 7500, 10000,
-      15000, 20000, 50000, 100000,
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 101, 110, 150,
+      200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 50000, 100000,
     ];
     for (let i = 1; i < counts.length; i++) {
       const prev = computeDataQuality(counts[i - 1]);
       const curr = computeDataQuality(counts[i]);
-      assert.ok(curr >= prev,
-        `dq(${counts[i]})=${curr} should be >= dq(${counts[i-1]})=${prev}`);
+      assert.ok(curr >= prev, `dq(${counts[i]})=${curr} should be >= dq(${counts[i - 1]})=${prev}`);
     }
   });
 
@@ -279,7 +290,7 @@ async function main() {
       cpcMapper: mockCpcMapper,
     });
     const result = await strategy.evaluate({ name: 'Novel', capability: 'novel thing' });
-    const confStep = result.trace.find(t => t.step === 'confidence');
+    const confStep = result.trace.find((t) => t.step === 'confidence');
 
     assert.ok(confStep.dataQuality >= 0.2, `dq=${confStep.dataQuality} >= 0.2`);
     assert.ok(confStep.dataQuality <= 0.4, `dq=${confStep.dataQuality} <= 0.4`);
@@ -291,7 +302,7 @@ async function main() {
       cpcMapper: mockCpcMapper,
     });
     const result = await strategy.evaluate({ name: 'Growing', capability: 'growing tech' });
-    const confStep = result.trace.find(t => t.step === 'confidence');
+    const confStep = result.trace.find((t) => t.step === 'confidence');
 
     assert.ok(confStep.dataQuality >= 0.4, `dq=${confStep.dataQuality} >= 0.4`);
     assert.ok(confStep.dataQuality <= 0.7, `dq=${confStep.dataQuality} <= 0.7`);
@@ -303,7 +314,7 @@ async function main() {
       cpcMapper: mockCpcMapper,
     });
     const result = await strategy.evaluate({ name: 'Mature', capability: 'mature tech' });
-    const confStep = result.trace.find(t => t.step === 'confidence');
+    const confStep = result.trace.find((t) => t.step === 'confidence');
 
     assert.ok(confStep.dataQuality >= 0.7, `dq=${confStep.dataQuality} >= 0.7`);
     assert.ok(confStep.dataQuality <= 0.9, `dq=${confStep.dataQuality} <= 0.9`);
@@ -333,14 +344,16 @@ async function main() {
         cpcMapper: mockCpcMapper,
       });
       const result = await strategy.evaluate({ name: 'Test', capability: 'test' });
-      const confStep = result.trace.find(t => t.step === 'confidence');
+      const confStep = result.trace.find((t) => t.step === 'confidence');
       confidences.push({ count, dq: confStep.dataQuality, confidence: result.confidence });
     }
 
     // Data quality should strictly decrease
     for (let i = 1; i < confidences.length; i++) {
-      assert.ok(confidences[i - 1].dq >= confidences[i].dq,
-        `dq(${confidences[i-1].count})=${confidences[i-1].dq} should be >= dq(${confidences[i].count})=${confidences[i].dq}`);
+      assert.ok(
+        confidences[i - 1].dq >= confidences[i].dq,
+        `dq(${confidences[i - 1].count})=${confidences[i - 1].dq} should be >= dq(${confidences[i].count})=${confidences[i].dq}`,
+      );
     }
   });
 
@@ -350,15 +363,17 @@ async function main() {
       cpcMapper: mockCpcMapper,
     });
     const result = await strategy.evaluate({ name: 'Test', capability: 'test' });
-    const confStep = result.trace.find(t => t.step === 'confidence');
+    const confStep = result.trace.find((t) => t.step === 'confidence');
 
     assert.ok(confStep, 'trace must have confidence step');
     assert.ok('dataQuality' in confStep, 'confidence step must include dataQuality');
     assert.ok('modelConfidence' in confStep, 'confidence step must include modelConfidence');
     assert.ok('combined' in confStep, 'confidence step must include combined');
     // Verify dataQuality is in tier 2 for 25 patents
-    assert.ok(confStep.dataQuality >= 0.4 && confStep.dataQuality <= 0.7,
-      `dataQuality for 25 patents should be in tier 2, got ${confStep.dataQuality}`);
+    assert.ok(
+      confStep.dataQuality >= 0.4 && confStep.dataQuality <= 0.7,
+      `dataQuality for 25 patents should be in tier 2, got ${confStep.dataQuality}`,
+    );
   });
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -407,7 +422,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('\n\u2717 AC 10 tests CRASHED:', err);
   process.exit(1);
 });

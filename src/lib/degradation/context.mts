@@ -18,7 +18,10 @@ const storage = new AsyncLocalStorage<DegradationCollector>();
  * Run `fn` with `collector` available to every async call below it.
  * Used internally by `withMcpDegradation`.
  */
-export function runWithCollector<T>(collector: DegradationCollector, fn: () => Promise<T> | T): Promise<T> | T {
+export function runWithCollector<T>(
+  collector: DegradationCollector,
+  fn: () => Promise<T> | T,
+): Promise<T> | T {
   return storage.run(collector, fn);
 }
 

@@ -221,12 +221,18 @@ async function main() {
     const result = await strategy.evaluate(COMPONENT);
 
     // The trace step 'aggregated' records the exact certitude/ubiquity used
-    const aggStep = result.trace.find(t => t.step === 'aggregated');
+    const aggStep = result.trace.find((t) => t.step === 'aggregated');
     assert.ok(aggStep, 'trace must have an aggregated step');
-    assert.equal(result.certitude, aggStep.certitude,
-      'result.certitude must match the value used in computeEvolution');
-    assert.equal(result.ubiquity, aggStep.ubiquity,
-      'result.ubiquity must match the value used in computeEvolution');
+    assert.equal(
+      result.certitude,
+      aggStep.certitude,
+      'result.certitude must match the value used in computeEvolution',
+    );
+    assert.equal(
+      result.ubiquity,
+      aggStep.ubiquity,
+      'result.ubiquity must match the value used in computeEvolution',
+    );
   });
 
   // ── 4. Failure path: a refusal, never a neutral entry ────────────────
@@ -239,10 +245,14 @@ async function main() {
 
   await test('broken mapper+source rejects instead of passing the Phase B filter', async () => {
     const brokenSource = {
-      fetchByCpc: async () => { throw new Error('BigQuery timeout'); },
+      fetchByCpc: async () => {
+        throw new Error('BigQuery timeout');
+      },
     };
     const brokenMapper = {
-      mapToCpc: async () => { throw new Error('CPC mapping failed'); },
+      mapToCpc: async () => {
+        throw new Error('CPC mapping failed');
+      },
     };
     const strategy = new CpcEvolutionStrategy({
       patentSource: brokenSource,
@@ -278,7 +288,11 @@ async function main() {
       }
     }
     const strategy = new CrashingStrategy();
-    assert.equal(strategy._buildFallbackResult, undefined, '_buildFallbackResult must stay removed');
+    assert.equal(
+      strategy._buildFallbackResult,
+      undefined,
+      '_buildFallbackResult must stay removed',
+    );
     await assert.rejects(strategy.evaluate(COMPONENT));
   });
 
@@ -330,18 +344,18 @@ async function main() {
       'sector-agent': sectorResult,
     };
     const llmResults = Object.values(evaluations).filter(
-      e => !e.error && e.certitude != null && e.ubiquity != null
+      (e) => !e.error && e.certitude != null && e.ubiquity != null,
     );
 
     assert.equal(llmResults.length, 2, 'both strategies should pass Phase B filter');
 
     // Simulate Phase B averaging
-    const avgCertitude = Math.round(
-      llmResults.reduce((s, r) => s + r.certitude, 0) / llmResults.length * 1000
-    ) / 1000;
-    const avgUbiquity = Math.round(
-      llmResults.reduce((s, r) => s + r.ubiquity, 0) / llmResults.length * 1000
-    ) / 1000;
+    const avgCertitude =
+      Math.round((llmResults.reduce((s, r) => s + r.certitude, 0) / llmResults.length) * 1000) /
+      1000;
+    const avgUbiquity =
+      Math.round((llmResults.reduce((s, r) => s + r.ubiquity, 0) / llmResults.length) * 1000) /
+      1000;
 
     assert.ok(Number.isFinite(avgCertitude), 'averaged certitude must be finite');
     assert.ok(Number.isFinite(avgUbiquity), 'averaged ubiquity must be finite');
@@ -384,7 +398,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('\n\u2717 AC 14 tests CRASHED:', err);
   process.exit(1);
 });

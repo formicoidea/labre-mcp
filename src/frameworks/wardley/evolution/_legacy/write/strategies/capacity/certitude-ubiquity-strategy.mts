@@ -12,10 +12,7 @@
 // must never pass as an answer. The prompt has no slot for a description, so
 // `description` never reaches the model (a limit of the measured prompt).
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import type { ComponentInput, EvolutionResult } from '#types/evolution.mjs';
 import { getPrompt } from '#lib/prompts/registry.mjs';
@@ -32,7 +29,9 @@ function require01(text: string, key: string): number {
   const raw = lastKeyLine(text, key);
   const value = raw === undefined ? NaN : Number.parseFloat(raw);
   if (!Number.isFinite(value) || value < 0 || value > 1) {
-    throw new Error(`CertitudeUbiquityStrategy: "${key}=" missing or outside [0, 1] in the LLM response: ${text.slice(0, 200)}`);
+    throw new Error(
+      `CertitudeUbiquityStrategy: "${key}=" missing or outside [0, 1] in the LLM response: ${text.slice(0, 200)}`,
+    );
   }
   return value;
 }
@@ -69,16 +68,34 @@ export class CertitudeUbiquityStrategy extends CoreBaseStrategy<ComponentInput, 
     const llmCall = this._llmCall ?? getStrategyLLM('certitude-ubiquity');
     const p = getPrompt('certitude-ubiquity');
     const built = p.build({ component: component.name, context: component.context ?? '' });
-    const response = await llmCall(built.user, undefined, built.system ? { systemPrompt: built.system } : undefined);
-    const { certitude, ubiquity, others } = p.parse(response) as ReturnType<typeof parseCertitudeUbiquityResponse>;
+    const response = await llmCall(
+      built.user,
+      undefined,
+      built.system ? { systemPrompt: built.system } : undefined,
+    );
+    const { certitude, ubiquity, others } = p.parse(response) as ReturnType<
+      typeof parseCertitudeUbiquityResponse
+    >;
 
-    const projected = await new SCurveStrategy().evaluate({ ...component, certitude, ubiquity }, context);
+    const projected = await new SCurveStrategy().evaluate(
+      { ...component, certitude, ubiquity },
+      context,
+    );
     const capturedAt = new Date().toISOString();
     return {
       ...projected,
       signals: [
-        ...projected.signals.map((s) => (s.name === 'certitude' || s.name === 'ubiquity' ? { ...s, source: 'llm-internal' as const } : s)),
-        ...Object.entries(others).map(([name, value]) => ({ name: `llm_${name}`, value, source: 'llm-internal' as const, capturedAt })),
+        ...projected.signals.map((s) =>
+          s.name === 'certitude' || s.name === 'ubiquity'
+            ? { ...s, source: 'llm-internal' as const }
+            : s,
+        ),
+        ...Object.entries(others).map(([name, value]) => ({
+          name: `llm_${name}`,
+          value,
+          source: 'llm-internal' as const,
+          capturedAt,
+        })),
       ],
       reasoning: [{ by: NEW_METHOD_ID, text: response }],
       result: { ...projected.result, method: NEW_METHOD_ID },

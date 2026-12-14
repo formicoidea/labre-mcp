@@ -8,12 +8,17 @@ import { parseLLMDirectResponse, yearOf } from './llm-direct-strategy.mjs';
 
 describe('parseLLMDirectResponse', () => {
   it('reads the concluding lines, not the first mention in the reasoning', () => {
-    const reply = 'The evolution of this market is fast; evolution 0.9 would be too high.\n\nevolution=0.42\nconfidence=0.7';
+    const reply =
+      'The evolution of this market is fast; evolution 0.9 would be too high.\n\nevolution=0.42\nconfidence=0.7';
     assert.deepEqual(parseLLMDirectResponse(reply), { evolution: 0.42, confidence: 0.7 });
   });
 
   it('keeps the last evolution= line when the model revises itself', () => {
-    assert.equal(parseLLMDirectResponse('evolution=0.3\nOn reflection:\n  Evolution = 0.35\nconfidence=0.5').evolution, 0.35);
+    assert.equal(
+      parseLLMDirectResponse('evolution=0.3\nOn reflection:\n  Evolution = 0.35\nconfidence=0.5')
+        .evolution,
+      0.35,
+    );
   });
 
   it('defaults an absent confidence to 0.6', () => {
@@ -21,7 +26,10 @@ describe('parseLLMDirectResponse', () => {
   });
 
   it('throws without an evolution= line, and on a value that is not a number', () => {
-    assert.throws(() => parseLLMDirectResponse('The evolution is about 0.5.'), /no "evolution=" line/);
+    assert.throws(
+      () => parseLLMDirectResponse('The evolution is about 0.5.'),
+      /no "evolution=" line/,
+    );
     assert.throws(() => parseLLMDirectResponse('evolution=high\nconfidence=0.5'), /not a number/);
     assert.throws(() => parseLLMDirectResponse('evolution=0.5\nconfidence=sure'), /not a number/);
   });

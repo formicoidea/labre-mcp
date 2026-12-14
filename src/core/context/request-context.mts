@@ -3,7 +3,7 @@
 // JSON-RPC request body; in-process callers (tests, internal handlers)
 // construct it explicitly.
 
-import { z } from "zod";
+import { z } from 'zod';
 
 /** Which auth middleware authenticated the caller. Provenance travels with
  *  the context so tools can gate on the ISSUER FAMILY, not just on the shape
@@ -16,7 +16,7 @@ import { z } from "zod";
  *  the reader is gone. Kept, not deleted, because whether the daemon should go
  *  on stamping provenance no tool consults is an AUTH decision (red zone),
  *  not a side effect of removing an LLM backend. */
-export const AuthSourceSchema = z.enum(["supabase", "oidc", "api-key"]);
+export const AuthSourceSchema = z.enum(['supabase', 'oidc', 'api-key']);
 export type AuthSource = z.infer<typeof AuthSourceSchema>;
 
 export const RequestContextSchema = z.object({

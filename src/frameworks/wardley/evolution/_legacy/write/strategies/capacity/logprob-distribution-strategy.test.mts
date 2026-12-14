@@ -4,7 +4,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import '#lib/prompts/init.mjs';
-import { LogprobDistributionStrategy, extractPhaseProbabilities } from './logprob-distribution-strategy.mjs';
+import {
+  LogprobDistributionStrategy,
+  extractPhaseProbabilities,
+} from './logprob-distribution-strategy.mjs';
 
 const strategy = (logprobs: { token: string; logprob: number }[]) =>
   new LogprobDistributionStrategy({ llmLogprobCall: async () => ({ text: 'Phase3', logprobs }) });
@@ -16,12 +19,21 @@ describe('LogprobDistributionStrategy', () => {
   });
 
   it('throws when no alternative is a phase token, or when none discriminates', () => {
-    assert.throws(() => extractPhaseProbabilities([{ token: 'Hmm', logprob: -0.1 }]), /no phase token/);
-    assert.throws(() => extractPhaseProbabilities([{ token: 'Phase', logprob: -0.1 }]), /discriminates/);
+    assert.throws(
+      () => extractPhaseProbabilities([{ token: 'Hmm', logprob: -0.1 }]),
+      /no phase token/,
+    );
+    assert.throws(
+      () => extractPhaseProbabilities([{ token: 'Phase', logprob: -0.1 }]),
+      /discriminates/,
+    );
   });
 
   it('reads a distribution from discriminating phase tokens', async () => {
-    const out = await strategy([{ token: 'Phase3', logprob: -0.1 }, { token: 'Phase2', logprob: -2.5 }]).evaluate(CASE as never);
+    const out = await strategy([
+      { token: 'Phase3', logprob: -0.1 },
+      { token: 'Phase2', logprob: -2.5 },
+    ]).evaluate(CASE as never);
     assert.ok(out.evolution > 0.4 && out.evolution < 0.5);
   });
 });

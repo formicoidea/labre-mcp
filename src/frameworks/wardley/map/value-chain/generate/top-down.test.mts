@@ -82,7 +82,9 @@ describe('wardley:map:value-chain:generate:top-down', () => {
     const strategy = new WardleyMapValueChainGenerateTopDownStrategy({ llmCall: makeStubLlm() });
     const { result } = await strategy.evaluate(basemap, ctx);
     // The view is carried in INPUT shape so it survives the layout steps untouched.
-    const rc = (result as { renderConfig?: { display?: { axisEvolution?: boolean; phases?: boolean } } }).renderConfig;
+    const rc = (
+      result as { renderConfig?: { display?: { axisEvolution?: boolean; phases?: boolean } } }
+    ).renderConfig;
     assert.equal(rc?.display?.axisEvolution, false, 'evolution (X) axis hidden by default');
     assert.equal(rc?.display?.phases, false, 'evolution phase bands hidden by default');
   });

@@ -3,7 +3,11 @@
 // Run: node src/lib/language-detect.test.mjs
 
 import { detectLanguage, extractUserText, detectLanguageFromArgs } from './language-detect.mjs';
-import { createMessageResolver, createMessageResolverFromArgs, MESSAGE_CATALOG } from './progress-messages.mjs';
+import {
+  createMessageResolver,
+  createMessageResolverFromArgs,
+  MESSAGE_CATALOG,
+} from './progress-messages.mjs';
 
 let passed = 0;
 let failed = 0;
@@ -33,33 +37,89 @@ function assertEqual(actual, expected, description) {
 console.log('\n=== Language Detection ===\n');
 
 console.log('--- English ---');
-assertEqual(detectLanguage('Enterprise resource planning for large corporations'), 'en', 'English business text → en');
+assertEqual(
+  detectLanguage('Enterprise resource planning for large corporations'),
+  'en',
+  'English business text → en',
+);
 assertEqual(detectLanguage('ERP'), 'en', 'Short English acronym → en (fallback)');
 assertEqual(detectLanguage('A component used in web applications'), 'en', 'Generic English → en');
 
 console.log('\n--- French ---');
-assertEqual(detectLanguage('Logiciel de gestion pour les entreprises'), 'fr', 'French business text → fr');
-assertEqual(detectLanguage('Un composant utilisé dans le contexte de la vente en ligne'), 'fr', 'French with articles → fr');
-assertEqual(detectLanguage("L'électricité pour les foyers français"), 'fr', 'French with accents and apostrophe → fr');
-assertEqual(detectLanguage('Carte de valeur pour une entreprise de thé'), 'fr', 'French Wardley context → fr');
-assertEqual(detectLanguage('Évaluer l\'évolution de ce composant dans le marché'), 'fr', 'French evaluation request → fr');
+assertEqual(
+  detectLanguage('Logiciel de gestion pour les entreprises'),
+  'fr',
+  'French business text → fr',
+);
+assertEqual(
+  detectLanguage('Un composant utilisé dans le contexte de la vente en ligne'),
+  'fr',
+  'French with articles → fr',
+);
+assertEqual(
+  detectLanguage("L'électricité pour les foyers français"),
+  'fr',
+  'French with accents and apostrophe → fr',
+);
+assertEqual(
+  detectLanguage('Carte de valeur pour une entreprise de thé'),
+  'fr',
+  'French Wardley context → fr',
+);
+assertEqual(
+  detectLanguage("Évaluer l'évolution de ce composant dans le marché"),
+  'fr',
+  'French evaluation request → fr',
+);
 
 console.log('\n--- Spanish ---');
-assertEqual(detectLanguage('Software de gestión para las empresas'), 'es', 'Spanish business text → es');
-assertEqual(detectLanguage('Un componente utilizado en el comercio electrónico'), 'es', 'Spanish with articles → es');
+assertEqual(
+  detectLanguage('Software de gestión para las empresas'),
+  'es',
+  'Spanish business text → es',
+);
+assertEqual(
+  detectLanguage('Un componente utilizado en el comercio electrónico'),
+  'es',
+  'Spanish with articles → es',
+);
 assertEqual(detectLanguage('¿Cuál es la evolución del componente?'), 'es', 'Spanish question → es');
 
 console.log('\n--- German ---');
-assertEqual(detectLanguage('Software für die Verwaltung der Unternehmen'), 'de', 'German business text → de');
-assertEqual(detectLanguage('Eine Komponente für das Unternehmen'), 'de', 'German with articles → de');
-assertEqual(detectLanguage('Wie hoch ist die Reife dieser Komponente?'), 'de', 'German question → de');
+assertEqual(
+  detectLanguage('Software für die Verwaltung der Unternehmen'),
+  'de',
+  'German business text → de',
+);
+assertEqual(
+  detectLanguage('Eine Komponente für das Unternehmen'),
+  'de',
+  'German with articles → de',
+);
+assertEqual(
+  detectLanguage('Wie hoch ist die Reife dieser Komponente?'),
+  'de',
+  'German question → de',
+);
 
 console.log('\n--- Portuguese ---');
-assertEqual(detectLanguage('Software de gestão para as empresas do Brasil'), 'pt', 'Portuguese business text → pt');
-assertEqual(detectLanguage('Um componente utilizado na cadeia de valor'), 'pt', 'Portuguese value chain → pt');
+assertEqual(
+  detectLanguage('Software de gestão para as empresas do Brasil'),
+  'pt',
+  'Portuguese business text → pt',
+);
+assertEqual(
+  detectLanguage('Um componente utilizado na cadeia de valor'),
+  'pt',
+  'Portuguese value chain → pt',
+);
 
 console.log('\n--- Italian ---');
-assertEqual(detectLanguage('Software di gestione per le aziende della catena del valore'), 'it', 'Italian business text → it');
+assertEqual(
+  detectLanguage('Software di gestione per le aziende della catena del valore'),
+  'it',
+  'Italian business text → it',
+);
 
 console.log('\n--- Japanese ---');
 assertEqual(detectLanguage('企業のためのソフトウェア管理'), 'ja', 'Japanese text → ja');
@@ -86,14 +146,10 @@ console.log('\n=== extractUserText ===\n');
 assertEqual(
   extractUserText({ name: 'ERP', context: 'Enterprise planning', description: 'Large corp' }),
   'Enterprise planning Large corp ERP',
-  'Extracts name + context + description'
+  'Extracts name + context + description',
 );
 
-assertEqual(
-  extractUserText({ name: 'ERP' }),
-  'ERP',
-  'Extracts name only when others absent'
-);
+assertEqual(extractUserText({ name: 'ERP' }), 'ERP', 'Extracts name only when others absent');
 
 assertEqual(extractUserText(null), '', 'null args → empty');
 assertEqual(extractUserText({}), '', 'empty args → empty');
@@ -105,19 +161,22 @@ console.log('\n=== detectLanguageFromArgs ===\n');
 assertEqual(
   detectLanguageFromArgs({ name: 'ERP', context: 'Logiciel de gestion pour les entreprises' }),
   'fr',
-  'French context args → fr'
+  'French context args → fr',
 );
 
 assertEqual(
   detectLanguageFromArgs({ name: 'ERP', context: 'Enterprise resource planning' }),
   'en',
-  'English context args → en'
+  'English context args → en',
 );
 
 assertEqual(
-  detectLanguageFromArgs({ name: 'Electricidad', description: 'Suministro eléctrico para las empresas españolas' }),
+  detectLanguageFromArgs({
+    name: 'Electricidad',
+    description: 'Suministro eléctrico para las empresas españolas',
+  }),
   'es',
-  'Spanish description args → es'
+  'Spanish description args → es',
 );
 
 // ─── Message Resolver Tests ────────────────────────────────────────────────
@@ -129,12 +188,12 @@ const enMsg = createMessageResolver('en');
 assertEqual(
   enMsg('tool.start', { tool: 'estimateEvolution', component: 'ERP' }),
   'Starting estimateEvolution for component "ERP"…',
-  'English tool.start message'
+  'English tool.start message',
 );
 assertEqual(
   enMsg('tool.end', { tool: 'estimateEvolution', component: 'ERP', duration: 1234 }),
   'estimateEvolution completed for "ERP" (1234ms)',
-  'English tool.end message'
+  'English tool.end message',
 );
 
 console.log('\n--- French messages ---');
@@ -142,17 +201,17 @@ const frMsg = createMessageResolver('fr');
 assertEqual(
   frMsg('tool.start', { tool: 'estimateEvolution', component: 'ERP' }),
   'Démarrage de estimateEvolution pour le composant « ERP »…',
-  'French tool.start message'
+  'French tool.start message',
 );
 assertEqual(
   frMsg('step.classification', { component: 'ERP', space: 'economic' }),
   'Classification de « ERP » → economic',
-  'French classification message'
+  'French classification message',
 );
 assertEqual(
   frMsg('error.llm.timeout', { duration: 30000, model: 'kimi-k2.5' }),
   'Appel LLM expiré après 30000 ms (modèle : kimi-k2.5)',
-  'French timeout error message'
+  'French timeout error message',
 );
 
 console.log('\n--- Spanish messages ---');
@@ -160,7 +219,7 @@ const esMsg = createMessageResolver('es');
 assertEqual(
   esMsg('tool.start', { tool: 'estimateEvolution', component: 'ERP' }),
   'Iniciando estimateEvolution para el componente "ERP"…',
-  'Spanish tool.start message'
+  'Spanish tool.start message',
 );
 
 console.log('\n--- German messages ---');
@@ -168,7 +227,7 @@ const deMsg = createMessageResolver('de');
 assertEqual(
   deMsg('tool.start', { tool: 'estimateEvolution', component: 'ERP' }),
   'Starte estimateEvolution für Komponente „ERP"…',
-  'German tool.start message'
+  'German tool.start message',
 );
 
 console.log('\n--- Japanese messages ---');
@@ -176,7 +235,7 @@ const jaMsg = createMessageResolver('ja');
 assertEqual(
   jaMsg('tool.start', { tool: 'estimateEvolution', component: 'ERP' }),
   'estimateEvolution を開始: コンポーネント「ERP」…',
-  'Japanese tool.start message'
+  'Japanese tool.start message',
 );
 
 console.log('\n--- Chinese messages ---');
@@ -184,7 +243,7 @@ const zhMsg = createMessageResolver('zh');
 assertEqual(
   zhMsg('step.strategy', { strategy: 'write:capacity:s-curve', component: 'ERP' }),
   '正在运行策略「write:capacity:s-curve」:「ERP」…',
-  'Chinese strategy message'
+  'Chinese strategy message',
 );
 
 console.log('\n--- Korean messages ---');
@@ -192,7 +251,7 @@ const koMsg = createMessageResolver('ko');
 assertEqual(
   koMsg('error.llm.api', { status: 500, message: 'Internal Server Error' }),
   'LLM API 오류 (500): Internal Server Error',
-  'Korean API error message'
+  'Korean API error message',
 );
 
 // ─── Fallback Tests ────────────────────────────────────────────────────────
@@ -203,13 +262,13 @@ const unknownMsg = createMessageResolver('xx');
 assertEqual(
   unknownMsg('tool.start', { tool: 'estimateEvolution', component: 'ERP' }),
   'Starting estimateEvolution for component "ERP"…',
-  'Unknown language falls back to English'
+  'Unknown language falls back to English',
 );
 
 assertEqual(
   enMsg('nonexistent.message.id', { param: 'value' }),
   'nonexistent.message.id',
-  'Unknown message ID returns the ID itself'
+  'Unknown message ID returns the ID itself',
 );
 
 // ─── createMessageResolverFromArgs Tests ───────────────────────────────────
@@ -224,7 +283,7 @@ assertEqual(frAutoLang, 'fr', 'Auto-detected French from args');
 assertEqual(
   frAutoMsg('tool.start', { tool: 'estimateEvolution', component: 'ERP' }),
   'Démarrage de estimateEvolution pour le composant « ERP »…',
-  'Auto French resolver produces French message'
+  'Auto French resolver produces French message',
 );
 
 const { msg: enAutoMsg, lang: enAutoLang } = createMessageResolverFromArgs({
@@ -235,7 +294,7 @@ assertEqual(enAutoLang, 'en', 'Auto-detected English from args');
 assertEqual(
   enAutoMsg('tool.start', { tool: 'estimateEvolution', component: 'ERP' }),
   'Starting estimateEvolution for component "ERP"…',
-  'Auto English resolver produces English message'
+  'Auto English resolver produces English message',
 );
 
 // ─── Catalog Completeness Check ────────────────────────────────────────────
@@ -257,7 +316,9 @@ for (const [msgId, translations] of Object.entries(MESSAGE_CATALOG)) {
 
 if (catalogComplete) {
   passed++;
-  console.log(`  ✓ All ${Object.keys(MESSAGE_CATALOG).length} messages have all ${REQUIRED_LANGUAGES.length} translations`);
+  console.log(
+    `  ✓ All ${Object.keys(MESSAGE_CATALOG).length} messages have all ${REQUIRED_LANGUAGES.length} translations`,
+  );
 }
 
 // ─── Summary ───────────────────────────────────────────────────────────────

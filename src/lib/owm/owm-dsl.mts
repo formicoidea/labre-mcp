@@ -20,7 +20,7 @@
 
 export interface OwmCoords {
   visibility: number; // Y, [0, 1]
-  evolution: number;  // X, [0, 1]
+  evolution: number; // X, [0, 1]
 }
 
 export interface OwmLabelOffset {
@@ -36,12 +36,12 @@ export interface OwmSize {
 export type OwmStyle = 'plain' | 'wardley' | 'handwritten' | 'colour' | 'dark';
 
 export type OwmLinkKind =
-  | 'flow'           // A->B  (default flow)
-  | 'no-flow'        // ?? not used in the parser; kept for completeness
-  | 'flow-future'    // A+>B  (future)
-  | 'flow-past'      // A+<B  (past)
-  | 'flow-both'      // A+<>B (past + future)
-  | 'flow-named';    // A+'label'>B etc.
+  | 'flow' // A->B  (default flow)
+  | 'no-flow' // ?? not used in the parser; kept for completeness
+  | 'flow-future' // A+>B  (future)
+  | 'flow-past' // A+<B  (past)
+  | 'flow-both' // A+<>B (past + future)
+  | 'flow-named'; // A+'label'>B etc.
 
 // ─── Formatting primitives ──────────────────────────────────────────────────
 
@@ -175,11 +175,7 @@ export function emitAnchor(name: string, coords: OwmCoords, label?: OwmLabelOffs
 }
 
 /** `component <name> [vis, evo] label [dx, dy]` */
-export function emitComponent(
-  name: string,
-  coords: OwmCoords,
-  label?: OwmLabelOffset,
-): string {
+export function emitComponent(name: string, coords: OwmCoords, label?: OwmLabelOffset): string {
   const base = `component ${formatComponentName(name)} ${fmtCoords(coords)}`;
   return label ? `${base} label ${fmtLabel(label)}` : base;
 }
@@ -189,11 +185,7 @@ export function emitComponent(
  *  keyword, so a line emitted here parses to nothing. Reach for
  *  `emitInlineDecorators(['market'])` on a `component` line instead — that is
  *  the only spelling that round-trips (see the inline decorators section). */
-export function emitMarket(
-  name: string,
-  coords: OwmCoords,
-  label?: OwmLabelOffset,
-): string {
+export function emitMarket(name: string, coords: OwmCoords, label?: OwmLabelOffset): string {
   const base = `market ${formatComponentName(name)} ${fmtCoords(coords)}`;
   return label ? `${base} label ${fmtLabel(label)}` : base;
 }
@@ -201,11 +193,7 @@ export function emitMarket(
 /** `ecosystem <name> [vis, evo] label [dx, dy]` — the LINE-keyword form.
  *  CAUTION: same as `emitMarket` — no vendored extraction strategy reads it.
  *  Use `emitInlineDecorators(['ecosystem'])` on a `component` line instead. */
-export function emitEcosystem(
-  name: string,
-  coords: OwmCoords,
-  label?: OwmLabelOffset,
-): string {
+export function emitEcosystem(name: string, coords: OwmCoords, label?: OwmLabelOffset): string {
   const base = `ecosystem ${formatComponentName(name)} ${fmtCoords(coords)}`;
   return label ? `${base} label ${fmtLabel(label)}` : base;
 }
@@ -221,7 +209,7 @@ export function emitPipelineLine(name: string, evoMin: number, evoMax: number): 
  */
 export function emitPipelineBlock(name: string, innerLines: readonly string[]): string {
   const opener = `pipeline ${formatComponentName(name)}`;
-  const body = innerLines.map(l => `    ${l}`).join('\n');
+  const body = innerLines.map((l) => `    ${l}`).join('\n');
   return `${opener}\n{\n${body}\n}`;
 }
 
@@ -240,11 +228,7 @@ export function fmtEvolveMaturity(m: number): string {
 }
 
 /** `evolve <name> <new_evo> label [dx, dy]` */
-export function emitEvolve(
-  name: string,
-  newEvolution: number,
-  label?: OwmLabelOffset,
-): string {
+export function emitEvolve(name: string, newEvolution: number, label?: OwmLabelOffset): string {
   const base = `evolve ${formatComponentName(name)} ${fmtEvolveMaturity(newEvolution)}`;
   return label ? `${base} label ${fmtLabel(label)}` : base;
 }
@@ -336,20 +320,12 @@ export function emitInlineDecorators(decorators: readonly OwmInlineDecorator[]):
 
 /** `pioneers/settlers/townplanners [vis, evo] [w, h]` */
 export type OwmAttitude = 'pioneers' | 'settlers' | 'townplanners';
-export function emitAttitude(
-  kind: OwmAttitude,
-  coords: OwmCoords,
-  size: OwmSize,
-): string {
+export function emitAttitude(kind: OwmAttitude, coords: OwmCoords, size: OwmSize): string {
   return `${kind} ${fmtCoords(coords)} [${Math.round(size.width)}, ${Math.round(size.height)}]`;
 }
 
 /** `accelerator <name> [vis, evo]` (or `deaccelerator`). */
-export function emitAccelerator(
-  name: string,
-  coords: OwmCoords,
-  decel: boolean = false,
-): string {
+export function emitAccelerator(name: string, coords: OwmCoords, decel: boolean = false): string {
   const kw = decel ? 'deaccelerator' : 'accelerator';
   return `${kw} ${safeName(name)} ${fmtCoords(coords)}`;
 }
@@ -427,21 +403,24 @@ export const OWM_DSL_REFERENCE: Readonly<Record<string, OwmDslEntry>> = Object.f
   },
   anchor: {
     keyword: 'anchor',
-    description: 'Stakeholder beneficiary at the root of the value chain. Rendered with anchor-specific styling.',
+    description:
+      'Stakeholder beneficiary at the root of the value chain. Rendered with anchor-specific styling.',
     syntax: 'anchor <name> [vis, evo]',
     example: 'anchor Merchant [0.95, 0.5]',
     parser: 'AnchorExtractionStrategy',
   },
   component: {
     keyword: 'component',
-    description: 'Standard component (activity, practice, knowledge, data) with a 2D position and optional label offset.',
+    description:
+      'Standard component (activity, practice, knowledge, data) with a 2D position and optional label offset.',
     syntax: 'component <name> [vis, evo] label [dx, dy]',
     example: 'component Payment Gateway [0.5, 0.6] label [-40, 5]',
     parser: 'ComponentExtractionStrategy',
   },
   pipeline: {
     keyword: 'pipeline',
-    description: 'Wraps multiple components serving the same capability across evolution stages. One-line form pins the X range; block form `pipeline X { … }` lists inner components.',
+    description:
+      'Wraps multiple components serving the same capability across evolution stages. One-line form pins the X range; block form `pipeline X { … }` lists inner components.',
     syntax: 'pipeline <name> [evo_min, evo_max]    OR    pipeline <name> { component … }',
     example: 'pipeline "Container Orchestration" [0.4, 0.78]',
     parser: 'PipelineExtractionStrategy',
@@ -455,14 +434,16 @@ export const OWM_DSL_REFERENCE: Readonly<Record<string, OwmDslEntry>> = Object.f
   },
   market: {
     keyword: '(market)',
-    description: 'Competitive crossroad where multiple providers compete. Inline decorator on a component declaration — the `market <name> [vis, evo]` line form has no extraction strategy in the vendored parser and does not round-trip.',
+    description:
+      'Competitive crossroad where multiple providers compete. Inline decorator on a component declaration — the `market <name> [vis, evo]` line form has no extraction strategy in the vendored parser and does not round-trip.',
     syntax: 'component <name> [vis, evo] (market)',
     example: 'component Cloud [0.4, 0.7] (market)',
     parser: 'marketDecorator (inline, on ComponentExtractionStrategy)',
   },
   ecosystem: {
     keyword: '(ecosystem)',
-    description: 'Interconnected system of components — rendered with ecosystem styling. Inline decorator on a component declaration; the `ecosystem <name> [vis, evo]` line form does not round-trip.',
+    description:
+      'Interconnected system of components — rendered with ecosystem styling. Inline decorator on a component declaration; the `ecosystem <name> [vis, evo]` line form does not round-trip.',
     syntax: 'component <name> [vis, evo] (ecosystem)',
     example: 'component AppStore [0.6, 0.65] (ecosystem)',
     parser: 'ecosystemDecorator (inline, on ComponentExtractionStrategy)',
@@ -483,7 +464,8 @@ export const OWM_DSL_REFERENCE: Readonly<Record<string, OwmDslEntry>> = Object.f
   },
   annotation: {
     keyword: 'annotation',
-    description: 'Numbered annotation referenced from a legend; pair with `annotations [vis, evo]` to position the legend.',
+    description:
+      'Numbered annotation referenced from a legend; pair with `annotations [vis, evo]` to position the legend.',
     syntax: 'annotation <num> [vis, evo] <text>',
     example: 'annotation 1 [0.5, 0.4] First milestone',
     parser: 'AnnotationExtractionStrategy',
@@ -511,7 +493,8 @@ export const OWM_DSL_REFERENCE: Readonly<Record<string, OwmDslEntry>> = Object.f
   },
   evolution: {
     keyword: 'evolution',
-    description: 'X-axis labels (4 phases). Default OWM labels: Genesis -> Custom-Built -> Product -> Commodity.',
+    description:
+      'X-axis labels (4 phases). Default OWM labels: Genesis -> Custom-Built -> Product -> Commodity.',
     syntax: 'evolution <l1> -> <l2> -> <l3> -> <l4>',
     example: 'evolution Genesis -> Custom-Built -> Product -> Commodity',
     parser: 'XAxisLabelsExtractionStrategy',
@@ -539,7 +522,8 @@ export const OWM_DSL_REFERENCE: Readonly<Record<string, OwmDslEntry>> = Object.f
   },
   link: {
     keyword: 'A->B',
-    description: 'Default flow link from A to B. A consumes B (A is positioned higher in visibility). Variants: `+>` future, `+<` past, `+<>` both, `+\'label\'>` named flow. Trailing `; <text>` adds context.',
+    description:
+      "Default flow link from A to B. A consumes B (A is positioned higher in visibility). Variants: `+>` future, `+<` past, `+<>` both, `+'label'>` named flow. Trailing `; <text>` adds context.",
     syntax: '<from>-><to>    OR    <from>+><to>    etc.',
     example: 'Merchant->Payment Gateway',
     parser: 'LinksExtractionStrategy',

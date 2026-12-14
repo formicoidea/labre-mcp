@@ -8,10 +8,7 @@ import {
 
 describe('copilot-sdk-call / interpolate', () => {
   it('substitutes {{variable}} placeholders', () => {
-    assert.equal(
-      interpolate('Hello {{name}}', { name: 'world' }),
-      'Hello world',
-    );
+    assert.equal(interpolate('Hello {{name}}', { name: 'world' }), 'Hello world');
   });
 
   it('leaves unknown placeholders untouched', () => {

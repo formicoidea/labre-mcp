@@ -30,18 +30,26 @@ function comp(
     name,
     type: role === 'anchor' ? 'anchor' : 'component',
     role,
-    
+
     visibility,
     evolution,
     label: { dx: 0, dy: 0 },
   };
 }
 
-function chain(components: PositionedComponent[], links: Array<{ from: string; to: string }>): PositionedValueChain {
+function chain(
+  components: PositionedComponent[],
+  links: Array<{ from: string; to: string }>,
+): PositionedValueChain {
   return {
     metadata: {
-      title: 't', angle: '', scope: '', objective: '', imperatives: [],
-      temporality: 'present', contextSummary: '',
+      title: 't',
+      angle: '',
+      scope: '',
+      objective: '',
+      imperatives: [],
+      temporality: 'present',
+      contextSummary: '',
     },
     components,
     links,
@@ -74,11 +82,14 @@ describe('pickLabelOffset', () => {
     const r1 = comp('R1', 0.3, 0.7);
     const r2 = comp('R2', 0.3, 0.85);
     const l1 = comp('L1', 0.3, 0.3);
-    const ch = chain([mid, r1, r2, l1], [
-      { from: 'M', to: 'R1' },
-      { from: 'M', to: 'R2' },
-      { from: 'M', to: 'L1' },
-    ]);
+    const ch = chain(
+      [mid, r1, r2, l1],
+      [
+        { from: 'M', to: 'R1' },
+        { from: 'M', to: 'R2' },
+        { from: 'M', to: 'L1' },
+      ],
+    );
     assert.deepEqual(pickLabelOffset(mid, ch), LABEL_LEFT);
   });
 
@@ -87,11 +98,14 @@ describe('pickLabelOffset', () => {
     const l1 = comp('L1', 0.3, 0.3);
     const l2 = comp('L2', 0.3, 0.15);
     const r1 = comp('R1', 0.3, 0.7);
-    const ch = chain([mid, l1, l2, r1], [
-      { from: 'M', to: 'L1' },
-      { from: 'M', to: 'L2' },
-      { from: 'M', to: 'R1' },
-    ]);
+    const ch = chain(
+      [mid, l1, l2, r1],
+      [
+        { from: 'M', to: 'L1' },
+        { from: 'M', to: 'L2' },
+        { from: 'M', to: 'R1' },
+      ],
+    );
     assert.deepEqual(pickLabelOffset(mid, ch), LABEL_RIGHT);
   });
 
@@ -99,10 +113,13 @@ describe('pickLabelOffset', () => {
     const mid = comp('M', 0.5, 0.5);
     const l1 = comp('L1', 0.3, 0.3);
     const r1 = comp('R1', 0.3, 0.7);
-    const ch = chain([mid, l1, r1], [
-      { from: 'M', to: 'L1' },
-      { from: 'M', to: 'R1' },
-    ]);
+    const ch = chain(
+      [mid, l1, r1],
+      [
+        { from: 'M', to: 'L1' },
+        { from: 'M', to: 'R1' },
+      ],
+    );
     assert.deepEqual(pickLabelOffset(mid, ch), LABEL_LEFT);
   });
 });
@@ -110,18 +127,21 @@ describe('pickLabelOffset', () => {
 describe('placeLabels', () => {
   it('assigns labels deterministically and does not mutate the input', () => {
     const components = [
-      comp('A',    0.94, 0.5,  'anchor'),
+      comp('A', 0.94, 0.5, 'anchor'),
       comp('Leaf', 0.05, 0.7),
-      comp('Mid',  0.5,  0.5),
+      comp('Mid', 0.5, 0.5),
     ];
-    const links = [{ from: 'A', to: 'Mid' }, { from: 'Mid', to: 'Leaf' }];
+    const links = [
+      { from: 'A', to: 'Mid' },
+      { from: 'Mid', to: 'Leaf' },
+    ];
     const ch = chain(components, links);
 
     const a = placeLabels(ch);
     const b = placeLabels(ch);
 
     for (const ac of a.components) {
-      const bc = b.components.find(c => c.name === ac.name)!;
+      const bc = b.components.find((c) => c.name === ac.name)!;
       assert.deepEqual(ac.label, bc.label);
     }
     for (const c of ch.components) {

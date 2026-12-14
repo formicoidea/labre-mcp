@@ -72,7 +72,10 @@ export function parsePurposeContextResponse(response: string): PurposeContext {
   return PurposeContextSchema.parse(picked);
 }
 
-export class WardleyIterationPurposeGenerateDefaultStrategy extends BaseStrategy<unknown, PurposeContext> {
+export class WardleyIterationPurposeGenerateDefaultStrategy extends BaseStrategy<
+  unknown,
+  PurposeContext
+> {
   private readonly _llmCall: LLMCall | null;
 
   constructor(options: { llmCall?: LLMCall } = {}) {
@@ -84,7 +87,10 @@ export class WardleyIterationPurposeGenerateDefaultStrategy extends BaseStrategy
     return METHOD_ID;
   }
 
-  async evaluate(input: unknown, requestContext: RequestContext): Promise<StrategyResult<PurposeContext>> {
+  async evaluate(
+    input: unknown,
+    requestContext: RequestContext,
+  ): Promise<StrategyResult<PurposeContext>> {
     const capturedAt = new Date().toISOString();
 
     const parsedIn = PurposeGenerateInputSchema.safeParse(input ?? {});
@@ -136,8 +142,20 @@ export class WardleyIterationPurposeGenerateDefaultStrategy extends BaseStrategy
     };
 
     const insights: StrategyResult['insights'] = degraded
-      ? [{ text: 'purpose-generate: LLM unavailable — minimal Context seeded from the topic.', by: METHOD_ID, type: 'other' }]
-      : [{ text: `Purpose formulated: "${result.title || '(untitled)'}".`, by: METHOD_ID, type: 'other' }];
+      ? [
+          {
+            text: 'purpose-generate: LLM unavailable — minimal Context seeded from the topic.',
+            by: METHOD_ID,
+            type: 'other',
+          },
+        ]
+      : [
+          {
+            text: `Purpose formulated: "${result.title || '(untitled)'}".`,
+            by: METHOD_ID,
+            type: 'other',
+          },
+        ];
 
     return {
       signals: [

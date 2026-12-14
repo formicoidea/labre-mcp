@@ -23,20 +23,11 @@
 // Performance: cli-owm is no longer in the hot path. End-to-end
 // latency drops from V5's ~14 s worst case to < 100 ms typical.
 
-import type {
-  PositionedValueChain,
-} from '#types/value-chain.mjs';
+import type { PositionedValueChain } from '#types/value-chain.mjs';
 import type { EmitOwmOptions } from '../emit/emit-owm.mjs';
-import {
-  detectAllOverlaps,
-  type Overlap,
-} from '#lib/owm/overlap-detector.mjs';
+import { detectAllOverlaps, type Overlap } from '#lib/owm/overlap-detector.mjs';
 import { computeGeometry } from '#lib/owm/analytical-geometry.mjs';
-import {
-  simulateLabels,
-  simulateComponents,
-  projectHardConstraints,
-} from './force-directed.mjs';
+import { simulateLabels, simulateComponents, projectHardConstraints } from './force-directed.mjs';
 import { snapToCanonical } from './canonical-snap.mjs';
 import { getCurrentCollector } from '#lib/degradation/index.mjs';
 
@@ -87,10 +78,10 @@ interface BreakdownCounts {
 function summarise(overlaps: readonly Overlap[]): BreakdownCounts {
   const counts: BreakdownCounts = { hard: 0, spacing: 0, edge: 0, axis: 0 };
   for (const ov of overlaps) {
-    if (HARD_KINDS.has(ov.kind))            counts.hard++;
-    else if (ov.kind === 'label-spacing')   counts.spacing++;
-    else if (ov.kind === 'label-edge')      counts.edge++;
-    else if (ov.kind === 'label-axis')      counts.axis++;
+    if (HARD_KINDS.has(ov.kind)) counts.hard++;
+    else if (ov.kind === 'label-spacing') counts.spacing++;
+    else if (ov.kind === 'label-edge') counts.edge++;
+    else if (ov.kind === 'label-axis') counts.axis++;
   }
   return counts;
 }
@@ -174,7 +165,7 @@ export function verifyLayout(
   if (counts.hard > 0) {
     warn(
       `verify-layout left ${counts.hard} unresolved hard violation(s) ` +
-      `after force-directed simulation and strict projection`,
+        `after force-directed simulation and strict projection`,
     );
   }
 
@@ -184,10 +175,10 @@ export function verifyLayout(
       iterations,
       modifiedLabels,
       movedComponents,
-      unresolvedHard:    counts.hard,
+      unresolvedHard: counts.hard,
       unresolvedSpacing: counts.spacing,
-      unresolvedEdge:    counts.edge,
-      unresolvedAxis:    counts.axis,
+      unresolvedEdge: counts.edge,
+      unresolvedAxis: counts.axis,
       skipped: false,
     },
   };

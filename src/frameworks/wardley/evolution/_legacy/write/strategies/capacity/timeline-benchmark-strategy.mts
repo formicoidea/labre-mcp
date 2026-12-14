@@ -38,14 +38,19 @@ const MAX_HISTORY_ITERATIONS = 15;
  * @returns {{ name: string, date: number }}
  */
 export function parseHistoryIterationResponse(text: string): ParsedHistoryIteration {
-  const raw = parseKeyValueBlock(text, ['milestone_name', 'milestone_date'], { separator: 'any', anchored: false });
+  const raw = parseKeyValueBlock(text, ['milestone_name', 'milestone_date'], {
+    separator: 'any',
+    anchored: false,
+  });
 
   // Extract leading integer from milestone_date to preserve original /(\d+)/ behavior
   // (tolerates trailing commentary like "1969 (moon landing)")
   const dateDigits = raw.milestone_date?.match(/\d+/)?.[0];
 
   if (raw.milestone_name === undefined || !dateDigits) {
-    throw new Error(`TimelineBenchmarkStrategy: could not parse history iteration: ${text.slice(0, 200)}`);
+    throw new Error(
+      `TimelineBenchmarkStrategy: could not parse history iteration: ${text.slice(0, 200)}`,
+    );
   }
 
   return {
@@ -77,7 +82,11 @@ export function formatHistorySection(history: TimelineMilestone[]): string {
  * @param {number} maxIterations
  * @returns {string}
  */
-export function formatPacingGuidance(history: TimelineMilestone[], iteration: number, maxIterations: number): string {
+export function formatPacingGuidance(
+  history: TimelineMilestone[],
+  iteration: number,
+  maxIterations: number,
+): string {
   const remaining = maxIterations - iteration - 1;
   const lastDate = history.length > 0 ? history[history.length - 1].date : null;
   const yearsToGo = lastDate != null ? CURRENT_YEAR - lastDate : null;
@@ -113,12 +122,11 @@ export function computeTimelineConfidence(history: TimelineMilestone[]): number 
       monotonicSteps++;
     }
   }
-  const monotonicityFactor = history.length > 1
-    ? monotonicSteps / (history.length - 1)
-    : 1;
+  const monotonicityFactor = history.length > 1 ? monotonicSteps / (history.length - 1) : 1;
 
   // Factor 3: average confidence from LLM-direct evaluations
-  const avgLlmConfidence = history.reduce((s: number, h: TimelineMilestone) => s + h.confidence, 0) / history.length;
+  const avgLlmConfidence =
+    history.reduce((s: number, h: TimelineMilestone) => s + h.confidence, 0) / history.length;
 
   // Factor 4: temporal coverage — did the timeline reach the present?
   const firstDate = history[0].date;
@@ -127,11 +135,21 @@ export function computeTimelineConfidence(history: TimelineMilestone[]): number 
   const coveredSpan = lastDate - firstDate;
   const coverageFactor = totalSpan > 0 ? Math.min(coveredSpan / totalSpan, 1) : 0;
 
-  return Math.round(
-    Math.max(0.2, Math.min(0.95,
-      iterationFactor * 0.15 + monotonicityFactor * 0.20 + avgLlmConfidence * 0.40 + coverageFactor * 0.20 + 0.05,
-    )) * 1000,
-  ) / 1000;
+  return (
+    Math.round(
+      Math.max(
+        0.2,
+        Math.min(
+          0.95,
+          iterationFactor * 0.15 +
+            monotonicityFactor * 0.2 +
+            avgLlmConfidence * 0.4 +
+            coverageFactor * 0.2 +
+            0.05,
+        ),
+      ) * 1000,
+    ) / 1000
+  );
 }
 
 export class TimelineBenchmarkStrategy extends BaseStrategy {
@@ -188,7 +206,9 @@ export class TimelineBenchmarkStrategy extends BaseStrategy {
 
       let milestone;
       try {
-        const response = await this._llmCall(iterationBuilt.user, undefined, { systemPrompt: iterationBuilt.system });
+        const response = await this._llmCall(iterationBuilt.user, undefined, {
+          systemPrompt: iterationBuilt.system,
+        });
         milestone = tb.parse(response);
       } catch (err) {
         // If LLM fails mid-loop and we have at least one result, use it
@@ -265,9 +285,7 @@ export class TimelineBenchmarkStrategy extends BaseStrategy {
 
     // ── Compute final result ────────────────────────────────────────
     const lastMilestone = history[history.length - 1];
-    const evolution = Math.round(
-      Math.max(0, Math.min(1, lastMilestone.evolution)) * 1000,
-    ) / 1000;
+    const evolution = Math.round(Math.max(0, Math.min(1, lastMilestone.evolution)) * 1000) / 1000;
     const confidence = computeTimelineConfidence(history);
 
     const result = {
@@ -290,17 +308,17 @@ export class TimelineBenchmarkStrategy extends BaseStrategy {
 // status implicitly — recipes referencing this strategy will fail until
 // the disabled flag is lifted.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import type { LLMCall } from '#types/llm.mjs';
 import { getStrategyLLM } from '#lib/llm/registry.mjs';
 
 const NEW_METHOD_ID_TB = 'wardley:map:climate:position-functional-in-evolution:timeline-benchmark';
 
-export class TimelineBenchmarkStrategyCore extends CoreBaseStrategy<ComponentInput, EvolutionResult> {
+export class TimelineBenchmarkStrategyCore extends CoreBaseStrategy<
+  ComponentInput,
+  EvolutionResult
+> {
   private readonly _llmCall: LLMCall | null;
 
   constructor(options: { llmCall?: LLMCall } = {}) {
@@ -319,8 +337,14 @@ export class TimelineBenchmarkStrategyCore extends CoreBaseStrategy<ComponentInp
     const llmCall: LLMCall = this._llmCall ?? getStrategyLLM('timeline-benchmark');
     const legacy = new TimelineBenchmarkStrategy({ llmCall });
     // any: legacy result.trace is the milestone history with open-shape entries.
-    type Milestone = { name: string; date: number | string; evolution: number; confidence: number; _fallback?: boolean };
-    const result = await legacy.evaluate(component) as EvolutionResult & {
+    type Milestone = {
+      name: string;
+      date: number | string;
+      evolution: number;
+      confidence: number;
+      _fallback?: boolean;
+    };
+    const result = (await legacy.evaluate(component)) as EvolutionResult & {
       trace?: Milestone[];
     };
     const wrapped: EvolutionResult = { ...result, method: NEW_METHOD_ID_TB };
@@ -329,10 +353,24 @@ export class TimelineBenchmarkStrategyCore extends CoreBaseStrategy<ComponentInp
     const signals = [
       { name: 'component', value: component.name ?? '', source: 'user-input' as const, capturedAt },
       ...(component.capability
-        ? [{ name: 'capability', value: component.capability, source: 'user-input' as const, capturedAt }]
+        ? [
+            {
+              name: 'capability',
+              value: component.capability,
+              source: 'user-input' as const,
+              capturedAt,
+            },
+          ]
         : []),
       ...(component.date
-        ? [{ name: 'date', value: String(component.date), source: 'user-input' as const, capturedAt }]
+        ? [
+            {
+              name: 'date',
+              value: String(component.date),
+              source: 'user-input' as const,
+              capturedAt,
+            },
+          ]
         : []),
     ];
     // Each milestone in the timeline becomes an insight describing the trajectory.

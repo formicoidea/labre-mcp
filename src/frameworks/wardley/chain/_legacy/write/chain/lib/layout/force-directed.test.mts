@@ -16,10 +16,7 @@ import {
 } from './force-directed.mjs';
 import { computeGeometry } from '#lib/owm/analytical-geometry.mjs';
 import { detectAllOverlaps } from '#lib/owm/overlap-detector.mjs';
-import type {
-  PositionedValueChain,
-  PositionedComponent,
-} from '#types/value-chain.mjs';
+import type { PositionedValueChain, PositionedComponent } from '#types/value-chain.mjs';
 
 interface Seed {
   name: string;
@@ -30,17 +27,25 @@ interface Seed {
   dy?: number;
 }
 
-function chain(seeds: Seed[], links: Array<{ from: string; to: string }> = []): PositionedValueChain {
+function chain(
+  seeds: Seed[],
+  links: Array<{ from: string; to: string }> = [],
+): PositionedValueChain {
   return {
     metadata: {
-      title: 't', angle: '', scope: '', objective: '',
-      imperatives: [], temporality: 'present', contextSummary: '',
+      title: 't',
+      angle: '',
+      scope: '',
+      objective: '',
+      imperatives: [],
+      temporality: 'present',
+      contextSummary: '',
     },
-    components: seeds.map<PositionedComponent>(s => ({
+    components: seeds.map<PositionedComponent>((s) => ({
       name: s.name,
       type: s.role === 'anchor' ? 'anchor' : 'component',
       role: s.role,
-      
+
       evolution: s.evolution,
       visibility: s.visibility,
       label: { dx: s.dx ?? 0, dy: s.dy ?? 25 },
@@ -50,7 +55,7 @@ function chain(seeds: Seed[], links: Array<{ from: string; to: string }> = []): 
 }
 
 function findLabel(c: PositionedValueChain, name: string): { dx: number; dy: number } {
-  const comp = c.components.find(c => c.name === name);
+  const comp = c.components.find((c) => c.name === name);
   if (!comp) throw new Error(`component ${name} not found`);
   return comp.label;
 }
@@ -70,8 +75,7 @@ describe('simulateLabels — separation', () => {
     const labelA = findLabel(out.chain, 'A');
     const labelB = findLabel(out.chain, 'B');
     // After simulation the labels should NOT both still be at (0, 25).
-    const moved = labelA.dx !== 0 || labelA.dy !== 25
-               || labelB.dx !== 0 || labelB.dy !== 25;
+    const moved = labelA.dx !== 0 || labelA.dy !== 25 || labelB.dx !== 0 || labelB.dy !== 25;
     assert.ok(moved, 'expected at least one of the labels to have moved');
     assert.ok(out.modified.length >= 1, 'expected modified list to include ≥ 1 label');
   });
@@ -133,8 +137,10 @@ describe('simulateLabels — convergence', () => {
       { name: 'C', role: 'capability', evolution: 0.6, visibility: 0.5, dx: 0, dy: 25 },
     ]);
     const out = simulateLabels(c, emitOpts);
-    assert.ok(out.iterations <= SIM_LABEL_ITERATIONS,
-      `expected ≤ ${SIM_LABEL_ITERATIONS} iterations, got ${out.iterations}`);
+    assert.ok(
+      out.iterations <= SIM_LABEL_ITERATIONS,
+      `expected ≤ ${SIM_LABEL_ITERATIONS} iterations, got ${out.iterations}`,
+    );
     assert.ok(typeof out.finalKineticEnergy === 'number');
   });
 
@@ -146,8 +152,10 @@ describe('simulateLabels — convergence', () => {
       { name: 'B', role: 'capability', evolution: 0.8, visibility: 0.2, dx: 0, dy: 25 },
     ]);
     const out = simulateLabels(c, emitOpts);
-    assert.ok(out.iterations < SIM_LABEL_ITERATIONS,
-      `should terminate before the cap, got ${out.iterations}`);
+    assert.ok(
+      out.iterations < SIM_LABEL_ITERATIONS,
+      `should terminate before the cap, got ${out.iterations}`,
+    );
   });
 });
 
@@ -156,15 +164,14 @@ describe('simulateLabels — anchor immobility', () => {
     // Anchors are not particles; their (X, Y) positions and labels
     // remain unchanged after simulation.
     const c = chain([
-      { name: 'A', role: 'anchor',     evolution: 0.95, visibility: 0.95, dx: -100, dy: 0 },
-      { name: 'B', role: 'capability', evolution: 0.5,  visibility: 0.5,  dx: 0,    dy: 25 },
+      { name: 'A', role: 'anchor', evolution: 0.95, visibility: 0.95, dx: -100, dy: 0 },
+      { name: 'B', role: 'capability', evolution: 0.5, visibility: 0.5, dx: 0, dy: 25 },
     ]);
     const out = simulateLabels(c, emitOpts);
-    const a = out.chain.components.find(x => x.name === 'A')!;
+    const a = out.chain.components.find((x) => x.name === 'A')!;
     assert.equal(a.label.dx, -100);
     assert.equal(a.label.dy, 0);
-    assert.ok(!out.modified.includes('A'),
-      'anchor should never appear in modified list');
+    assert.ok(!out.modified.includes('A'), 'anchor should never appear in modified list');
   });
 });
 
@@ -203,10 +210,16 @@ describe('simulateLabels — preserved invariants', () => {
     ]);
     const out = simulateLabels(c, emitOpts);
     for (const comp of out.chain.components) {
-      assert.equal(comp.label.dx, Math.round(comp.label.dx),
-        `${comp.name} dx not an integer: ${comp.label.dx}`);
-      assert.equal(comp.label.dy, Math.round(comp.label.dy),
-        `${comp.name} dy not an integer: ${comp.label.dy}`);
+      assert.equal(
+        comp.label.dx,
+        Math.round(comp.label.dx),
+        `${comp.name} dx not an integer: ${comp.label.dx}`,
+      );
+      assert.equal(
+        comp.label.dy,
+        Math.round(comp.label.dy),
+        `${comp.name} dy not an integer: ${comp.label.dy}`,
+      );
     }
   });
 });
@@ -223,15 +236,14 @@ describe('simulateLabels — constants sanity', () => {
 describe('simulateComponents — anchor immobility', () => {
   it('never moves an anchor component', () => {
     const c = chain([
-      { name: 'A', role: 'anchor',     evolution: 0.95, visibility: 0.95, dx: -100, dy: 0 },
-      { name: 'B', role: 'capability', evolution: 0.5,  visibility: 0.5 },
+      { name: 'A', role: 'anchor', evolution: 0.95, visibility: 0.95, dx: -100, dy: 0 },
+      { name: 'B', role: 'capability', evolution: 0.5, visibility: 0.5 },
     ]);
     const out = simulateComponents(c, emitOpts);
-    const a = out.chain.components.find(x => x.name === 'A')!;
+    const a = out.chain.components.find((x) => x.name === 'A')!;
     assert.equal(a.evolution, 0.95);
     assert.equal(a.visibility, 0.95);
-    assert.ok(!out.moved.includes('A'),
-      'anchor must never appear in moved list');
+    assert.ok(!out.moved.includes('A'), 'anchor must never appear in moved list');
   });
 });
 
@@ -247,22 +259,24 @@ describe('simulateComponents — DSL invariants', () => {
       [{ from: 'P', to: 'C' }],
     );
     const out = simulateComponents(c, emitOpts);
-    const p = out.chain.components.find(x => x.name === 'P')!;
-    const child = out.chain.components.find(x => x.name === 'C')!;
-    assert.ok(p.visibility > child.visibility,
-      `expected P.Y (${p.visibility}) > C.Y (${child.visibility})`);
+    const p = out.chain.components.find((x) => x.name === 'P')!;
+    const child = out.chain.components.find((x) => x.name === 'C')!;
+    assert.ok(
+      p.visibility > child.visibility,
+      `expected P.Y (${p.visibility}) > C.Y (${child.visibility})`,
+    );
   });
 
   it('respects xHint band (Â±0.10) when set', () => {
-    const c = chain([
-      { name: 'A', role: 'capability', evolution: 0.5, visibility: 0.5 },
-    ]);
+    const c = chain([{ name: 'A', role: 'capability', evolution: 0.5, visibility: 0.5 }]);
     // Manually set xHint
     c.components[0].xHint = 0.5;
     const out = simulateComponents(c, emitOpts);
-    const a = out.chain.components.find(x => x.name === 'A')!;
-    assert.ok(Math.abs(a.evolution - 0.5) <= 0.10 + 1e-9,
-      `expected X within xHint Â± 0.10, got ${a.evolution}`);
+    const a = out.chain.components.find((x) => x.name === 'A')!;
+    assert.ok(
+      Math.abs(a.evolution - 0.5) <= 0.1 + 1e-9,
+      `expected X within xHint Â± 0.10, got ${a.evolution}`,
+    );
   });
 
   it('keeps every component within global bounds [0.10, 0.90] × [0.10, 0.95]', () => {
@@ -273,9 +287,9 @@ describe('simulateComponents — DSL invariants', () => {
     ]);
     const out = simulateComponents(c, emitOpts);
     for (const comp of out.chain.components) {
-      assert.ok(comp.evolution  >= 0.10 - 1e-9, `${comp.name} X below 0.10: ${comp.evolution}`);
-      assert.ok(comp.evolution  <= 0.90 + 1e-9, `${comp.name} X above 0.90: ${comp.evolution}`);
-      assert.ok(comp.visibility >= 0.10 - 1e-9, `${comp.name} Y below 0.10: ${comp.visibility}`);
+      assert.ok(comp.evolution >= 0.1 - 1e-9, `${comp.name} X below 0.10: ${comp.evolution}`);
+      assert.ok(comp.evolution <= 0.9 + 1e-9, `${comp.name} X above 0.90: ${comp.evolution}`);
+      assert.ok(comp.visibility >= 0.1 - 1e-9, `${comp.name} Y below 0.10: ${comp.visibility}`);
       assert.ok(comp.visibility <= 0.95 + 1e-9, `${comp.name} Y above 0.95: ${comp.visibility}`);
     }
   });
@@ -289,8 +303,10 @@ describe('simulateComponents — convergence', () => {
       { name: 'C', role: 'capability', evolution: 0.6, visibility: 0.5 },
     ]);
     const out = simulateComponents(c, emitOpts);
-    assert.ok(out.iterations <= SIM_COMPONENT_ITERATIONS,
-      `iterations ${out.iterations} > cap ${SIM_COMPONENT_ITERATIONS}`);
+    assert.ok(
+      out.iterations <= SIM_COMPONENT_ITERATIONS,
+      `iterations ${out.iterations} > cap ${SIM_COMPONENT_ITERATIONS}`,
+    );
   });
 
   it('does not mutate the input chain', () => {
@@ -307,9 +323,7 @@ describe('simulateComponents — convergence', () => {
 
 describe('simulateComponents — empty / trivial inputs', () => {
   it('handles a chain with only an anchor (no movable components)', () => {
-    const c = chain([
-      { name: 'R', role: 'anchor', evolution: 0.95, visibility: 0.95 },
-    ]);
+    const c = chain([{ name: 'R', role: 'anchor', evolution: 0.95, visibility: 0.95 }]);
     const out = simulateComponents(c, emitOpts);
     assert.deepEqual(out.moved, []);
     assert.equal(out.chain.components.length, 1);
@@ -328,7 +342,7 @@ const HARD_KINDS = new Set(['label-label', 'component-label', 'label-canvas']);
 
 function countHardOverlaps(c: PositionedValueChain): number {
   const geometry = computeGeometry(c, emitOpts);
-  return detectAllOverlaps(geometry).filter(o => HARD_KINDS.has(o.kind)).length;
+  return detectAllOverlaps(geometry).filter((o) => HARD_KINDS.has(o.kind)).length;
 }
 
 describe('projectHardConstraints — clean baseline', () => {
@@ -385,11 +399,11 @@ describe('projectHardConstraints — convergence cap', () => {
 describe('projectHardConstraints — anchor immobility', () => {
   it('never moves an anchor label', () => {
     const c = chain([
-      { name: 'A', role: 'anchor',     evolution: 0.95, visibility: 0.95, dx: -100, dy: 0 },
-      { name: 'B', role: 'capability', evolution: 0.5,  visibility: 0.5,  dx: 0,    dy: 25 },
+      { name: 'A', role: 'anchor', evolution: 0.95, visibility: 0.95, dx: -100, dy: 0 },
+      { name: 'B', role: 'capability', evolution: 0.5, visibility: 0.5, dx: 0, dy: 25 },
     ]);
     const out = projectHardConstraints(c, emitOpts);
-    const a = out.components.find(x => x.name === 'A')!;
+    const a = out.components.find((x) => x.name === 'A')!;
     assert.equal(a.label.dx, -100);
     assert.equal(a.label.dy, 0);
   });

@@ -16,7 +16,11 @@
 /** Deterministic slug of a label: lowercase → NFKD → non-[a-z0-9] runs → '-' → trim; 'node' when empty. */
 export function slugify(name: string): string {
   return (
-    name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'node'
+    name
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'node'
   );
 }
 

@@ -27,7 +27,10 @@ import { createCopilotSdkProvider } from '#lib/llm/providers/copilot-sdk-provide
 import { createHttpApiProvider } from '#lib/llm/providers/http-api-provider.mjs';
 
 const requestCtx: RequestContext = {
-  projectId: 't', projectRoot: '/t', sessionId: 's', domain: 'render',
+  projectId: 't',
+  projectRoot: '/t',
+  sessionId: 's',
+  domain: 'render',
 };
 
 const PNG_B64 = 'iVBORw0KGgoAAAANSUhEUg==';
@@ -56,7 +59,10 @@ function framed(payload: unknown): string {
 }
 
 /** Stub LLM that always answers `response`, recording what it was called with. */
-function stubLLM(response: string): { call: LLMCall; seen: { prompt?: string; opts?: LLMCallOptions } } {
+function stubLLM(response: string): {
+  call: LLMCall;
+  seen: { prompt?: string; opts?: LLMCallOptions };
+} {
   const seen: { prompt?: string; opts?: LLMCallOptions } = {};
   const call: LLMCall = async (prompt, _vars, opts) => {
     seen.prompt = prompt;
@@ -140,8 +146,22 @@ describe('projectToWardleyMap', () => {
     const { map, warnings } = projectToWardleyMap({
       title: 'Decorated',
       components: [
-        { name: 'Kettle', type: 'component', evolution: 0.35, visibility: 0.6, color: '#e05252', inertia: true, evolvesTo: 0.68 },
-        { name: 'Power', type: 'component', evolution: 0.7, visibility: 0.9, pipeline: { evoStart: 0.8, evoEnd: 0.55 } },
+        {
+          name: 'Kettle',
+          type: 'component',
+          evolution: 0.35,
+          visibility: 0.6,
+          color: '#e05252',
+          inertia: true,
+          evolvesTo: 0.68,
+        },
+        {
+          name: 'Power',
+          type: 'component',
+          evolution: 0.7,
+          visibility: 0.9,
+          pipeline: { evoStart: 0.8, evoEnd: 0.55 },
+        },
       ],
       relations: [],
     });
@@ -191,7 +211,13 @@ describe('projectToWardleyMap', () => {
     const { map, warnings } = projectToWardleyMap({
       title: 'T',
       components: [
-        { name: 'User', type: 'anchor', evolution: 0.5, visibility: 0.05, pipeline: { evoStart: 0.2, evoEnd: 0.6 } },
+        {
+          name: 'User',
+          type: 'anchor',
+          evolution: 0.5,
+          visibility: 0.05,
+          pipeline: { evoStart: 0.2, evoEnd: 0.6 },
+        },
       ],
       relations: [],
     });
@@ -209,7 +235,10 @@ describe('projectToWardleyMap', () => {
       ),
     );
     assert.ok(map !== null);
-    assert.deepEqual(map.components.map((c) => c.id), ['data', 'data-2']);
+    assert.deepEqual(
+      map.components.map((c) => c.id),
+      ['data', 'data-2'],
+    );
     assert.ok(warnings.some((w) => /appears more than once/.test(w)));
   });
 
@@ -308,7 +337,11 @@ describe('projectToWardleyMap · color sampling', () => {
   it('keeps a declared color confirmed by a solid-filled dot', () => {
     const png = syntheticPng(40, 40, disk([0xe0, 0x52, 0x52], 20, 20));
     const { map, warnings } = projectToWardleyMap(
-      { title: '', components: [dotComponent({ color: '#e05252', px: 20, py: 20 })], relations: [] },
+      {
+        title: '',
+        components: [dotComponent({ color: '#e05252', px: 20, py: 20 })],
+        relations: [],
+      },
       png,
     );
     assert.equal(map!.components[0].color, '#e05252');
@@ -322,7 +355,11 @@ describe('projectToWardleyMap · color sampling', () => {
     const tint: [number, number, number] = [236, 151, 151];
     const png = syntheticPng(40, 40, (x, y) => (y === 15 && x >= 18 && x <= 22 ? tint : null));
     const { map, warnings } = projectToWardleyMap(
-      { title: '', components: [dotComponent({ color: '#e05252', px: 20, py: 20 })], relations: [] },
+      {
+        title: '',
+        components: [dotComponent({ color: '#e05252', px: 20, py: 20 })],
+        relations: [],
+      },
       png,
     );
     assert.equal(map!.components[0].color, '#e05252');
@@ -332,7 +369,11 @@ describe('projectToWardleyMap · color sampling', () => {
   it('lets the sampled pixels win over a diverging declaration, with a warning', () => {
     const png = syntheticPng(40, 40, disk([0x33, 0x66, 0xcc], 20, 20));
     const { map, warnings } = projectToWardleyMap(
-      { title: '', components: [dotComponent({ color: '#e05252', px: 20, py: 20 })], relations: [] },
+      {
+        title: '',
+        components: [dotComponent({ color: '#e05252', px: 20, py: 20 })],
+        relations: [],
+      },
       png,
     );
     assert.equal(map!.components[0].color, '#3366cc');
@@ -345,7 +386,11 @@ describe('projectToWardleyMap · color sampling', () => {
     // inconsistent with any chromatic declaration.
     const png = syntheticPng(40, 40, disk([80, 80, 80], 20, 20));
     const { map, warnings } = projectToWardleyMap(
-      { title: '', components: [dotComponent({ color: '#e05252', px: 20, py: 20 })], relations: [] },
+      {
+        title: '',
+        components: [dotComponent({ color: '#e05252', px: 20, py: 20 })],
+        relations: [],
+      },
       png,
     );
     assert.equal(map!.components[0].color, undefined);
@@ -370,7 +415,11 @@ describe('projectToWardleyMap · color sampling', () => {
     // 32px one. The old single-window sampler would have falsely vetoed this.
     const png = syntheticPng(200, 200, disk([0xe0, 0x52, 0x52], 150, 60));
     const { map, warnings } = projectToWardleyMap(
-      { title: '', components: [dotComponent({ color: '#e05252', px: 130, py: 60 })], relations: [] },
+      {
+        title: '',
+        components: [dotComponent({ color: '#e05252', px: 130, py: 60 })],
+        relations: [],
+      },
       png,
     );
     assert.equal(map!.components[0].color, '#e05252');
@@ -380,7 +429,11 @@ describe('projectToWardleyMap · color sampling', () => {
   it('keeps the declared color when px/py fall outside the image', () => {
     const png = syntheticPng(40, 40, () => null);
     const { map, warnings } = projectToWardleyMap(
-      { title: '', components: [dotComponent({ color: '#e05252', px: 999, py: 999 })], relations: [] },
+      {
+        title: '',
+        components: [dotComponent({ color: '#e05252', px: 999, py: 999 })],
+        relations: [],
+      },
       png,
     );
     assert.equal(map!.components[0].color, '#e05252');
@@ -400,17 +453,32 @@ describe('pixel-color oracle: emit:png → sample → exact color round-trip', (
   const oracleMap = WardleyMapSchema.parse({
     title: 'Oracle',
     components: [
-      { id: 'kettle', label: { name: 'Kettle' }, type: 'component', position: { evolution: { scalar: 0.35 }, visibility: { scalar: 0.6 } }, color: '#e05252' },
-      { id: 'power', label: { name: 'Power' }, type: 'component', position: { evolution: { scalar: 0.7 }, visibility: { scalar: 0.85 } } },
+      {
+        id: 'kettle',
+        label: { name: 'Kettle' },
+        type: 'component',
+        position: { evolution: { scalar: 0.35 }, visibility: { scalar: 0.6 } },
+        color: '#e05252',
+      },
+      {
+        id: 'power',
+        label: { name: 'Power' },
+        type: 'component',
+        position: { evolution: { scalar: 0.7 }, visibility: { scalar: 0.85 } },
+      },
     ],
     relations: [],
   });
 
   // Render once for the whole suite (resvg + font loading dominate the cost).
-  let fixture: Promise<{ png: DecodedPng; centers: Map<string, { x: number; y: number }> }> | null = null;
+  let fixture: Promise<{ png: DecodedPng; centers: Map<string, { x: number; y: number }> }> | null =
+    null;
   function renderOnce() {
     fixture ??= (async () => {
-      const emitted = await new RenderWardleyMapImageEmitPngStrategy().evaluate(oracleMap, requestCtx);
+      const emitted = await new RenderWardleyMapImageEmitPngStrategy().evaluate(
+        oracleMap,
+        requestCtx,
+      );
       assert.equal(emitted.result.rendered, true);
       const png = decodePng(Buffer.from(emitted.result.pngBase64, 'base64'));
       // The PNG is rasterised at fitTo-width = canvasWidth, so SVG coordinates
@@ -470,7 +538,10 @@ describe('pixel-color oracle: emit:png → sample → exact color round-trip', (
     assert.match(color, /^#[0-9a-f]{6}$/);
     // The dot really is red: the sampled tint must be red-dominant.
     assert.ok(parseInt(color.slice(1, 3), 16) > parseInt(color.slice(5, 7), 16), color);
-    assert.ok(warnings.some((w) => /declared #3355ff diverges/.test(w)), warnings.join('; '));
+    assert.ok(
+      warnings.some((w) => /declared #3355ff diverges/.test(w)),
+      warnings.join('; '),
+    );
   });
 
   it('vetoes a color hallucinated on the default-styled component', async () => {
@@ -480,14 +551,25 @@ describe('pixel-color oracle: emit:png → sample → exact color round-trip', (
       {
         title: 'Oracle',
         components: [
-          { name: 'Power', type: 'component', evolution: 0.7, visibility: 0.85, color: '#e05252', px: p.x, py: p.y },
+          {
+            name: 'Power',
+            type: 'component',
+            evolution: 0.7,
+            visibility: 0.85,
+            color: '#e05252',
+            px: p.x,
+            py: p.y,
+          },
         ],
         relations: [],
       },
       png,
     );
     assert.equal(map!.components[0].color, undefined);
-    assert.ok(warnings.some((w) => /default-styled dot/.test(w)), warnings.join('; '));
+    assert.ok(
+      warnings.some((w) => /default-styled dot/.test(w)),
+      warnings.join('; '),
+    );
   });
 });
 
@@ -585,7 +667,15 @@ describe('strategy.evaluate', () => {
       framed({
         title: 'T',
         components: [
-          { name: 'A', type: 'component', evolution: 0.5, visibility: 0.5, color: '#e05252', px: 10, py: 10 },
+          {
+            name: 'A',
+            type: 'component',
+            evolution: 0.5,
+            visibility: 0.5,
+            color: '#e05252',
+            px: 10,
+            py: 10,
+          },
         ],
         relations: [],
       }),
@@ -602,7 +692,9 @@ describe('strategy.evaluate', () => {
 
   it('degrades gracefully when the LLM call itself fails', async () => {
     const strat = new RenderWardleyMapImageParsePngStrategy({
-      llmCall: async () => { throw new Error('offline'); },
+      llmCall: async () => {
+        throw new Error('offline');
+      },
     });
     const res = await strat.evaluate({ pngBase64: PNG_B64 }, requestCtx);
 
@@ -612,7 +704,9 @@ describe('strategy.evaluate', () => {
 
   it('degrades gracefully on a non-{ pngBase64 } input', async () => {
     const strat = new RenderWardleyMapImageParsePngStrategy({
-      llmCall: async () => { throw new Error('must not be called'); },
+      llmCall: async () => {
+        throw new Error('must not be called');
+      },
     });
     for (const bad of [undefined, null, {}, { pngBase64: '' }, { pngBase64: 42 }, 'a string']) {
       const res = await strat.evaluate(bad, requestCtx);
