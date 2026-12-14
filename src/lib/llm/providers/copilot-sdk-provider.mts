@@ -6,10 +6,7 @@
 // underlying SDK falls back to `gh auth login` credentials or GH_TOKEN /
 // GITHUB_TOKEN.
 
-import {
-  createCopilotSdkTextCall,
-  createCopilotSdkStructuredCall,
-} from '../copilot-sdk-call.mjs';
+import { createCopilotSdkTextCall, createCopilotSdkStructuredCall } from '../copilot-sdk-call.mjs';
 import type { LLMCall, StructuredLLMCall, LogprobLLMCall } from '../../../types/llm.mjs';
 import type { ProviderConfig, StrategyConfig } from '../config.schema.mjs';
 import {
@@ -19,9 +16,7 @@ import {
 } from './provider.types.mjs';
 
 export function createCopilotSdkProvider(providerConfig: ProviderConfig): LLMProvider {
-  const githubToken = providerConfig.authEnv
-    ? process.env[providerConfig.authEnv]
-    : undefined;
+  const githubToken = providerConfig.authEnv ? process.env[providerConfig.authEnv] : undefined;
 
   return {
     kind: 'copilot-sdk',

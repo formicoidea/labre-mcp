@@ -30,10 +30,7 @@ describe('interpolate', () => {
   });
 
   it('preserves placeholder when variable is missing', () => {
-    assert.equal(
-      interpolate('Missing {{unknown}}', { other: 'val' }),
-      'Missing {{unknown}}',
-    );
+    assert.equal(interpolate('Missing {{unknown}}', { other: 'val' }), 'Missing {{unknown}}');
   });
 
   it('stringifies numeric and boolean values', () => {
@@ -65,10 +62,10 @@ describe('createOpenCodeCall — fetch stubbed', () => {
     globalThis.fetch = (async (url: any, init: any) => {
       capturedUrl = String(url);
       capturedBody = JSON.parse(init.body);
-      return new Response(
-        JSON.stringify({ choices: [{ message: { content: '42' } }] }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      );
+      return new Response(JSON.stringify({ choices: [{ message: { content: '42' } }] }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
     }) as typeof fetch;
 
     const call = createOpenCodeCall({ apiKey: 'test-key', baseUrl: 'https://example.test/v1' });
@@ -86,7 +83,8 @@ describe('createOpenCodeCall — fetch stubbed', () => {
   });
 
   it('throws when the response has no content', async () => {
-    globalThis.fetch = (async () => new Response(JSON.stringify({ choices: [{}] }), { status: 200 })) as typeof fetch;
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ choices: [{}] }), { status: 200 })) as typeof fetch;
     const call = createOpenCodeCall({ apiKey: 'k' });
     await assert.rejects(() => call('x', {}), /empty response/);
   });
@@ -94,7 +92,9 @@ describe('createOpenCodeCall — fetch stubbed', () => {
   it('injects factory-level systemPrompt as the first role:"system" message', async () => {
     globalThis.fetch = (async (_url: any, init: any) => {
       capturedBody = JSON.parse(init.body);
-      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), { status: 200 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), {
+        status: 200,
+      });
     }) as typeof fetch;
 
     const call = createOpenCodeCall({ apiKey: 'k', systemPrompt: 'You are an expert.' });
@@ -109,7 +109,9 @@ describe('createOpenCodeCall — fetch stubbed', () => {
   it('lets per-call opts.systemPrompt override the factory-level systemPrompt', async () => {
     globalThis.fetch = (async (_url: any, init: any) => {
       capturedBody = JSON.parse(init.body);
-      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), { status: 200 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), {
+        status: 200,
+      });
     }) as typeof fetch;
 
     const call = createOpenCodeCall({ apiKey: 'k', systemPrompt: 'factory default' });
@@ -121,7 +123,9 @@ describe('createOpenCodeCall — fetch stubbed', () => {
   it('omits the system message when no systemPrompt is provided', async () => {
     globalThis.fetch = (async (_url: any, init: any) => {
       capturedBody = JSON.parse(init.body);
-      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), { status: 200 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), {
+        status: 200,
+      });
     }) as typeof fetch;
 
     const call = createOpenCodeCall({ apiKey: 'k' });
@@ -136,7 +140,9 @@ describe('createOpenCodeCall — fetch stubbed', () => {
   it('keeps the user content a plain string when no image is attached', async () => {
     globalThis.fetch = (async (_url: any, init: any) => {
       capturedBody = JSON.parse(init.body);
-      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), { status: 200 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), {
+        status: 200,
+      });
     }) as typeof fetch;
 
     const call = createOpenCodeCall({ apiKey: 'k' });
@@ -151,7 +157,9 @@ describe('createOpenCodeCall — fetch stubbed', () => {
   it('encodes attached images as OpenAI-compatible image_url data URIs', async () => {
     globalThis.fetch = (async (_url: any, init: any) => {
       capturedBody = JSON.parse(init.body);
-      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), { status: 200 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), {
+        status: 200,
+      });
     }) as typeof fetch;
 
     const call = createOpenCodeCall({ apiKey: 'k', systemPrompt: 'transcribe' });
@@ -169,16 +177,22 @@ describe('createOpenCodeCall — fetch stubbed', () => {
   it('carries several images in order, after the text part', async () => {
     globalThis.fetch = (async (_url: any, init: any) => {
       capturedBody = JSON.parse(init.body);
-      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), { status: 200 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), {
+        status: 200,
+      });
     }) as typeof fetch;
 
     const call = createOpenCodeCall({ apiKey: 'k' });
-    await call('two maps', {}, {
-      images: [
-        { mediaType: 'image/png', base64: 'AAA' },
-        { mediaType: 'image/png', base64: 'BBB' },
-      ],
-    });
+    await call(
+      'two maps',
+      {},
+      {
+        images: [
+          { mediaType: 'image/png', base64: 'AAA' },
+          { mediaType: 'image/png', base64: 'BBB' },
+        ],
+      },
+    );
 
     assert.deepEqual(
       capturedBody.messages[0].content.map((p: any) => p.type),
@@ -244,24 +258,29 @@ describe('createOpenCodeLogprobCall — fetch stubbed', () => {
   });
 
   it('returns the parsed text and logprobs (top token + alternatives)', async () => {
-    globalThis.fetch = (async () => new Response(
-      JSON.stringify({
-        choices: [{
-          message: { content: 'Commodity' },
-          logprobs: {
-            content: [{
-              token: 'Commodity',
-              logprob: -0.1,
-              top_logprobs: [
-                { token: 'Commodity', logprob: -0.1 },
-                { token: 'Product', logprob: -1.2 },
-              ],
-            }],
-          },
-        }],
-      }),
-      { status: 200, headers: { 'content-type': 'application/json' } },
-    )) as typeof fetch;
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: { content: 'Commodity' },
+              logprobs: {
+                content: [
+                  {
+                    token: 'Commodity',
+                    logprob: -0.1,
+                    top_logprobs: [
+                      { token: 'Commodity', logprob: -0.1 },
+                      { token: 'Product', logprob: -1.2 },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      )) as typeof fetch;
 
     const call = createOpenCodeLogprobCall({ apiKey: 'k' });
     const { text, logprobs } = await call('Classify {{x}}', { x: 'Electricity' });
@@ -301,23 +320,33 @@ describe('createOpenCodeLogprobCall — fetch stubbed', () => {
 // stubbed fetch we can assert the record folds into the ambient collector.
 describe('createOpenCodeCall — usage recording (CP9)', () => {
   let originalFetch: typeof fetch;
-  beforeEach(() => { originalFetch = globalThis.fetch; });
-  afterEach(() => { globalThis.fetch = originalFetch; });
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+  });
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
 
   it('records prompt/completion tokens into the ambient usage collector', async () => {
-    globalThis.fetch = (async () => new Response(
-      JSON.stringify({
-        choices: [{ message: { content: 'ok' } }],
-        usage: { prompt_tokens: 31, completion_tokens: 12 },
-      }),
-      { status: 200, headers: { 'content-type': 'application/json' } },
-    )) as typeof fetch;
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          choices: [{ message: { content: 'ok' } }],
+          usage: { prompt_tokens: 31, completion_tokens: 12 },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      )) as typeof fetch;
 
     let agg!: LlmUsageAggregate;
-    await runWithUsageCollector(async () => {
-      const call = createOpenCodeCall({ apiKey: 'k' });
-      await call('hello', {});
-    }, (a) => { agg = a; });
+    await runWithUsageCollector(
+      async () => {
+        const call = createOpenCodeCall({ apiKey: 'k' });
+        await call('hello', {});
+      },
+      (a) => {
+        agg = a;
+      },
+    );
 
     assert.equal(agg.llmCalls, 1);
     assert.equal(agg.inputTokens, 31);
@@ -325,16 +354,22 @@ describe('createOpenCodeCall — usage recording (CP9)', () => {
   });
 
   it('counts the call but leaves token sums undefined when the response omits usage', async () => {
-    globalThis.fetch = (async () => new Response(
-      JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), // no usage field
-      { status: 200, headers: { 'content-type': 'application/json' } },
-    )) as typeof fetch;
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), // no usage field
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      )) as typeof fetch;
 
     let agg!: LlmUsageAggregate;
-    await runWithUsageCollector(async () => {
-      const call = createOpenCodeCall({ apiKey: 'k' });
-      await call('hello', {});
-    }, (a) => { agg = a; });
+    await runWithUsageCollector(
+      async () => {
+        const call = createOpenCodeCall({ apiKey: 'k' });
+        await call('hello', {});
+      },
+      (a) => {
+        agg = a;
+      },
+    );
 
     assert.equal(agg.llmCalls, 1);
     assert.equal(agg.inputTokens, undefined);

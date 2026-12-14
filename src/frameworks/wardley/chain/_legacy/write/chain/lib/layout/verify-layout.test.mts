@@ -32,17 +32,25 @@ interface Seed {
   xHint?: number;
 }
 
-function chain(components: Seed[], links: Array<{ from: string; to: string }> = []): PositionedValueChain {
+function chain(
+  components: Seed[],
+  links: Array<{ from: string; to: string }> = [],
+): PositionedValueChain {
   return {
     metadata: {
-      title: 't', angle: '', scope: '', objective: '',
-      imperatives: [], temporality: 'present', contextSummary: '',
+      title: 't',
+      angle: '',
+      scope: '',
+      objective: '',
+      imperatives: [],
+      temporality: 'present',
+      contextSummary: '',
     },
-    components: components.map<PositionedComponent>(c => ({
+    components: components.map<PositionedComponent>((c) => ({
       name: c.name,
       type: c.role === 'anchor' ? 'anchor' : 'component',
       role: c.role,
-      
+
       visibility: c.visibility,
       evolution: c.evolution ?? 0.5,
       label: c.label ?? { dx: 0, dy: 25 },
@@ -58,39 +66,59 @@ const HARD_KINDS = new Set(['label-label', 'component-label', 'label-canvas']);
 
 function countHardOverlaps(c: PositionedValueChain): number {
   const geometry = computeGeometry(c, emitOpts);
-  return detectAllOverlaps(geometry).filter(o => HARD_KINDS.has(o.kind)).length;
+  return detectAllOverlaps(geometry).filter((o) => HARD_KINDS.has(o.kind)).length;
 }
 
 // ─── Tests ──────────────────────────────────────────────────────────────
 
 describe('verifyLayout — public contract', () => {
   it('returns a result with the expected report shape', () => {
-    const c = chain([
-      { name: 'A', role: 'anchor',     visibility: 0.95, evolution: 0.5, label: { dx: -100, dy: 0 } },
-      { name: 'B', role: 'capability', visibility: 0.5,  evolution: 0.5 },
-    ], [{ from: 'A', to: 'B' }]);
+    const c = chain(
+      [
+        { name: 'A', role: 'anchor', visibility: 0.95, evolution: 0.5, label: { dx: -100, dy: 0 } },
+        { name: 'B', role: 'capability', visibility: 0.5, evolution: 0.5 },
+      ],
+      [{ from: 'A', to: 'B' }],
+    );
     const out = verifyLayout(c, emitOpts);
     assert.ok(out.chain);
     assert.equal(typeof out.report.iterations, 'number');
     assert.ok(Array.isArray(out.report.modifiedLabels));
     assert.ok(Array.isArray(out.report.movedComponents));
-    assert.equal(typeof out.report.unresolvedHard,    'number');
+    assert.equal(typeof out.report.unresolvedHard, 'number');
     assert.equal(typeof out.report.unresolvedSpacing, 'number');
-    assert.equal(typeof out.report.unresolvedEdge,    'number');
-    assert.equal(typeof out.report.unresolvedAxis,    'number');
+    assert.equal(typeof out.report.unresolvedEdge, 'number');
+    assert.equal(typeof out.report.unresolvedAxis, 'number');
     assert.equal(out.report.skipped, false);
   });
-
 });
 
 describe('verifyLayout — hard-violation guarantee', () => {
   it('emits zero hard violations on a well-spread chain', () => {
     const c = chain(
       [
-        { name: 'A', role: 'anchor',     visibility: 0.95, evolution: 0.5,  label: { dx: -100, dy: 0 } },
-        { name: 'B', role: 'capability', visibility: 0.7,  evolution: 0.3,  label: { dx: 20, dy: 0 } },
-        { name: 'C', role: 'capability', visibility: 0.5,  evolution: 0.7,  label: { dx: 20, dy: 0 } },
-        { name: 'D', role: 'capability', visibility: 0.3,  evolution: 0.5,  label: { dx: 0,  dy: 25 } },
+        { name: 'A', role: 'anchor', visibility: 0.95, evolution: 0.5, label: { dx: -100, dy: 0 } },
+        {
+          name: 'B',
+          role: 'capability',
+          visibility: 0.7,
+          evolution: 0.3,
+          label: { dx: 20, dy: 0 },
+        },
+        {
+          name: 'C',
+          role: 'capability',
+          visibility: 0.5,
+          evolution: 0.7,
+          label: { dx: 20, dy: 0 },
+        },
+        {
+          name: 'D',
+          role: 'capability',
+          visibility: 0.3,
+          evolution: 0.5,
+          label: { dx: 0, dy: 25 },
+        },
       ],
       [
         { from: 'A', to: 'B' },
@@ -112,12 +140,33 @@ describe('verifyLayout — hard-violation guarantee', () => {
     // now carries a round-safe clearance margin.
     const c = chain(
       [
-        { name: 'Salarie epargnant',                 role: 'anchor',     visibility: 0.95, evolution: 0.28, label: { dx: -100, dy: 0 } },
-        { name: "Dispositif d'epargne salariale",    role: 'need',       visibility: 0.90, evolution: 0.24 },
-        { name: 'Gestion des versements volontaires', role: 'need',      visibility: 0.88, evolution: 0.27 },
-        { name: "Abondement de l'employeur",         role: 'capability', visibility: 0.86, evolution: 0.30 },
-        { name: 'Teneur de compte conservateur',     role: 'capability', visibility: 0.84, evolution: 0.33 },
-        { name: 'Information fiscale et sociale',    role: 'capability', visibility: 0.82, evolution: 0.36 },
+        {
+          name: 'Salarie epargnant',
+          role: 'anchor',
+          visibility: 0.95,
+          evolution: 0.28,
+          label: { dx: -100, dy: 0 },
+        },
+        { name: "Dispositif d'epargne salariale", role: 'need', visibility: 0.9, evolution: 0.24 },
+        {
+          name: 'Gestion des versements volontaires',
+          role: 'need',
+          visibility: 0.88,
+          evolution: 0.27,
+        },
+        { name: "Abondement de l'employeur", role: 'capability', visibility: 0.86, evolution: 0.3 },
+        {
+          name: 'Teneur de compte conservateur',
+          role: 'capability',
+          visibility: 0.84,
+          evolution: 0.33,
+        },
+        {
+          name: 'Information fiscale et sociale',
+          role: 'capability',
+          visibility: 0.82,
+          evolution: 0.36,
+        },
       ],
       [
         { from: 'Salarie epargnant', to: "Dispositif d'epargne salariale" },
@@ -142,27 +191,28 @@ describe('verifyLayout — hard-violation guarantee', () => {
     ]);
     assert.ok(countHardOverlaps(c) > 0, 'precondition: input has hard violations');
     const out = verifyLayout(c, emitOpts);
-    assert.equal(out.report.unresolvedHard, 0,
-      'V6 must always produce a chain with zero hard violations');
+    assert.equal(
+      out.report.unresolvedHard,
+      0,
+      'V6 must always produce a chain with zero hard violations',
+    );
   });
 });
 
 describe('verifyLayout — anchor immobility', () => {
   it('preserves anchor positions and labels exactly', () => {
     const c = chain([
-      { name: 'A', role: 'anchor',     visibility: 0.95, evolution: 0.95, label: { dx: -100, dy: 0 } },
-      { name: 'B', role: 'capability', visibility: 0.5,  evolution: 0.5 },
+      { name: 'A', role: 'anchor', visibility: 0.95, evolution: 0.95, label: { dx: -100, dy: 0 } },
+      { name: 'B', role: 'capability', visibility: 0.5, evolution: 0.5 },
     ]);
     const out = verifyLayout(c, emitOpts);
-    const a = out.chain.components.find(x => x.name === 'A')!;
-    assert.equal(a.evolution,   0.95);
-    assert.equal(a.visibility,  0.95);
-    assert.equal(a.label.dx,   -100);
-    assert.equal(a.label.dy,    0);
-    assert.ok(!out.report.modifiedLabels.includes('A'),
-      'anchor never appears in modifiedLabels');
-    assert.ok(!out.report.movedComponents.includes('A'),
-      'anchor never appears in movedComponents');
+    const a = out.chain.components.find((x) => x.name === 'A')!;
+    assert.equal(a.evolution, 0.95);
+    assert.equal(a.visibility, 0.95);
+    assert.equal(a.label.dx, -100);
+    assert.equal(a.label.dy, 0);
+    assert.ok(!out.report.modifiedLabels.includes('A'), 'anchor never appears in modifiedLabels');
+    assert.ok(!out.report.movedComponents.includes('A'), 'anchor never appears in movedComponents');
   });
 });
 
@@ -176,10 +226,12 @@ describe('verifyLayout — DSL invariants on output chain', () => {
       [{ from: 'P', to: 'C' }],
     );
     const out = verifyLayout(c, emitOpts);
-    const p = out.chain.components.find(x => x.name === 'P')!;
-    const ch = out.chain.components.find(x => x.name === 'C')!;
-    assert.ok(p.visibility > ch.visibility,
-      `P.Y (${p.visibility}) must remain > C.Y (${ch.visibility})`);
+    const p = out.chain.components.find((x) => x.name === 'P')!;
+    const ch = out.chain.components.find((x) => x.name === 'C')!;
+    assert.ok(
+      p.visibility > ch.visibility,
+      `P.Y (${p.visibility}) must remain > C.Y (${ch.visibility})`,
+    );
   });
 
   it('keeps every component within global bounds', () => {
@@ -189,9 +241,9 @@ describe('verifyLayout — DSL invariants on output chain', () => {
     ]);
     const out = verifyLayout(c, emitOpts);
     for (const comp of out.chain.components) {
-      assert.ok(comp.evolution  >= 0.10 - 1e-9, `${comp.name} X < 0.10: ${comp.evolution}`);
-      assert.ok(comp.evolution  <= 0.90 + 1e-9, `${comp.name} X > 0.90: ${comp.evolution}`);
-      assert.ok(comp.visibility >= 0.10 - 1e-9, `${comp.name} Y < 0.10: ${comp.visibility}`);
+      assert.ok(comp.evolution >= 0.1 - 1e-9, `${comp.name} X < 0.10: ${comp.evolution}`);
+      assert.ok(comp.evolution <= 0.9 + 1e-9, `${comp.name} X > 0.90: ${comp.evolution}`);
+      assert.ok(comp.visibility >= 0.1 - 1e-9, `${comp.name} Y < 0.10: ${comp.visibility}`);
       assert.ok(comp.visibility <= 0.95 + 1e-9, `${comp.name} Y > 0.95: ${comp.visibility}`);
     }
   });
@@ -217,10 +269,16 @@ describe('verifyLayout — output integrity', () => {
     ]);
     const out = verifyLayout(c, emitOpts);
     for (const comp of out.chain.components) {
-      assert.equal(comp.label.dx, Math.round(comp.label.dx),
-        `${comp.name}.dx is not integer: ${comp.label.dx}`);
-      assert.equal(comp.label.dy, Math.round(comp.label.dy),
-        `${comp.name}.dy is not integer: ${comp.label.dy}`);
+      assert.equal(
+        comp.label.dx,
+        Math.round(comp.label.dx),
+        `${comp.name}.dx is not integer: ${comp.label.dx}`,
+      );
+      assert.equal(
+        comp.label.dy,
+        Math.round(comp.label.dy),
+        `${comp.name}.dy is not integer: ${comp.label.dy}`,
+      );
     }
   });
 });
@@ -234,8 +292,7 @@ describe('verifyLayout — modifiedLabels tracking', () => {
     const out = verifyLayout(c, emitOpts);
     // At least one of the two labels must have moved to resolve the
     // collision.
-    assert.ok(out.report.modifiedLabels.length >= 1,
-      'expected modifiedLabels to include ≥ 1 name');
+    assert.ok(out.report.modifiedLabels.length >= 1, 'expected modifiedLabels to include ≥ 1 name');
   });
 
   it('reports an empty modifiedLabels list when nothing changed', () => {

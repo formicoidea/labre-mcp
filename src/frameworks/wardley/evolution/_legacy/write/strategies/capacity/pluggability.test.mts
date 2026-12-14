@@ -98,10 +98,12 @@ async function test() {
   assert.ok(!final.has('example-seventh'), 'example-seventh should be gone after cleanup');
   console.log(`[7] After cleanup: ${final.size} strategies — [${[...final.keys()].join(', ')}]`);
 
-  console.log('\n✓ Pluggability test PASSED — 7th strategy added and removed with zero code changes\n');
+  console.log(
+    '\n✓ Pluggability test PASSED — 7th strategy added and removed with zero code changes\n',
+  );
 }
 
-test().catch(err => {
+test().catch((err) => {
   // Cleanup on failure
   unlink(TEMP_STRATEGY_FILE).catch(() => {});
   console.error('\n✗ Pluggability test FAILED:', err.message);

@@ -38,7 +38,7 @@ export async function loadSolutionStrategies(): Promise<Map<string, SolutionStra
 
   const entries = await readdir(__dirname);
   const strategyFiles = entries.filter(
-    f =>
+    (f) =>
       (f.endsWith('-strategy.mjs') || f.endsWith('-strategy.mts')) &&
       f !== 'solution-base-strategy.mjs' &&
       f !== 'solution-base-strategy.mts',
@@ -48,7 +48,7 @@ export async function loadSolutionStrategies(): Promise<Map<string, SolutionStra
 
   for (const file of strategyFiles) {
     const fullPath = join(__dirname, file);
-    const mod = await import(pathToFileURL(fullPath).href) as Record<string, unknown>;
+    const mod = (await import(pathToFileURL(fullPath).href)) as Record<string, unknown>;
 
     for (const exportName of Object.keys(mod)) {
       const candidate = mod[exportName];
@@ -79,9 +79,7 @@ export async function getSolutionStrategy(method: string): Promise<SolutionStrat
   const Cls = strategies.get(method);
   if (!Cls) {
     const available = [...strategies.keys()].join(', ');
-    throw new Error(
-      `Unknown solution strategy "${method}". Available: ${available || '(none)'}`,
-    );
+    throw new Error(`Unknown solution strategy "${method}". Available: ${available || '(none)'}`);
   }
   return Cls;
 }

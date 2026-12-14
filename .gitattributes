@@ -1,0 +1,3 @@
+*.mts text eol=lf
+src/lib/vendor/** !text !eol
+schema/*.schema.json text eol=lf

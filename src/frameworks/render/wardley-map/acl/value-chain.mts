@@ -31,7 +31,10 @@ import { buildIdMap, flipVisibility } from '#lib/owm/canonical-ids.mjs';
 
 // PositionedValueChain `type` (OWM enum) → renderer {type, subtype?}.
 // market/ecosystem are renderer SUBTYPES of a `component`.
-function toRendererType(c: PositionedComponent): { type: 'anchor' | 'component' | 'pipeline'; subtype?: string } {
+function toRendererType(c: PositionedComponent): {
+  type: 'anchor' | 'component' | 'pipeline';
+  subtype?: string;
+} {
   if (c.type === 'market') return { type: 'component', subtype: 'market' };
   if (c.type === 'ecosystem') return { type: 'component', subtype: 'ecosystem' };
   const type = c.type as 'anchor' | 'component' | 'pipeline';
@@ -43,7 +46,10 @@ function toRendererType(c: PositionedComponent): { type: 'anchor' | 'component' 
 }
 
 // Renderer {type, subtype} → PositionedValueChain OWM type + chain role (inverse).
-function fromRendererType(type: string, subtype?: string): { owmType: OwmComponentType; role: ChainRole } {
+function fromRendererType(
+  type: string,
+  subtype?: string,
+): { owmType: OwmComponentType; role: ChainRole } {
   if (subtype === 'market') return { owmType: 'market', role: 'capability' };
   if (subtype === 'ecosystem') return { owmType: 'ecosystem', role: 'capability' };
   if (type === 'anchor') return { owmType: 'anchor', role: 'anchor' };
@@ -64,7 +70,9 @@ export function fromPositionedValueChain(chain: PositionedValueChain): WardleyMa
     // natures; the renderer schema only allows them on subtype `functional`
     // (userNeed requires natural/anthropic, etc.). Attach only where valid.
     const nature =
-      subtype === 'functional' && c.nature && NATURE_PASSTHROUGH.has(c.nature) ? c.nature : undefined;
+      subtype === 'functional' && c.nature && NATURE_PASSTHROUGH.has(c.nature)
+        ? c.nature
+        : undefined;
     return {
       id: idByName.get(c.name)!,
       label: { name: c.name, position: { dx: c.label.dx, dy: c.label.dy } },
@@ -72,7 +80,10 @@ export function fromPositionedValueChain(chain: PositionedValueChain): WardleyMa
       ...(subtype ? { subtype } : {}),
       ...(nature ? { nature } : {}),
       ...(c.description ? { description: c.description } : {}),
-      position: { evolution: { scalar: c.evolution }, visibility: { scalar: flipVisibility(c.visibility) } },
+      position: {
+        evolution: { scalar: c.evolution },
+        visibility: { scalar: flipVisibility(c.visibility) },
+      },
     };
   });
 
@@ -106,7 +117,8 @@ export function toPositionedValueChain(map: WardleyMap): PositionedValueChain {
 
   const components: PositionedComponent[] = map.components.map((c) => {
     const { owmType, role } = fromRendererType(c.type, c.subtype);
-    const nature = c.nature && NATURE_PASSTHROUGH.has(c.nature) ? (c.nature as CapabilityNature) : undefined;
+    const nature =
+      c.nature && NATURE_PASSTHROUGH.has(c.nature) ? (c.nature as CapabilityNature) : undefined;
     const pc: PositionedComponent = {
       name: c.label.name,
       type: owmType,

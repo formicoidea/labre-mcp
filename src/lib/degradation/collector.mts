@@ -5,16 +5,8 @@
 // and pass it down through their pipeline so that any external call can
 // record fallback events without throwing.
 
-import type {
-  Degradable,
-  DegradationEvent,
-  DegradationSeverity,
-} from './types.mjs';
-import {
-  logInfo,
-  logWarning,
-  logError,
-} from '../mcp-notifications.mjs';
+import type { Degradable, DegradationEvent, DegradationSeverity } from './types.mjs';
+import { logInfo, logWarning, logError } from '../mcp-notifications.mjs';
 import { toErrorMessage } from '../errors.mjs';
 
 type RecordInput = Omit<DegradationEvent, 'at'> & { at?: string };

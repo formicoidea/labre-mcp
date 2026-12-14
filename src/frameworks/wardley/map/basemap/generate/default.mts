@@ -56,10 +56,16 @@ export class WardleyMapBasemapGenerateDefaultStrategy extends BaseStrategy<
     });
 
     return {
-      signals: [{ name: 'hasContext', value: contextStr !== undefined, source: 'user-input', capturedAt }],
+      signals: [
+        { name: 'hasContext', value: contextStr !== undefined, source: 'user-input', capturedAt },
+      ],
       reasoning: [],
       insights: [
-        { text: 'basemap skeleton generated (components empty; fill via value-chain:generate)', by: METHOD_ID, type: 'other' },
+        {
+          text: 'basemap skeleton generated (components empty; fill via value-chain:generate)',
+          by: METHOD_ID,
+          type: 'other',
+        },
       ],
       result: map,
     };

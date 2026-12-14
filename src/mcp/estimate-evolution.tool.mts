@@ -7,19 +7,22 @@
 // The handler delegates to `handleEstimateEvolutionViaRecipe` which runs
 // the canonical recipe through the kernel runner.
 
-import { z } from "zod";
-import type { ToolDefinition } from "#core/transport/mcp-handler.mjs";
-import { EstimateEvolutionInputSchema } from "#schemas/estimate-evolution.schema.mjs";
-import { handleEstimateEvolutionViaRecipe } from "./estimate-evolution-via-recipe.mjs";
+import { z } from 'zod';
+import type { ToolDefinition } from '#core/transport/mcp-handler.mjs';
+import { EstimateEvolutionInputSchema } from '#schemas/estimate-evolution.schema.mjs';
+import { handleEstimateEvolutionViaRecipe } from './estimate-evolution-via-recipe.mjs';
 
 export const ESTIMATE_EVOLUTION_TOOL: ToolDefinition = {
-  name: "estimateEvolution",
+  name: 'estimateEvolution',
   description:
-    "Estimate the Wardley Map evolution position of a component via the recipe runner. " +
-    "Dispatches through the canonical estimate-component-evolution recipe (node:identify → position-functional-in-evolution:llm-direct). " +
-    "Returns recipeRunId, the AST, the events trace, and the artifact path under ~/.labre-mcp/runs/.",
+    'Estimate the Wardley Map evolution position of a component via the recipe runner. ' +
+    'Dispatches through the canonical estimate-component-evolution recipe (node:identify → position-functional-in-evolution:llm-direct). ' +
+    'Returns recipeRunId, the AST, the events trace, and the artifact path under ~/.labre-mcp/runs/.',
   // any: zod-to-json conversion — the schema is well-typed at the Zod layer
-  inputSchema: z.toJSONSchema(EstimateEvolutionInputSchema, { io: "input" }) as Record<string, unknown>,
+  inputSchema: z.toJSONSchema(EstimateEvolutionInputSchema, { io: 'input' }) as Record<
+    string,
+    unknown
+  >,
   async handler(args, context) {
     // any: args is the open MCP arguments envelope; the handler validates internally
     return handleEstimateEvolutionViaRecipe({

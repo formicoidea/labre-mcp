@@ -1,124 +1,128 @@
-import { describe, it } from "node:test";
-import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from "jose";
-import "#lib/prompts/init.mjs";
-import { buildApp } from "./http-server.mjs";
-import { buildBootRegistry } from "./labre-daemon.mjs";
-import { noopAuthMiddleware, AuthenticationError } from "./auth-middleware.mjs";
-import { buildSupabaseAuthMiddleware } from "./supabase-auth.mjs";
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from 'jose';
+import '#lib/prompts/init.mjs';
+import { buildApp } from './http-server.mjs';
+import { buildBootRegistry } from './labre-daemon.mjs';
+import { noopAuthMiddleware, AuthenticationError } from './auth-middleware.mjs';
+import { buildSupabaseAuthMiddleware } from './supabase-auth.mjs';
 
 function buildTestApp() {
   return buildApp({ tools: buildBootRegistry(), auth: noopAuthMiddleware });
 }
 
 async function rpcCall(app: ReturnType<typeof buildApp>, body: unknown): Promise<unknown> {
-  const res = await app.request("/mcp", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
+  const res = await app.request('/mcp', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
   if (res.status === 204) return null;
   return res.json();
 }
 
-function toolPayload<T>(response: { result: { content: Array<{ type: string; text: string }> } }): T {
+function toolPayload<T>(response: {
+  result: { content: Array<{ type: string; text: string }> };
+}): T {
   assert.ok(Array.isArray(response.result.content));
-  assert.equal(response.result.content[0]?.type, "text");
+  assert.equal(response.result.content[0]?.type, 'text');
   return JSON.parse(response.result.content[0].text) as T;
 }
 
-describe("labre-mcp HTTP transport", () => {
-  it("GET /health responds ok", async () => {
+describe('labre-mcp HTTP transport', () => {
+  it('GET /health responds ok', async () => {
     const app = buildTestApp();
-    const res = await app.request("/health");
+    const res = await app.request('/health');
     assert.equal(res.status, 200);
     const body = (await res.json()) as { status: string };
-    assert.equal(body.status, "ok");
+    assert.equal(body.status, 'ok');
   });
 
-  it("GET /version returns server info", async () => {
+  it('GET /version returns server info', async () => {
     const app = buildTestApp();
-    const res = await app.request("/version");
+    const res = await app.request('/version');
     const body = (await res.json()) as { name: string; version: string };
-    assert.equal(body.name, "labre-mcp");
+    assert.equal(body.name, 'labre-mcp');
   });
 
-  it("GET /schemas serves a published schema and 404s the rest", async () => {
+  it('GET /schemas serves a published schema and 404s the rest', async () => {
     const app = buildTestApp();
 
-    const ok = await app.request("/schemas/json-labre.schema.json");
+    const ok = await app.request('/schemas/json-labre.schema.json');
     assert.equal(ok.status, 200);
-    assert.equal(ok.headers.get("content-type"), "application/schema+json");
+    assert.equal(ok.headers.get('content-type'), 'application/schema+json');
     const schema = (await ok.json()) as { $id: string };
     assert.match(schema.$id, /json-labre\.schema\.json$/);
 
-    const missing = await app.request("/schemas/nope.schema.json");
+    const missing = await app.request('/schemas/nope.schema.json');
     assert.equal(missing.status, 404);
 
-    const traversal = await app.request("/schemas/..%2Fpackage.json");
+    const traversal = await app.request('/schemas/..%2Fpackage.json');
     assert.equal(traversal.status, 404);
   });
 
-  it("MCP ping returns empty success", async () => {
+  it('MCP ping returns empty success', async () => {
     const app = buildTestApp();
     const response = (await rpcCall(app, {
-      jsonrpc: "2.0",
+      jsonrpc: '2.0',
       id: 1,
-      method: "ping",
+      method: 'ping',
     })) as { id: number; result: unknown };
     assert.equal(response.id, 1);
     assert.deepEqual(response.result, {});
   });
 
-  it("MCP initialize returns server info + capabilities", async () => {
+  it('MCP initialize returns server info + capabilities', async () => {
     const app = buildTestApp();
     const response = (await rpcCall(app, {
-      jsonrpc: "2.0",
+      jsonrpc: '2.0',
       id: 2,
-      method: "initialize",
-      params: { protocolVersion: "2024-11-05", clientInfo: { name: "test", version: "1.0" } },
+      method: 'initialize',
+      params: { protocolVersion: '2024-11-05', clientInfo: { name: 'test', version: '1.0' } },
     })) as { result: { serverInfo: { name: string }; capabilities: object } };
-    assert.equal(response.result.serverInfo.name, "labre-mcp");
+    assert.equal(response.result.serverInfo.name, 'labre-mcp');
     assert.ok(response.result.capabilities);
   });
 
-  it("MCP tools/list returns the registered tools", async () => {
+  it('MCP tools/list returns the registered tools', async () => {
     const app = buildTestApp();
     const response = (await rpcCall(app, {
-      jsonrpc: "2.0",
+      jsonrpc: '2.0',
       id: 3,
-      method: "tools/list",
+      method: 'tools/list',
     })) as { result: { tools: Array<{ name: string; inputSchema: unknown }> } };
     // The boot surface is identical over HTTP and stdio (ARCH-14); the exact
     // list is asserted once in labre-stdio.test.mts.
     const names = response.result.tools.map((t) => t.name).sort();
     assert.deepEqual(names, [
-      "__ping__",
-      "estimateEvolution",
-      "evaluateMap",
-      "generateValueChain",
-      "runBenchmarkScenario",
-      "runCommand",
-      "runRecipe",
+      '__ping__',
+      'estimateEvolution',
+      'evaluateMap',
+      'generateValueChain',
+      'runBenchmarkScenario',
+      'runCommand',
+      'runRecipe',
     ]);
     // Every advertised tool carries a JSON Schema — that is what makes the
     // recipe-backed tools (B3) discoverable rather than runRecipe-only.
     for (const tool of response.result.tools) {
-      assert.equal(typeof tool.inputSchema, "object", `${tool.name} advertises an inputSchema`);
+      assert.equal(typeof tool.inputSchema, 'object', `${tool.name} advertises an inputSchema`);
     }
   });
 
-  it("MCP tools/call invokes the smoke tool", async () => {
+  it('MCP tools/call invokes the smoke tool', async () => {
     const app = buildTestApp();
     const response = (await rpcCall(app, {
-      jsonrpc: "2.0",
+      jsonrpc: '2.0',
       id: 4,
-      method: "tools/call",
-      params: { name: "__ping__", arguments: { message: "hello" } },
-    })) as { result: { content: Array<{ type: string; text: string }>; structuredContent: unknown } };
+      method: 'tools/call',
+      params: { name: '__ping__', arguments: { message: 'hello' } },
+    })) as {
+      result: { content: Array<{ type: string; text: string }>; structuredContent: unknown };
+    };
     const payload = toolPayload<{
       result: { echoed: { message: string }; daemon: string };
       degraded: boolean;
@@ -127,86 +131,86 @@ describe("labre-mcp HTTP transport", () => {
     assert.deepEqual(response.result.structuredContent, payload);
     assert.equal(payload.degraded, false);
     assert.deepEqual(payload.degradationEvents, []);
-    assert.equal(payload.result.echoed.message, "hello");
-    assert.equal(payload.result.daemon, "labre-mcp");
+    assert.equal(payload.result.echoed.message, 'hello');
+    assert.equal(payload.result.daemon, 'labre-mcp');
   });
 
-  it("MCP unknown tool returns method-not-found error", async () => {
+  it('MCP unknown tool returns method-not-found error', async () => {
     const app = buildTestApp();
     const response = (await rpcCall(app, {
-      jsonrpc: "2.0",
+      jsonrpc: '2.0',
       id: 5,
-      method: "tools/call",
-      params: { name: "does-not-exist" },
+      method: 'tools/call',
+      params: { name: 'does-not-exist' },
     })) as { error: { code: number; message: string } };
     assert.equal(response.error.code, -32601);
   });
 
-  it("notifications return 204 with no body", async () => {
+  it('notifications return 204 with no body', async () => {
     const app = buildTestApp();
-    const res = await app.request("/mcp", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }),
+    const res = await app.request('/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
     });
     assert.equal(res.status, 204);
   });
 
-  it("invalid JSON returns parse error", async () => {
+  it('invalid JSON returns parse error', async () => {
     const app = buildTestApp();
-    const res = await app.request("/mcp", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: "not-json{",
+    const res = await app.request('/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: 'not-json{',
     });
     assert.equal(res.status, 400);
   });
 
-  it("MCP estimateEvolution via tools/call runs the recipe end-to-end", async () => {
+  it('MCP estimateEvolution via tools/call runs the recipe end-to-end', async () => {
     // Setup: temp project root with override recipe that uses s-curve only
     // (deterministic, no LLM call required).
-    const projectRoot = await mkdtemp(join(tmpdir(), "labre-http-m12-"));
-    const recipeDir = join(projectRoot, "recipes", "wardley", "map");
+    const projectRoot = await mkdtemp(join(tmpdir(), 'labre-http-m12-'));
+    const recipeDir = join(projectRoot, 'recipes', 'wardley', 'map');
     await mkdir(recipeDir, { recursive: true });
     await writeFile(
-      join(recipeDir, "estimate-component-evolution.recipe.json"),
+      join(recipeDir, 'estimate-component-evolution.recipe.json'),
       JSON.stringify({
-        schemaVersion: "1.0",
-        name: "estimate-component-evolution",
-        domain: "wardley",
-        tool: "map",
-        description: "TEST override — s-curve only",
+        schemaVersion: '1.0',
+        name: 'estimate-component-evolution',
+        domain: 'wardley',
+        tool: 'map',
+        description: 'TEST override — s-curve only',
         steps: [
           {
-            stepId: "estimate",
-            tool: "wardley:map:climate:position-functional-in-evolution:s-curve",
-            in: "$.input",
-            out: "$.estimate",
+            stepId: 'estimate',
+            tool: 'wardley:map:climate:position-functional-in-evolution:s-curve',
+            in: '$.input',
+            out: '$.estimate',
           },
         ],
         listeners: {},
       }),
-      "utf8",
+      'utf8',
     );
-    const artifactDir = join(projectRoot, ".artifacts");
+    const artifactDir = join(projectRoot, '.artifacts');
     await mkdir(artifactDir, { recursive: true });
 
     const app = buildTestApp();
     const response = (await rpcCall(app, {
-      jsonrpc: "2.0",
+      jsonrpc: '2.0',
       id: 100,
-      method: "tools/call",
+      method: 'tools/call',
       params: {
-        name: "estimateEvolution",
+        name: 'estimateEvolution',
         arguments: {
-          name: "CRM",
+          name: 'CRM',
           certitude: 0.85,
           ubiquity: 0.6,
           _context: {
-            projectId: "m12-http",
+            projectId: 'm12-http',
             projectRoot,
-            sessionId: "s-http-1",
-            domain: "wardley",
+            sessionId: 's-http-1',
+            domain: 'wardley',
             artifactDir,
           },
         },
@@ -235,35 +239,33 @@ describe("labre-mcp HTTP transport", () => {
     assert.ok(inner.recipeRunId.length > 0);
     assert.equal(
       inner.ast.estimate?.result?.method,
-      "wardley:map:climate:position-functional-in-evolution:s-curve",
+      'wardley:map:climate:position-functional-in-evolution:s-curve',
     );
     const phases = inner.events.map((e) => e.phase);
-    assert.ok(phases.includes("step-start"));
-    assert.ok(phases.includes("step-end"));
-    assert.ok(phases.includes("run-end"));
+    assert.ok(phases.includes('step-start'));
+    assert.ok(phases.includes('step-end'));
+    assert.ok(phases.includes('run-end'));
 
     // Verify artefact written
     assert.ok(inner.artifactPath !== null);
-    const artifactJson = JSON.parse(
-      await readFile(inner.artifactPath as string, "utf8"),
-    );
-    assert.equal(artifactJson.projectId, "m12-http");
-    assert.equal(artifactJson.sessionId, "s-http-1");
+    const artifactJson = JSON.parse(await readFile(inner.artifactPath as string, 'utf8'));
+    assert.equal(artifactJson.projectId, 'm12-http');
+    assert.equal(artifactJson.sessionId, 's-http-1');
   });
 });
 
-describe("labre-mcp GET /config/llm (ops endpoint)", () => {
-  const ADMIN_TOKEN = "ops-secret-token";
+describe('labre-mcp GET /config/llm (ops endpoint)', () => {
+  const ADMIN_TOKEN = 'ops-secret-token';
   const STUB_CONFIG = {
-    defaultProvider: "opencode",
+    defaultProvider: 'opencode',
     providers: {
-      opencode: { kind: "http-api", baseUrl: "https://x", apiKeyEnv: "OPENCODE_API_KEY" },
-      claude: { kind: "agent-sdk" },
+      opencode: { kind: 'http-api', baseUrl: 'https://x', apiKeyEnv: 'OPENCODE_API_KEY' },
+      claude: { kind: 'agent-sdk' },
     },
     strategies: {
-      "some:strategy": { provider: "opencode", model: "kimi-k2.5", topLogprobs: 5 },
+      'some:strategy': { provider: 'opencode', model: 'kimi-k2.5', topLogprobs: 5 },
     },
-  } as unknown as import("#lib/llm/config.schema.mjs").LLMConfig;
+  } as unknown as import('#lib/llm/config.schema.mjs').LLMConfig;
 
   function buildConfigApp() {
     return buildApp({
@@ -273,20 +275,20 @@ describe("labre-mcp GET /config/llm (ops endpoint)", () => {
     });
   }
 
-  it("returns 503 when LABRE_MCP_ADMIN_TOKEN is unset", async () => {
+  it('returns 503 when LABRE_MCP_ADMIN_TOKEN is unset', async () => {
     delete process.env.LABRE_MCP_ADMIN_TOKEN;
-    const res = await buildConfigApp().request("/config/llm");
+    const res = await buildConfigApp().request('/config/llm');
     assert.equal(res.status, 503);
-    assert.deepEqual(await res.json(), { error: "config endpoint disabled" });
+    assert.deepEqual(await res.json(), { error: 'config endpoint disabled' });
   });
 
-  it("returns 401 with a missing or wrong bearer token", async () => {
+  it('returns 401 with a missing or wrong bearer token', async () => {
     process.env.LABRE_MCP_ADMIN_TOKEN = ADMIN_TOKEN;
     try {
-      const noHeader = await buildConfigApp().request("/config/llm");
+      const noHeader = await buildConfigApp().request('/config/llm');
       assert.equal(noHeader.status, 401);
-      const wrong = await buildConfigApp().request("/config/llm", {
-        headers: { authorization: "Bearer nope" },
+      const wrong = await buildConfigApp().request('/config/llm', {
+        headers: { authorization: 'Bearer nope' },
       });
       assert.equal(wrong.status, 401);
     } finally {
@@ -294,11 +296,11 @@ describe("labre-mcp GET /config/llm (ops endpoint)", () => {
     }
   });
 
-  it("returns 200 with the resolved config and per-provider hasKey (no secret values)", async () => {
+  it('returns 200 with the resolved config and per-provider hasKey (no secret values)', async () => {
     process.env.LABRE_MCP_ADMIN_TOKEN = ADMIN_TOKEN;
-    process.env.OPENCODE_API_KEY = "sk-live-should-not-leak";
+    process.env.OPENCODE_API_KEY = 'sk-live-should-not-leak';
     try {
-      const res = await buildConfigApp().request("/config/llm", {
+      const res = await buildConfigApp().request('/config/llm', {
         headers: { authorization: `Bearer ${ADMIN_TOKEN}` },
       });
       assert.equal(res.status, 200);
@@ -307,14 +309,14 @@ describe("labre-mcp GET /config/llm (ops endpoint)", () => {
         providers: Record<string, { kind: string; apiKeyEnv?: string; hasKey: boolean }>;
         strategies: Record<string, { provider: string; model: string }>;
       };
-      assert.equal(body.defaultProvider, "opencode");
-      assert.equal(body.providers.opencode.apiKeyEnv, "OPENCODE_API_KEY");
+      assert.equal(body.defaultProvider, 'opencode');
+      assert.equal(body.providers.opencode.apiKeyEnv, 'OPENCODE_API_KEY');
       assert.equal(body.providers.opencode.hasKey, true);
       // No env var set for the agent-sdk provider → hasKey false.
       assert.equal(body.providers.claude.hasKey, false);
-      assert.equal(body.strategies["some:strategy"].model, "kimi-k2.5");
+      assert.equal(body.strategies['some:strategy'].model, 'kimi-k2.5');
       // Secret values never appear anywhere in the payload.
-      assert.ok(!JSON.stringify(body).includes("sk-live-should-not-leak"));
+      assert.ok(!JSON.stringify(body).includes('sk-live-should-not-leak'));
     } finally {
       delete process.env.LABRE_MCP_ADMIN_TOKEN;
       delete process.env.OPENCODE_API_KEY;
@@ -322,24 +324,24 @@ describe("labre-mcp GET /config/llm (ops endpoint)", () => {
   });
 });
 
-describe("labre-mcp HTTP transport with supabase auth", () => {
+describe('labre-mcp HTTP transport with supabase auth', () => {
   async function buildAuthedApp() {
-    const { publicKey, privateKey } = await generateKeyPair("ES256");
+    const { publicKey, privateKey } = await generateKeyPair('ES256');
     const publicJwk = await exportJWK(publicKey);
-    const jwks = createLocalJWKSet({ keys: [{ ...publicJwk, alg: "ES256", use: "sig" }] });
+    const jwks = createLocalJWKSet({ keys: [{ ...publicJwk, alg: 'ES256', use: 'sig' }] });
     const app = buildApp({
       tools: buildBootRegistry(),
-      auth: buildSupabaseAuthMiddleware({ supabaseUrl: "https://test.supabase.co", jwks }),
+      auth: buildSupabaseAuthMiddleware({ supabaseUrl: 'https://test.supabase.co', jwks }),
     });
     return { app, privateKey };
   }
 
-  it("missing token returns 401 with JSON-RPC code -32001", async () => {
+  it('missing token returns 401 with JSON-RPC code -32001', async () => {
     const { app } = await buildAuthedApp();
-    const res = await app.request("/mcp", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 7, method: "ping" }),
+    const res = await app.request('/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'ping' }),
     });
     assert.equal(res.status, 401);
     const body = (await res.json()) as {
@@ -347,30 +349,30 @@ describe("labre-mcp HTTP transport with supabase auth", () => {
       id: number;
       error: { code: number; message: string };
     };
-    assert.equal(body.jsonrpc, "2.0");
+    assert.equal(body.jsonrpc, '2.0');
     assert.equal(body.id, 7);
     assert.equal(body.error.code, -32001);
-    assert.equal(body.error.message, "unauthorized");
+    assert.equal(body.error.message, 'unauthorized');
   });
 
-  it("valid token dispatches normally", async () => {
+  it('valid token dispatches normally', async () => {
     const { app, privateKey } = await buildAuthedApp();
     const now = Math.floor(Date.now() / 1000);
-    const token = await new SignJWT({ role: "authenticated" })
-      .setProtectedHeader({ alg: "ES256" })
-      .setSubject("user-http-1")
-      .setAudience("authenticated")
+    const token = await new SignJWT({ role: 'authenticated' })
+      .setProtectedHeader({ alg: 'ES256' })
+      .setSubject('user-http-1')
+      .setAudience('authenticated')
       .setIssuedAt(now)
       .setExpirationTime(now + 3600)
       .sign(privateKey);
 
-    const res = await app.request("/mcp", {
-      method: "POST",
+    const res = await app.request('/mcp', {
+      method: 'POST',
       headers: {
-        "content-type": "application/json",
+        'content-type': 'application/json',
         authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 8, method: "ping" }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 8, method: 'ping' }),
     });
     assert.equal(res.status, 200);
     const body = (await res.json()) as { id: number; result: unknown };
@@ -378,46 +380,46 @@ describe("labre-mcp HTTP transport with supabase auth", () => {
     assert.deepEqual(body.result, {});
   });
 
-  it("onAuthenticated hook runs after auth with the raw headers and enriched context", async () => {
+  it('onAuthenticated hook runs after auth with the raw headers and enriched context', async () => {
     const seen: Array<{ authorization?: string; userId?: string }> = [];
     const app = buildApp({
       tools: buildBootRegistry(),
       auth: {
         async authenticate(_headers, context) {
-          return { ...context, auth: { userId: "user-hook-1" } };
+          return { ...context, auth: { userId: 'user-hook-1' } };
         },
       },
       onAuthenticated: async (headers, context) => {
-        seen.push({ authorization: headers["authorization"], userId: context.auth?.userId });
+        seen.push({ authorization: headers['authorization'], userId: context.auth?.userId });
       },
     });
 
-    const res = await app.request("/mcp", {
-      method: "POST",
+    const res = await app.request('/mcp', {
+      method: 'POST',
       headers: {
-        "content-type": "application/json",
-        authorization: "Bearer caller-token",
+        'content-type': 'application/json',
+        authorization: 'Bearer caller-token',
       },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 10, method: "ping" }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'ping' }),
     });
     assert.equal(res.status, 200);
     assert.equal(seen.length, 1);
-    assert.equal(seen[0].authorization, "Bearer caller-token");
-    assert.equal(seen[0].userId, "user-hook-1");
+    assert.equal(seen[0].authorization, 'Bearer caller-token');
+    assert.equal(seen[0].userId, 'user-hook-1');
   });
 
-  it("onAuthenticated hook failure does not fail the request", async () => {
+  it('onAuthenticated hook failure does not fail the request', async () => {
     const app = buildApp({
       tools: buildBootRegistry(),
       auth: noopAuthMiddleware,
       onAuthenticated: async () => {
-        throw new Error("bundle refresh exploded");
+        throw new Error('bundle refresh exploded');
       },
     });
-    const res = await app.request("/mcp", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 11, method: "ping" }),
+    const res = await app.request('/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 11, method: 'ping' }),
     });
     assert.equal(res.status, 200);
     const body = (await res.json()) as { id: number; result: unknown };
@@ -425,12 +427,12 @@ describe("labre-mcp HTTP transport with supabase auth", () => {
     assert.deepEqual(body.result, {});
   });
 
-  it("noop middleware still accepts header-less requests", async () => {
+  it('noop middleware still accepts header-less requests', async () => {
     const app = buildApp({ tools: buildBootRegistry(), auth: noopAuthMiddleware });
-    const res = await app.request("/mcp", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 9, method: "ping" }),
+    const res = await app.request('/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 9, method: 'ping' }),
     });
     assert.equal(res.status, 200);
     const body = (await res.json()) as { id: number; result: unknown };
@@ -439,56 +441,52 @@ describe("labre-mcp HTTP transport with supabase auth", () => {
   });
 });
 
-describe("labre-mcp OAuth protected-resource discovery (RFC 9728)", () => {
+describe('labre-mcp OAuth protected-resource discovery (RFC 9728)', () => {
   const OAUTH = {
-    resource: "https://framework-mcp.labre.app/mcp",
-    authServer: "https://labre.app",
+    resource: 'https://framework-mcp.labre.app/mcp',
+    authServer: 'https://labre.app',
   };
-  const METADATA_URL =
-    "https://framework-mcp.labre.app/.well-known/oauth-protected-resource";
+  const METADATA_URL = 'https://framework-mcp.labre.app/.well-known/oauth-protected-resource';
 
   // A middleware that always rejects, to exercise the 401 WWW-Authenticate path
   // without needing a real token.
   const rejectingAuth = {
     async authenticate(): Promise<never> {
-      throw new AuthenticationError("no token");
+      throw new AuthenticationError('no token');
     },
   };
 
-  it("serves the protected-resource metadata when configured", async () => {
+  it('serves the protected-resource metadata when configured', async () => {
     const app = buildApp({ tools: buildBootRegistry(), auth: noopAuthMiddleware, oauth: OAUTH });
-    const res = await app.request("/.well-known/oauth-protected-resource");
+    const res = await app.request('/.well-known/oauth-protected-resource');
     assert.equal(res.status, 200);
     const body = (await res.json()) as { resource: string; authorization_servers: string[] };
     assert.equal(body.resource, OAUTH.resource);
     assert.deepEqual(body.authorization_servers, [OAUTH.authServer]);
   });
 
-  it("stamps a 401 with WWW-Authenticate pointing at the resource metadata", async () => {
+  it('stamps a 401 with WWW-Authenticate pointing at the resource metadata', async () => {
     const app = buildApp({ tools: buildBootRegistry(), auth: rejectingAuth, oauth: OAUTH });
-    const res = await app.request("/mcp", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+    const res = await app.request('/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
     });
     assert.equal(res.status, 401);
-    assert.equal(
-      res.headers.get("WWW-Authenticate"),
-      `Bearer resource_metadata="${METADATA_URL}"`,
-    );
+    assert.equal(res.headers.get('WWW-Authenticate'), `Bearer resource_metadata="${METADATA_URL}"`);
   });
 
-  it("is fully off when unconfigured: no well-known route, plain 401", async () => {
+  it('is fully off when unconfigured: no well-known route, plain 401', async () => {
     const app = buildApp({ tools: buildBootRegistry(), auth: rejectingAuth });
-    const wellKnown = await app.request("/.well-known/oauth-protected-resource");
+    const wellKnown = await app.request('/.well-known/oauth-protected-resource');
     assert.equal(wellKnown.status, 404);
 
-    const res = await app.request("/mcp", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+    const res = await app.request('/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
     });
     assert.equal(res.status, 401);
-    assert.equal(res.headers.get("WWW-Authenticate"), null);
+    assert.equal(res.headers.get('WWW-Authenticate'), null);
   });
 });

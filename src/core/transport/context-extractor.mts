@@ -6,8 +6,8 @@
 // V3 SaaS will require the context to be present and authenticated — the
 // no-op auth middleware (auth-middleware.mts) becomes the gating point.
 
-import { randomUUID } from "node:crypto";
-import { type RequestContext, RequestContextSchema } from "../context/request-context.mjs";
+import { randomUUID } from 'node:crypto';
+import { type RequestContext, RequestContextSchema } from '../context/request-context.mjs';
 
 const DEFAULT_PROJECT_ROOT = process.cwd();
 
@@ -19,7 +19,7 @@ export function extractContext(params: unknown): RequestContext {
   const topLevel = (params as { _context?: unknown })?._context;
   const fromArgs = (params as { arguments?: { _context?: unknown } })?.arguments?._context;
   for (const ctx of [topLevel, fromArgs]) {
-    if (ctx && typeof ctx === "object") {
+    if (ctx && typeof ctx === 'object') {
       const parsed = RequestContextSchema.safeParse(ctx);
       if (parsed.success) return parsed.data;
     }
@@ -27,9 +27,9 @@ export function extractContext(params: unknown): RequestContext {
 
   // Fallback for ad-hoc clients in V1 only — boot-time projectRoot.
   return {
-    projectId: "default",
+    projectId: 'default',
     projectRoot: DEFAULT_PROJECT_ROOT,
     sessionId: randomUUID(),
-    domain: "wardley",
+    domain: 'wardley',
   };
 }

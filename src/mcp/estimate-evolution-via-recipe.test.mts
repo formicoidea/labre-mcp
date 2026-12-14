@@ -71,7 +71,10 @@ describe('handleEstimateEvolutionViaRecipe — end-to-end wiring', () => {
       signals: Array<{ name: string }>;
     };
     assert.ok(estimate.result);
-    assert.equal(estimate.result.method, 'wardley:map:climate:position-functional-in-evolution:s-curve');
+    assert.equal(
+      estimate.result.method,
+      'wardley:map:climate:position-functional-in-evolution:s-curve',
+    );
     assert.ok(estimate.result.evolution >= 0 && estimate.result.evolution <= 1);
     assert.ok(estimate.signals.length >= 2, 'certitude + ubiquity captured as signals');
 
@@ -87,7 +90,10 @@ describe('handleEstimateEvolutionViaRecipe — end-to-end wiring', () => {
     assert.ok(result.envelope.signals.length >= 2, 'aggregated signals from s-curve step');
     assert.ok(Array.isArray(result.envelope.trace));
     assert.equal(result.envelope.trace.length, 1, 'one trace entry per step');
-    assert.equal(result.envelope.trace[0].command, 'wardley:map:climate:position-functional-in-evolution:s-curve');
+    assert.equal(
+      result.envelope.trace[0].command,
+      'wardley:map:climate:position-functional-in-evolution:s-curve',
+    );
 
     // Artefact was written
     assert.ok(result.artifactPath !== null, 'artifact path returned');

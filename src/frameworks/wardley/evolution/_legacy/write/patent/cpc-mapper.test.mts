@@ -47,7 +47,7 @@ function mockTaxonomyCache(data = {}) {
 
 /** Helper to add title field to mock entries if missing */
 function withTitles(entries) {
-  return entries.map(e => ({ title: e.code, ...e }));
+  return entries.map((e) => ({ title: e.code, ...e }));
 }
 
 // ─── isValidCpcCode ─────────────────────────────────────────────────────────
@@ -135,7 +135,10 @@ describe('llmPickFromList', () => {
   it('returns single entry list without LLM call', async () => {
     const entries = [{ code: 'G06F', cnt: 100 }];
     let called = false;
-    const result = await llmPickFromList('test', entries, async () => { called = true; return ''; });
+    const result = await llmPickFromList('test', entries, async () => {
+      called = true;
+      return '';
+    });
     assert.deepEqual(result, ['G06F']);
     assert.ok(!called);
   });
@@ -156,8 +159,10 @@ describe('llmPickFromList', () => {
 
   it('caps at 3 results', async () => {
     const entries = [
-      { code: 'A', cnt: 1 }, { code: 'B', cnt: 1 },
-      { code: 'C', cnt: 1 }, { code: 'D', cnt: 1 },
+      { code: 'A', cnt: 1 },
+      { code: 'B', cnt: 1 },
+      { code: 'C', cnt: 1 },
+      { code: 'D', cnt: 1 },
     ];
     const result = await llmPickFromList('test', entries, mockLlm('A\nB\nC\nD'));
     assert.ok(result.length <= 3);
@@ -169,9 +174,18 @@ describe('llmPickFromList', () => {
 describe('progressiveDiscovery', () => {
   it('discovers codes through full hierarchy with titles', async () => {
     const cache = mockTaxonomyCache({
-      'G06': [{ code: 'G06F', cnt: 8780599, title: 'ELECTRIC DIGITAL DATA PROCESSING' }, { code: 'G06N', cnt: 507836, title: 'COMPUTING MODELS' }],
-      'G06F': [{ code: 'G06F9/', cnt: 939043, title: 'Program control' }, { code: 'G06F3/', cnt: 2104238, title: 'Input/Output' }],
-      'G06F9/': [{ code: 'G06F9/455', cnt: 64647, title: 'Emulation; Virtualisation' }, { code: 'G06F9/50', cnt: 24327, title: 'Resource allocation' }],
+      G06: [
+        { code: 'G06F', cnt: 8780599, title: 'ELECTRIC DIGITAL DATA PROCESSING' },
+        { code: 'G06N', cnt: 507836, title: 'COMPUTING MODELS' },
+      ],
+      G06F: [
+        { code: 'G06F9/', cnt: 939043, title: 'Program control' },
+        { code: 'G06F3/', cnt: 2104238, title: 'Input/Output' },
+      ],
+      'G06F9/': [
+        { code: 'G06F9/455', cnt: 64647, title: 'Emulation; Virtualisation' },
+        { code: 'G06F9/50', cnt: 24327, title: 'Resource allocation' },
+      ],
     });
 
     const llm = mockLlmSequence(['G06', 'G06F', 'G06F9/', 'G06F9/455']);
@@ -183,8 +197,8 @@ describe('progressiveDiscovery', () => {
 
   it('stops at subclass level when no groups available', async () => {
     const cache = mockTaxonomyCache({
-      'G06': [{ code: 'G06F', cnt: 100, title: 'DATA PROCESSING' }],
-      'G06F': [],
+      G06: [{ code: 'G06F', cnt: 100, title: 'DATA PROCESSING' }],
+      G06F: [],
     });
 
     const llm = mockLlmSequence(['G06', 'G06F']);
@@ -195,8 +209,8 @@ describe('progressiveDiscovery', () => {
 
   it('stops at group level when no subgroups available', async () => {
     const cache = mockTaxonomyCache({
-      'G06': [{ code: 'G06F', cnt: 100, title: 'DATA PROCESSING' }],
-      'G06F': [{ code: 'G06F9/', cnt: 50, title: 'Program control' }],
+      G06: [{ code: 'G06F', cnt: 100, title: 'DATA PROCESSING' }],
+      G06F: [{ code: 'G06F9/', cnt: 50, title: 'Program control' }],
       'G06F9/': [],
     });
 
@@ -212,7 +226,7 @@ describe('progressiveDiscovery', () => {
   });
 
   it('returns empty when no subclasses exist', async () => {
-    const cache = mockTaxonomyCache({ 'G06': [] });
+    const cache = mockTaxonomyCache({ G06: [] });
     const result = await progressiveDiscovery('test', mockLlm('G06'), cache);
     assert.deepEqual(result.codes, []);
   });
@@ -232,8 +246,8 @@ describe('mapCapabilityToCPC', () => {
 
   it('uses progressive discovery when cache provided', async () => {
     const cache = mockTaxonomyCache({
-      'G06': [{ code: 'G06F', cnt: 100, title: 'DATA PROCESSING' }],
-      'G06F': [{ code: 'G06F9/', cnt: 50, title: 'Program control' }],
+      G06: [{ code: 'G06F', cnt: 100, title: 'DATA PROCESSING' }],
+      G06F: [{ code: 'G06F9/', cnt: 50, title: 'Program control' }],
       'G06F9/': [{ code: 'G06F9/455', cnt: 30, title: 'Virtualisation' }],
     });
 
@@ -257,7 +271,12 @@ describe('mapCapabilityToCPC', () => {
   it('throws on empty input instead of returning a default code', async () => {
     let called = false;
     await assert.rejects(
-      mapCapabilityToCPC('', { llmCall: async () => { called = true; return 'G06F'; } }),
+      mapCapabilityToCPC('', {
+        llmCall: async () => {
+          called = true;
+          return 'G06F';
+        },
+      }),
       /capability is empty/,
     );
     assert.equal(called, false, 'no LLM call for an empty capability');
@@ -266,7 +285,9 @@ describe('mapCapabilityToCPC', () => {
   it('throws when everything fails instead of returning G06F', async () => {
     await assert.rejects(
       mapCapabilityToCPC('test', {
-        llmCall: async () => { throw new Error('LLM down'); },
+        llmCall: async () => {
+          throw new Error('LLM down');
+        },
       }),
       /no CPC code could be resolved for "test": LLM down/,
     );
@@ -282,11 +303,19 @@ describe('mapCapabilityToCPC', () => {
   it('throws when both the cache and the LLM fail', async () => {
     await assert.rejects(
       mapCapabilityToCPC('test', {
-        llmCall: async () => { throw new Error('fail'); },
+        llmCall: async () => {
+          throw new Error('fail');
+        },
         taxonomyCache: {
-          getSubclasses: async () => { throw new Error('cache fail'); },
-          getGroups: async () => { throw new Error('cache fail'); },
-          getSubgroups: async () => { throw new Error('cache fail'); },
+          getSubclasses: async () => {
+            throw new Error('cache fail');
+          },
+          getGroups: async () => {
+            throw new Error('cache fail');
+          },
+          getSubgroups: async () => {
+            throw new Error('cache fail');
+          },
         },
       }),
       /no CPC code could be resolved/,
@@ -310,10 +339,7 @@ describe('mapComponentToCpc', () => {
   });
 
   it('falls back to component.name', async () => {
-    const result = await mapComponentToCpc(
-      { name: 'Kubernetes' },
-      mockLlm('G06F'),
-    );
+    const result = await mapComponentToCpc({ name: 'Kubernetes' }, mockLlm('G06F'));
     assert.ok(result.codes.length >= 1);
   });
 
@@ -323,8 +349,8 @@ describe('mapComponentToCpc', () => {
 
   it('passes taxonomyCache through options', async () => {
     const cache = mockTaxonomyCache({
-      'G06': [{ code: 'G06F', cnt: 100, title: 'DATA PROCESSING' }],
-      'G06F': [],
+      G06: [{ code: 'G06F', cnt: 100, title: 'DATA PROCESSING' }],
+      G06F: [],
     });
 
     const result = await mapComponentToCpc(

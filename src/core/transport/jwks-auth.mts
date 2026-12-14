@@ -11,10 +11,10 @@
 // IdP's social login (Supabase/Auth0/Clerk all federate GitHub) — the MCP
 // then receives a normal IdP-signed JWT and this middleware just works.
 
-import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
-import type { AuthSource, RequestContext } from "../context/request-context.mjs";
-import type { AuthMiddleware } from "./auth-middleware.mjs";
-import { AuthenticationError } from "./auth-middleware.mjs";
+import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
+import type { AuthSource, RequestContext } from '../context/request-context.mjs';
+import type { AuthMiddleware } from './auth-middleware.mjs';
+import { AuthenticationError } from './auth-middleware.mjs';
 
 export interface JwksAuthOptions {
   /** JWKS endpoint, e.g. https://<tenant>.okta.com/oauth2/default/v1/keys.
@@ -33,7 +33,7 @@ export interface JwksAuthOptions {
   /** Provenance stamped on context.auth.source (issue #33). Defaults to
    *  'oidc' — this file IS the generic OIDC core; the Supabase preset
    *  (supabase-auth.mts) overrides it to 'supabase'. */
-  source?: Extract<AuthSource, "supabase" | "oidc">;
+  source?: Extract<AuthSource, 'supabase' | 'oidc'>;
   /** Refuse a verified token whose payload carries a `client_id` claim. Set
    *  by the Supabase preset only: on that issuer the claim marks a token the
    *  Supabase Auth OAuth 2.1 server minted for a third-party app, which must
@@ -51,9 +51,7 @@ export interface JwksAuthOptions {
  */
 export function tryExtractBearerToken(headers: Record<string, string>): string | undefined {
   // Header lookup is case-insensitive per RFC 9110; normalize keys.
-  const raw = Object.entries(headers).find(
-    ([key]) => key.toLowerCase() === "authorization",
-  )?.[1];
+  const raw = Object.entries(headers).find(([key]) => key.toLowerCase() === 'authorization')?.[1];
   if (!raw) return undefined;
   const match = /^Bearer\s+(\S+)$/i.exec(raw.trim());
   return match?.[1];
@@ -63,25 +61,24 @@ export function tryExtractBearerToken(headers: Record<string, string>): string |
  *  absent or malformed. Shared with the multi-issuer router, which must
  *  extract the bearer BEFORE it can decode the iss claim to route on. */
 export function extractBearerToken(headers: Record<string, string>): string {
-  const raw = Object.entries(headers).find(
-    ([key]) => key.toLowerCase() === "authorization",
-  )?.[1];
-  if (!raw) throw new AuthenticationError("missing authorization header");
+  const raw = Object.entries(headers).find(([key]) => key.toLowerCase() === 'authorization')?.[1];
+  if (!raw) throw new AuthenticationError('missing authorization header');
   const token = tryExtractBearerToken(headers);
-  if (!token) throw new AuthenticationError("malformed authorization header (expected Bearer token)");
+  if (!token)
+    throw new AuthenticationError('malformed authorization header (expected Bearer token)');
   return token;
 }
 
 export function buildJwksAuthMiddleware(options: JwksAuthOptions): AuthMiddleware {
   if (!options.jwks && !options.jwksUrl) {
-    throw new Error("buildJwksAuthMiddleware requires jwksUrl (or an injected jwks resolver)");
+    throw new Error('buildJwksAuthMiddleware requires jwksUrl (or an injected jwks resolver)');
   }
   // One resolver per middleware INSTANCE: jose caches fetched keys inside the
   // resolver, so composed multi-issuer setups get a per-issuer JWKS cache for
   // free — the Supabase resolver never serves OIDC keys and vice versa.
   const jwks = options.jwks ?? createRemoteJWKSet(new URL(options.jwksUrl as string));
-  const roleClaim = options.roleClaim ?? "role";
-  const source = options.source ?? "oidc";
+  const roleClaim = options.roleClaim ?? 'role';
+  const source = options.source ?? 'oidc';
 
   return {
     async authenticate(headers, context): Promise<RequestContext> {
@@ -98,7 +95,7 @@ export function buildJwksAuthMiddleware(options: JwksAuthOptions): AuthMiddlewar
         ({ payload } = await jwtVerify(token, jwks, {
           audience: options.audience,
           issuer: options.issuer,
-          algorithms: ["ES256", "RS256"],
+          algorithms: ['ES256', 'RS256'],
         }));
       } catch (err) {
         // Fail closed: any verification error (bad signature, expired,
@@ -108,8 +105,8 @@ export function buildJwksAuthMiddleware(options: JwksAuthOptions): AuthMiddlewar
         );
       }
 
-      if (typeof payload.sub !== "string" || payload.sub.length === 0) {
-        throw new AuthenticationError("token has no subject (sub) claim");
+      if (typeof payload.sub !== 'string' || payload.sub.length === 0) {
+        throw new AuthenticationError('token has no subject (sub) claim');
       }
 
       // Checked after jwtVerify so a forged token still gets the ordinary
@@ -118,10 +115,11 @@ export function buildJwksAuthMiddleware(options: JwksAuthOptions): AuthMiddlewar
       // ever runs. Any non-null value counts, empty string included — the
       // same rule as labre's oauth-as bearerHasClientId.
       if (options.refuseClientIdClaim && payload.client_id != null) {
-        throw new AuthenticationError("third-party OAuth client token refused on this door");
+        throw new AuthenticationError('third-party OAuth client token refused on this door');
       }
 
-      const role = typeof payload[roleClaim] === "string" ? (payload[roleClaim] as string) : undefined;
+      const role =
+        typeof payload[roleClaim] === 'string' ? (payload[roleClaim] as string) : undefined;
       // ⚠ AUTH REVIEW — thread the raw, verified bearer onto the context so
       // downstream tools can act AS the caller under RLS. This is the ONLY
       // place the token is retained past verification, and ONLY on the JWT

@@ -34,18 +34,24 @@ import type {
 const MAX_RETRIES = 5;
 const INITIAL_BACKOFF_MS = 2000;
 const RETRYABLE_PATTERNS = [
-  'concurrency', 'rate', 'timeout', 'overloaded',
-  'temporarily', 'empty response', 'need retry', 'startup',
+  'concurrency',
+  'rate',
+  'timeout',
+  'overloaded',
+  'temporarily',
+  'empty response',
+  'need retry',
+  'startup',
   'unknown error',
 ];
 
 function isRetryableError(err: unknown): boolean {
   const msg = String((err as { message?: string })?.message ?? err).toLowerCase();
-  return RETRYABLE_PATTERNS.some(p => msg.includes(p));
+  return RETRYABLE_PATTERNS.some((p) => msg.includes(p));
 }
 
 function sleep(ms: number): Promise<void> {
-  return new Promise(r => setTimeout(r, ms));
+  return new Promise((r) => setTimeout(r, ms));
 }
 
 // ─── Template Interpolation ─────────────────────────────────────────────────
@@ -155,7 +161,9 @@ export function createLLMCall(config: ClaudeLLMConfig = {}): LLMCall {
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       try {
         let resultText = '';
-        for await (const message of query({ prompt: interpolatedPrompt, options } as Parameters<typeof query>[0])) {
+        for await (const message of query({ prompt: interpolatedPrompt, options } as Parameters<
+          typeof query
+        >[0])) {
           // Agent SDK result message: on success it carries the completion text
           // plus `usage.{input_tokens,output_tokens}` (snake_case, from the SDK's
           // NonNullableUsage). See node_modules/@anthropic-ai/claude-agent-sdk/sdk.d.ts.
@@ -188,7 +196,7 @@ export function createLLMCall(config: ClaudeLLMConfig = {}): LLMCall {
       } catch (err) {
         lastError = err;
         if (isRetryableError(err) && attempt < MAX_RETRIES - 1) {
-          const backoff = INITIAL_BACKOFF_MS * (2 ** attempt);
+          const backoff = INITIAL_BACKOFF_MS * 2 ** attempt;
           await sleep(backoff);
           continue;
         }
@@ -244,7 +252,9 @@ export function createStructuredLLMCall<T = unknown>(
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       try {
         let resultText = '';
-        for await (const message of query({ prompt: interpolatedPrompt, options } as Parameters<typeof query>[0])) {
+        for await (const message of query({ prompt: interpolatedPrompt, options } as Parameters<
+          typeof query
+        >[0])) {
           // Same result-message shape as createLLMCall: success carries
           // `usage.{input_tokens,output_tokens}` (see sdk.d.ts SDKResultSuccess).
           const msg = message as {
@@ -265,7 +275,9 @@ export function createStructuredLLMCall<T = unknown>(
               });
             } else {
               const errors = msg.errors || [];
-              throw new Error(`Structured LLM call failed: ${errors.join(', ') || 'unknown error'}`);
+              throw new Error(
+                `Structured LLM call failed: ${errors.join(', ') || 'unknown error'}`,
+              );
             }
           }
         }
@@ -276,7 +288,7 @@ export function createStructuredLLMCall<T = unknown>(
       } catch (err) {
         lastError = err;
         if (isRetryableError(err) && attempt < MAX_RETRIES - 1) {
-          const backoff = INITIAL_BACKOFF_MS * (2 ** attempt);
+          const backoff = INITIAL_BACKOFF_MS * 2 ** attempt;
           await sleep(backoff);
           continue;
         }
@@ -334,7 +346,7 @@ export function createOpenCodeCall(config: OpenCodeConfig = {}): LLMCall {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`,
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model,
@@ -359,7 +371,7 @@ export function createOpenCodeCall(config: OpenCodeConfig = {}): LLMCall {
 
     // OpenAI-compatible chat/completions response: usage carries
     // `prompt_tokens`/`completion_tokens` (snake_case, OpenAI convention).
-    const data = await response.json() as {
+    const data = (await response.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
       usage?: { prompt_tokens?: number; completion_tokens?: number };
     };
@@ -383,9 +395,7 @@ export function createOpenCodeCall(config: OpenCodeConfig = {}): LLMCall {
 }
 
 /** Create an LLM call that returns real token logprobs via OpenCode + kimi-k2.5. */
-export function createOpenCodeLogprobCall(
-  config: OpenCodeLogprobConfig = {},
-): LogprobLLMCall {
+export function createOpenCodeLogprobCall(config: OpenCodeLogprobConfig = {}): LogprobLLMCall {
   const {
     model = 'kimi-k2.5',
     baseUrl = 'https://opencode.ai/zen/v1',
@@ -421,7 +431,7 @@ export function createOpenCodeLogprobCall(
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`,
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model,
@@ -447,7 +457,7 @@ export function createOpenCodeLogprobCall(
       throw apiErr;
     }
 
-    const data = await response.json() as {
+    const data = (await response.json()) as {
       choices?: Array<{
         message?: { content?: string };
         logprobs?: {

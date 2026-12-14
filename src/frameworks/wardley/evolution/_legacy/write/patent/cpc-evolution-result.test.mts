@@ -64,9 +64,7 @@ const MOCK_PATENT_DATA_SPARSE = {
   totalPatents: 5,
   patents: [],
   cpcDistribution: [{ cpc: 'G06N', count: 5 }],
-  yearlyClassifications: [
-    { year: 2022, cpcCodes: ['G06N'] },
-  ],
+  yearlyClassifications: [{ year: 2022, cpcCodes: ['G06N'] }],
   citationData: { totalForwardCitations: 3, patentCount: 5 },
   claimsTimeline: [{ year: 2022, avgIndependentClaims: 12 }],
   assigneeData: { uniqueAssignees: 3, totalPatents: 5 },
@@ -147,7 +145,9 @@ async function main() {
 
   await runTest('constructor accepts optional cpcMapper (lazy-loaded)', () => {
     // Strategy supports lazy-loading of dependencies — no throw on missing cpcMapper
-    const strategy = new CpcEvolutionStrategy({ patentSource: createMockPatentSource(MOCK_PATENT_DATA_RICH) });
+    const strategy = new CpcEvolutionStrategy({
+      patentSource: createMockPatentSource(MOCK_PATENT_DATA_RICH),
+    });
     assert.ok(strategy instanceof CpcEvolutionStrategy);
   });
 
@@ -186,8 +186,10 @@ async function main() {
 
     assert.equal(typeof result.evolution, 'number');
     assert.ok(!Number.isNaN(result.evolution));
-    assert.ok(result.evolution >= 0 && result.evolution <= 1,
-      `evolution ${result.evolution} should be in [0, 1]`);
+    assert.ok(
+      result.evolution >= 0 && result.evolution <= 1,
+      `evolution ${result.evolution} should be in [0, 1]`,
+    );
   });
 
   await runTest('confidence is a number bounded [0.1, 0.95]', async () => {
@@ -222,8 +224,10 @@ async function main() {
 
     assert.equal(typeof result.certitude, 'number');
     assert.ok(!Number.isNaN(result.certitude));
-    assert.ok(result.certitude >= 0 && result.certitude <= 1,
-      `certitude ${result.certitude} should be in [0, 1]`);
+    assert.ok(
+      result.certitude >= 0 && result.certitude <= 1,
+      `certitude ${result.certitude} should be in [0, 1]`,
+    );
   });
 
   await runTest('ubiquity is a number in [0, 1]', async () => {
@@ -235,8 +239,10 @@ async function main() {
 
     assert.equal(typeof result.ubiquity, 'number');
     assert.ok(!Number.isNaN(result.ubiquity));
-    assert.ok(result.ubiquity >= 0 && result.ubiquity <= 1,
-      `ubiquity ${result.ubiquity} should be in [0, 1]`);
+    assert.ok(
+      result.ubiquity >= 0 && result.ubiquity <= 1,
+      `ubiquity ${result.ubiquity} should be in [0, 1]`,
+    );
   });
 
   await runTest('trace is an array with at least 5 steps', async () => {
@@ -247,8 +253,7 @@ async function main() {
     const result = await strategy.evaluate(COMPONENT_FULL);
 
     assert.ok(Array.isArray(result.trace), 'trace should be an array');
-    assert.ok(result.trace.length >= 5,
-      `trace should have >= 5 steps, got ${result.trace.length}`);
+    assert.ok(result.trace.length >= 5, `trace should have >= 5 steps, got ${result.trace.length}`);
 
     // Each trace entry should have a step field
     for (const entry of result.trace) {
@@ -262,13 +267,15 @@ async function main() {
       cpcMapper: mockCpcMapper,
     });
     const result = await strategy.evaluate(COMPONENT_FULL);
-    const steps = result.trace.map(t => t.step);
+    const steps = result.trace.map((t) => t.step);
 
     // Must include these step types for transparency
     assert.ok(steps.includes('cpc-codes'), 'trace missing cpc-codes step');
     assert.ok(steps.includes('patent-count'), 'trace missing patent-count step');
-    assert.ok(steps.includes('aggregated') || steps.includes('certitude-indicators'),
-      'trace missing aggregation/indicator step');
+    assert.ok(
+      steps.includes('aggregated') || steps.includes('certitude-indicators'),
+      'trace missing aggregation/indicator step',
+    );
     assert.ok(steps.includes('s-curve'), 'trace missing s-curve step');
     assert.ok(steps.includes('confidence'), 'trace missing confidence step');
   });
@@ -318,8 +325,10 @@ async function main() {
     const richResult = await richStrategy.evaluate(COMPONENT_FULL);
     const sparseResult = await sparseStrategy.evaluate(COMPONENT_MINIMAL);
 
-    assert.ok(sparseResult.confidence < richResult.confidence,
-      `sparse confidence (${sparseResult.confidence}) should be < rich (${richResult.confidence})`);
+    assert.ok(
+      sparseResult.confidence < richResult.confidence,
+      `sparse confidence (${sparseResult.confidence}) should be < rich (${richResult.confidence})`,
+    );
   });
 
   await runTest('sparse data passes BaseStrategy.validateResult()', async () => {
@@ -354,7 +363,12 @@ async function main() {
     const emptyCpcMapper = { mapToCpc: async () => [] };
     let fetched = false;
     const strategy = new CpcEvolutionStrategy({
-      patentSource: { fetchByCpc: async () => { fetched = true; return MOCK_PATENT_DATA_RICH; } },
+      patentSource: {
+        fetchByCpc: async () => {
+          fetched = true;
+          return MOCK_PATENT_DATA_RICH;
+        },
+      },
       cpcMapper: emptyCpcMapper,
     });
     await assert.rejects(strategy.evaluate(COMPONENT_MINIMAL), /no CPC code could be resolved/);
@@ -371,7 +385,7 @@ async function main() {
       cpcMapper: mockCpcMapper,
     });
     const result = await strategy.evaluate(COMPONENT_FULL);
-    const scurveStep = result.trace.find(t => t.step === 's-curve');
+    const scurveStep = result.trace.find((t) => t.step === 's-curve');
 
     assert.ok(scurveStep, 'trace must have s-curve step');
     assert.ok('evolution' in scurveStep, 's-curve step missing evolution');
@@ -385,7 +399,7 @@ async function main() {
       cpcMapper: mockCpcMapper,
     });
     const result = await strategy.evaluate(COMPONENT_FULL);
-    const confStep = result.trace.find(t => t.step === 'confidence');
+    const confStep = result.trace.find((t) => t.step === 'confidence');
 
     assert.ok(confStep, 'trace must have confidence step');
     assert.ok('dataQuality' in confStep, 'confidence step missing dataQuality');
@@ -504,7 +518,7 @@ async function main() {
 
     // These should be the inputs used for computeEvolution(c, u)
     // Verify trace shows the aggregated values match result fields
-    const aggStep = result.trace.find(t => t.step === 'aggregated');
+    const aggStep = result.trace.find((t) => t.step === 'aggregated');
     if (aggStep) {
       assert.equal(result.certitude, aggStep.certitude);
       assert.equal(result.ubiquity, aggStep.ubiquity);
@@ -525,7 +539,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('\n\u2717 EvolutionResult shape tests CRASHED:', err);
   process.exit(1);
 });

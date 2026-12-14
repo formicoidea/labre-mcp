@@ -160,13 +160,16 @@ describe('generateValueChain tool — end-to-end wiring (no LLM)', () => {
     const artifactDir = join(projectRoot, '.artifacts');
     await mkdir(artifactDir, { recursive: true });
 
-    const out = (await GENERATE_VALUE_CHAIN_TOOL.handler({ prompt: 'Tea shop' }, {
-      projectId: 'b3-test',
-      projectRoot,
-      sessionId: randomUUID(),
-      domain: 'wardley',
-      artifactDir,
-    })) as GenerateValueChainViaRecipeResult;
+    const out = (await GENERATE_VALUE_CHAIN_TOOL.handler(
+      { prompt: 'Tea shop' },
+      {
+        projectId: 'b3-test',
+        projectRoot,
+        sessionId: randomUUID(),
+        domain: 'wardley',
+        artifactDir,
+      },
+    )) as GenerateValueChainViaRecipeResult;
 
     const input = out.ast.input as { title: string; context?: string };
     assert.equal(input.title, 'Tea shop');

@@ -60,33 +60,33 @@ export function generateChainOwmSyntax(
   if (options.size) lines.push(emitSize(options.size));
 
   // ── Metadata comments ──────────────────────────────────────────────
-  if (metadata.angle)       lines.push(emitComment(`angle: ${metadata.angle}`));
-  if (metadata.scope)       lines.push(emitComment(`scope: ${metadata.scope}`));
+  if (metadata.angle) lines.push(emitComment(`angle: ${metadata.angle}`));
+  if (metadata.scope) lines.push(emitComment(`scope: ${metadata.scope}`));
   if (metadata.temporality) lines.push(emitComment(`temporality: ${metadata.temporality}`));
-  if (metadata.objective)   lines.push(emitComment(`objective: ${metadata.objective}`));
+  if (metadata.objective) lines.push(emitComment(`objective: ${metadata.objective}`));
   if (metadata.imperatives.length > 0) {
     lines.push(emitComment(`imperatives: ${metadata.imperatives.join('; ')}`));
   }
   if (metadata.contextSummary) lines.push(emitComment(`context: ${metadata.contextSummary}`));
 
   // ── Anchor first, then other components ─────────────────────────────
-  const anchor = components.find(c => c.role === 'anchor');
-  const others = components.filter(c => c.role !== 'anchor');
+  const anchor = components.find((c) => c.role === 'anchor');
+  const others = components.filter((c) => c.role !== 'anchor');
 
   if (anchor) {
-    lines.push(emitAnchor(
-      anchor.name,
-      { visibility: anchor.visibility, evolution: anchor.evolution },
-      anchor.label,
-    ));
+    lines.push(
+      emitAnchor(
+        anchor.name,
+        { visibility: anchor.visibility, evolution: anchor.evolution },
+        anchor.label,
+      ),
+    );
   }
 
   for (const c of others) {
-    lines.push(emitComponent(
-      c.name,
-      { visibility: c.visibility, evolution: c.evolution },
-      c.label,
-    ));
+    lines.push(
+      emitComponent(c.name, { visibility: c.visibility, evolution: c.evolution }, c.label),
+    );
   }
 
   // ── Links ───────────────────────────────────────────────────────────

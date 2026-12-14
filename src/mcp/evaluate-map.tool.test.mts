@@ -112,13 +112,16 @@ describe('evaluateMap tool — end-to-end wiring (no LLM)', () => {
     await mkdir(artifactDir, { recursive: true });
     const sessionId = randomUUID();
 
-    const out = (await EVALUATE_MAP_TOOL.handler({ dsl: DSL }, {
-      projectId: 'b3-test',
-      projectRoot,
-      sessionId,
-      domain: 'wardley',
-      artifactDir,
-    })) as EvaluateMapViaRecipeResult;
+    const out = (await EVALUATE_MAP_TOOL.handler(
+      { dsl: DSL },
+      {
+        projectId: 'b3-test',
+        projectRoot,
+        sessionId,
+        domain: 'wardley',
+        artifactDir,
+      },
+    )) as EvaluateMapViaRecipeResult;
 
     assert.ok(out.recipeRunId.length > 0);
 

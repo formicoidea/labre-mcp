@@ -55,11 +55,12 @@ function assertValidResult(result, ctx = '') {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — Interface Contract', () => {
-
   it('extends PatentDataSource (instanceof check)', () => {
     const source = new MockPatentSource();
-    assert.ok(source instanceof PatentDataSource,
-      'MockPatentSource must be instanceof PatentDataSource');
+    assert.ok(
+      source instanceof PatentDataSource,
+      'MockPatentSource must be instanceof PatentDataSource',
+    );
   });
 
   it('has fetchByCpc method from PatentDataSource', () => {
@@ -95,7 +96,6 @@ describe('MockPatentSource — Interface Contract', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — Fixture Validity', () => {
-
   for (const [name, factory] of Object.entries(FIXTURES)) {
     it(`FIXTURES.${name} returns valid PatentData shape`, () => {
       const data = factory();
@@ -142,7 +142,6 @@ describe('MockPatentSource — Fixture Validity', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — fetchByCpc Behavior', () => {
-
   it('returns configured data object', async () => {
     const fixture = FIXTURES.commodity();
     const source = new MockPatentSource({ data: fixture });
@@ -153,7 +152,10 @@ describe('MockPatentSource — fetchByCpc Behavior', () => {
   it('returns data from factory function (fresh each call)', async () => {
     let callCount = 0;
     const source = new MockPatentSource({
-      data: () => { callCount++; return FIXTURES.product(); },
+      data: () => {
+        callCount++;
+        return FIXTURES.product();
+      },
     });
 
     await source.fetchByCpc(['G06F']);
@@ -171,10 +173,7 @@ describe('MockPatentSource — fetchByCpc Behavior', () => {
 
   it('throws configured error', async () => {
     const source = new MockPatentSource({ error: new Error('BQ 503') });
-    await assert.rejects(
-      () => source.fetchByCpc(['H04L']),
-      { message: 'BQ 503' },
-    );
+    await assert.rejects(() => source.fetchByCpc(['H04L']), { message: 'BQ 503' });
   });
 
   it('simulates delay', async () => {
@@ -189,8 +188,8 @@ describe('MockPatentSource — fetchByCpc Behavior', () => {
     const source = new MockPatentSource({
       data: FIXTURES.empty(),
       perCpc: {
-        'H04L': FIXTURES.commodity(),
-        'G06N': FIXTURES.genesis(),
+        H04L: FIXTURES.commodity(),
+        G06N: FIXTURES.genesis(),
       },
     });
 
@@ -221,7 +220,6 @@ describe('MockPatentSource — fetchByCpc Behavior', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — Instrumentation', () => {
-
   let source;
 
   beforeEach(() => {
@@ -284,7 +282,6 @@ describe('MockPatentSource — Instrumentation', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — Convenience Factories', () => {
-
   it('createMockSource("commodity") returns MockPatentSource with commodity data', async () => {
     const source = createMockSource('commodity');
     assert.ok(source instanceof MockPatentSource);
@@ -307,10 +304,7 @@ describe('MockPatentSource — Convenience Factories', () => {
   });
 
   it('createMockSource with unknown fixture throws', () => {
-    assert.throws(
-      () => createMockSource('nonexistent'),
-      /Unknown fixture "nonexistent"/,
-    );
+    assert.throws(() => createMockSource('nonexistent'), /Unknown fixture "nonexistent"/);
   });
 
   it('createMockSource merges additional options', async () => {
@@ -324,23 +318,21 @@ describe('MockPatentSource — Convenience Factories', () => {
   it('createErrorSource produces a failing source', async () => {
     const source = createErrorSource('BigQuery quota exceeded');
     assert.ok(source instanceof MockPatentSource);
-    await assert.rejects(
-      () => source.fetchByCpc(['H04L']),
-      { message: 'BigQuery quota exceeded' },
-    );
+    await assert.rejects(() => source.fetchByCpc(['H04L']), { message: 'BigQuery quota exceeded' });
   });
 
   it('createErrorSource with default message', async () => {
     const source = createErrorSource();
-    await assert.rejects(
-      () => source.fetchByCpc(['H04L']),
-      { message: 'Mock BigQuery error' },
-    );
+    await assert.rejects(() => source.fetchByCpc(['H04L']), { message: 'Mock BigQuery error' });
   });
 
   it('error source still records call instrumentation', async () => {
     const source = createErrorSource('fail');
-    try { await source.fetchByCpc(['H04L']); } catch { /* expected */ }
+    try {
+      await source.fetchByCpc(['H04L']);
+    } catch {
+      /* expected */
+    }
     assert.equal(source.callCount, 1);
     assert.deepEqual(source.lastArgs, ['H04L']);
   });
@@ -351,7 +343,6 @@ describe('MockPatentSource — Convenience Factories', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — fetchIndicators (inherited)', () => {
-
   it('fetchIndicators returns computed indicator results', async () => {
     const source = createMockSource('commodity');
     const result = await source.fetchIndicators(['H04L']);
@@ -375,8 +366,14 @@ describe('MockPatentSource — fetchIndicators (inherited)', () => {
     const result = await source.fetchIndicators(['G06F']);
 
     const expectedKeys = [
-      'convergenceHHI', 'stabiliteTaxonomique', 'densiteCitation', 'retrecissementClaims',
-      'diversiteAssignees', 'couvertureGeo', 'diffusionSectorielle', 'ratioExpires',
+      'convergenceHHI',
+      'stabiliteTaxonomique',
+      'densiteCitation',
+      'retrecissementClaims',
+      'diversiteAssignees',
+      'couvertureGeo',
+      'diffusionSectorielle',
+      'ratioExpires',
     ];
 
     for (const key of expectedKeys) {
@@ -409,7 +406,6 @@ describe('MockPatentSource — fetchIndicators (inherited)', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — Strategy Swap Verification', () => {
-
   // For each fixture, create two strategies:
   //   A) CpcEvolutionStrategy with an inline mock object { fetchByCpc: async () => data }
   //   B) CpcEvolutionStrategy with MockPatentSource (proper class adapter)
@@ -439,10 +435,16 @@ describe('MockPatentSource — Strategy Swap Verification', () => {
       // Zero patents is a refusal (a guess must never pass as an answer):
       // both sources must then reject identically.
       if (data.totalPatents === 0) {
-        const [a, b] = await Promise.allSettled([strategyA.evaluate(component), strategyB.evaluate(component)]);
+        const [a, b] = await Promise.allSettled([
+          strategyA.evaluate(component),
+          strategyB.evaluate(component),
+        ]);
         assert.equal(a.status, 'rejected', `inline-${fixtureName} must reject`);
         assert.equal(b.status, 'rejected', `mock-${fixtureName} must reject`);
-        assert.equal((b as PromiseRejectedResult).reason.message, (a as PromiseRejectedResult).reason.message);
+        assert.equal(
+          (b as PromiseRejectedResult).reason.message,
+          (a as PromiseRejectedResult).reason.message,
+        );
         return;
       }
 
@@ -454,20 +456,32 @@ describe('MockPatentSource — Strategy Swap Verification', () => {
       assertValidResult(resultB, `mock-${fixtureName}`);
 
       // Evolution must be IDENTICAL (bitwise equal)
-      assert.strictEqual(resultB.evolution, resultA.evolution,
-        `evolution mismatch for ${fixtureName}: mock=${resultB.evolution} vs inline=${resultA.evolution}`);
+      assert.strictEqual(
+        resultB.evolution,
+        resultA.evolution,
+        `evolution mismatch for ${fixtureName}: mock=${resultB.evolution} vs inline=${resultA.evolution}`,
+      );
 
       // Confidence must be IDENTICAL
-      assert.strictEqual(resultB.confidence, resultA.confidence,
-        `confidence mismatch for ${fixtureName}: mock=${resultB.confidence} vs inline=${resultA.confidence}`);
+      assert.strictEqual(
+        resultB.confidence,
+        resultA.confidence,
+        `confidence mismatch for ${fixtureName}: mock=${resultB.confidence} vs inline=${resultA.confidence}`,
+      );
 
       // Certitude must be IDENTICAL
-      assert.strictEqual(resultB.certitude, resultA.certitude,
-        `certitude mismatch for ${fixtureName}: mock=${resultB.certitude} vs inline=${resultA.certitude}`);
+      assert.strictEqual(
+        resultB.certitude,
+        resultA.certitude,
+        `certitude mismatch for ${fixtureName}: mock=${resultB.certitude} vs inline=${resultA.certitude}`,
+      );
 
       // Ubiquity must be IDENTICAL
-      assert.strictEqual(resultB.ubiquity, resultA.ubiquity,
-        `ubiquity mismatch for ${fixtureName}: mock=${resultB.ubiquity} vs inline=${resultA.ubiquity}`);
+      assert.strictEqual(
+        resultB.ubiquity,
+        resultA.ubiquity,
+        `ubiquity mismatch for ${fixtureName}: mock=${resultB.ubiquity} vs inline=${resultA.ubiquity}`,
+      );
 
       // Method must be IDENTICAL
       assert.strictEqual(resultB.method, resultA.method);
@@ -487,8 +501,11 @@ describe('MockPatentSource — Strategy Swap Verification', () => {
 
     // Independently call computeEvolution with the same (c, u)
     const expected = computeEvolution(result.certitude, result.ubiquity);
-    assert.strictEqual(result.evolution, expected.evolution,
-      'MockPatentSource strategy must delegate to computeEvolution');
+    assert.strictEqual(
+      result.evolution,
+      expected.evolution,
+      'MockPatentSource strategy must delegate to computeEvolution',
+    );
   });
 
   it('swap verification: trace structure matches between inline and mock', async () => {
@@ -511,12 +528,10 @@ describe('MockPatentSource — Strategy Swap Verification', () => {
     const resultB = await strategyB.evaluate(component);
 
     // Trace must have the same steps in the same order
-    assert.equal(resultB.trace.length, resultA.trace.length,
-      'trace length must match');
+    assert.equal(resultB.trace.length, resultA.trace.length, 'trace length must match');
 
     for (let i = 0; i < resultA.trace.length; i++) {
-      assert.equal(resultB.trace[i].step, resultA.trace[i].step,
-        `trace step ${i} name mismatch`);
+      assert.equal(resultB.trace[i].step, resultA.trace[i].step, `trace step ${i} name mismatch`);
     }
   });
 
@@ -591,12 +606,15 @@ describe('MockPatentSource — Strategy Swap Verification', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — Error Path Swap', () => {
-
   // Guard: this used to assert both error paths answered the same neutral
   // result. A source failure now rejects — identically for both sources.
   it('MockPatentSource error produces the same refusal as inline error mock', async () => {
     // Inline mock that throws
-    const inlineSource = { fetchByCpc: async () => { throw new Error('BQ timeout'); } };
+    const inlineSource = {
+      fetchByCpc: async () => {
+        throw new Error('BQ timeout');
+      },
+    };
     const strategyA = new CpcEvolutionStrategy({
       patentSource: inlineSource,
       cpcMapper: mockCpcMapper,
@@ -634,7 +652,6 @@ describe('MockPatentSource — Error Path Swap', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — State Isolation', () => {
-
   it('multiple evaluations with same mock produce identical results', async () => {
     const source = createMockSource('commodity');
     const strategy = new CpcEvolutionStrategy({
@@ -697,7 +714,6 @@ describe('MockPatentSource — State Isolation', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — Phase B Enrichment', () => {
-
   it('result from mock source has certitude/ubiquity for Phase B averaging', async () => {
     const source = createMockSource('commodity');
     const strategy = new CpcEvolutionStrategy({
@@ -722,7 +738,10 @@ describe('MockPatentSource — Phase B Enrichment', () => {
 
       // Zero patents gives Phase B a rejection, never a neutral entry.
       if (FIXTURES[fixtureName]().totalPatents === 0) {
-        await assert.rejects(strategy.evaluate({ name: 'Test', capability: 'test' }), /no patent found/);
+        await assert.rejects(
+          strategy.evaluate({ name: 'Test', capability: 'test' }),
+          /no patent found/,
+        );
         return;
       }
 
@@ -739,7 +758,6 @@ describe('MockPatentSource — Phase B Enrichment', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('MockPatentSource — Evolution Direction', () => {
-
   it('commodity fixture evolves further than genesis fixture', async () => {
     const commodityStrategy = new CpcEvolutionStrategy({
       patentSource: createMockSource('commodity'),
@@ -754,8 +772,10 @@ describe('MockPatentSource — Evolution Direction', () => {
     const commodityResult = await commodityStrategy.evaluate(component);
     const genesisResult = await genesisStrategy.evaluate(component);
 
-    assert.ok(commodityResult.evolution > genesisResult.evolution,
-      `commodity (${commodityResult.evolution}) should evolve further than genesis (${genesisResult.evolution})`);
+    assert.ok(
+      commodityResult.evolution > genesisResult.evolution,
+      `commodity (${commodityResult.evolution}) should evolve further than genesis (${genesisResult.evolution})`,
+    );
   });
 
   it('commodity has higher confidence than genesis (more data)', async () => {
@@ -772,8 +792,10 @@ describe('MockPatentSource — Evolution Direction', () => {
     const commodityResult = await commodityStrategy.evaluate(component);
     const genesisResult = await genesisStrategy.evaluate(component);
 
-    assert.ok(commodityResult.confidence > genesisResult.confidence,
-      `commodity confidence (${commodityResult.confidence}) should exceed genesis (${genesisResult.confidence})`);
+    assert.ok(
+      commodityResult.confidence > genesisResult.confidence,
+      `commodity confidence (${commodityResult.confidence}) should exceed genesis (${genesisResult.confidence})`,
+    );
   });
 
   it('product fixture evolves between genesis and commodity', async () => {
@@ -786,9 +808,13 @@ describe('MockPatentSource — Evolution Direction', () => {
       results[name] = await strategy.evaluate({ name: 'Test', capability: 'test' });
     }
 
-    assert.ok(results.genesis.evolution <= results.product.evolution,
-      `genesis (${results.genesis.evolution}) should be <= product (${results.product.evolution})`);
-    assert.ok(results.product.evolution <= results.commodity.evolution,
-      `product (${results.product.evolution}) should be <= commodity (${results.commodity.evolution})`);
+    assert.ok(
+      results.genesis.evolution <= results.product.evolution,
+      `genesis (${results.genesis.evolution}) should be <= product (${results.product.evolution})`,
+    );
+    assert.ok(
+      results.product.evolution <= results.commodity.evolution,
+      `product (${results.product.evolution}) should be <= commodity (${results.commodity.evolution})`,
+    );
   });
 });

@@ -29,17 +29,44 @@ describe('evolution registry — SCurveStrategy', () => {
   it('registers SCurveStrategy under the 5-segment methodId', () => {
     const registry = new StrategyRegistry<BaseStrategy>();
     registerEvolutionStrategies(registry);
-    assert.equal(registry.has('wardley:map:climate:position-functional-in-evolution:s-curve'), true);
-    assert.equal(registry.has('wardley:map:climate:position-functional-in-evolution:llm-direct'), true);
-    assert.equal(registry.has('wardley:map:climate:position-functional-in-evolution:publication-analysis'), true);
-    assert.equal(registry.has('wardley:map:climate:position-functional-in-evolution:cpc-evolution'), true);
-    assert.equal(registry.has('wardley:map:climate:position-functional-in-evolution:timeline-benchmark'), true);
-    assert.equal(registry.has('wardley:map:climate:position-functional-in-evolution:logprob-distribution'), true);
-    assert.equal(registry.has('wardley:map:climate:position-solution-in-evolution:property-assessment'), true);
+    assert.equal(
+      registry.has('wardley:map:climate:position-functional-in-evolution:s-curve'),
+      true,
+    );
+    assert.equal(
+      registry.has('wardley:map:climate:position-functional-in-evolution:llm-direct'),
+      true,
+    );
+    assert.equal(
+      registry.has('wardley:map:climate:position-functional-in-evolution:publication-analysis'),
+      true,
+    );
+    assert.equal(
+      registry.has('wardley:map:climate:position-functional-in-evolution:cpc-evolution'),
+      true,
+    );
+    assert.equal(
+      registry.has('wardley:map:climate:position-functional-in-evolution:timeline-benchmark'),
+      true,
+    );
+    assert.equal(
+      registry.has('wardley:map:climate:position-functional-in-evolution:logprob-distribution'),
+      true,
+    );
+    assert.equal(
+      registry.has('wardley:map:climate:position-solution-in-evolution:property-assessment'),
+      true,
+    );
     assert.equal(registry.has('wardley:map:node:identify:default'), true);
     assert.equal(registry.has('wardley:map:climate:position-anchor-in-evolution:default'), true);
-    assert.equal(registry.has('wardley:map:climate:position-anchor-in-evolution:culture-phase'), true);
-    assert.equal(registry.has('wardley:map:climate:position-functional-in-evolution:certitude-ubiquity'), true);
+    assert.equal(
+      registry.has('wardley:map:climate:position-anchor-in-evolution:culture-phase'),
+      true,
+    );
+    assert.equal(
+      registry.has('wardley:map:climate:position-functional-in-evolution:certitude-ubiquity'),
+      true,
+    );
     assert.equal(registry.size(), 11);
   });
 
@@ -65,7 +92,10 @@ describe('evolution registry — SCurveStrategy', () => {
   });
 
   it('SCurveStrategy.method returns the 5-segment id', () => {
-    assert.equal(SCurveStrategy.method, 'wardley:map:climate:position-functional-in-evolution:s-curve');
+    assert.equal(
+      SCurveStrategy.method,
+      'wardley:map:climate:position-functional-in-evolution:s-curve',
+    );
   });
 
   it('SCurveStrategy.evaluate returns a valid StrategyResult shape', async () => {
@@ -88,10 +118,7 @@ describe('evolution registry — SCurveStrategy', () => {
 
   it('SCurveStrategy.evaluate captures input signals with source = user-input', async () => {
     const strat = new SCurveStrategy();
-    const out = await strat.evaluate(
-      { name: 'X', certitude: 0.5, ubiquity: 0.5 },
-      ctx,
-    );
+    const out = await strat.evaluate({ name: 'X', certitude: 0.5, ubiquity: 0.5 }, ctx);
     const names = out.signals.map((s) => s.name).sort();
     assert.deepEqual(names, ['certitude', 'confidence', 'ubiquity']);
     // Input signals carry source = user-input; the computed confidence metric
@@ -118,13 +145,17 @@ describe('evolution registry — SCurveStrategy', () => {
 
 describe('evolution registry — LLMDirectStrategy', () => {
   it('LLMDirectStrategy.method returns the 5-segment id', () => {
-    assert.equal(LLMDirectStrategy.method, 'wardley:map:climate:position-functional-in-evolution:llm-direct');
+    assert.equal(
+      LLMDirectStrategy.method,
+      'wardley:map:climate:position-functional-in-evolution:llm-direct',
+    );
   });
 
   it('LLMDirectStrategy.evaluate captures the raw LLM response in reasoning[0].text', async () => {
     const cannedResponse = 'Some chain of thought...\nevolution=0.65\nconfidence=0.78';
     // any: mock llmCall closure
-    const llmCall: (user: string, ...args: unknown[]) => Promise<string> = async () => cannedResponse;
+    const llmCall: (user: string, ...args: unknown[]) => Promise<string> = async () =>
+      cannedResponse;
     const strat = new LLMDirectStrategy({ llmCall });
     const out = await strat.evaluate(
       { name: 'CRM', capability: 'manage customer relationships', context: 'B2B SaaS', date: 2025 },
@@ -132,14 +163,21 @@ describe('evolution registry — LLMDirectStrategy', () => {
     );
     assert.equal(out.reasoning.length, 1);
     assert.equal(out.reasoning[0].text, cannedResponse);
-    assert.equal(out.reasoning[0].by, 'wardley:map:climate:position-functional-in-evolution:llm-direct');
+    assert.equal(
+      out.reasoning[0].by,
+      'wardley:map:climate:position-functional-in-evolution:llm-direct',
+    );
     assert.ok(out.result.evolution >= 0 && out.result.evolution <= 1);
-    assert.equal(out.result.method, 'wardley:map:climate:position-functional-in-evolution:llm-direct');
+    assert.equal(
+      out.result.method,
+      'wardley:map:climate:position-functional-in-evolution:llm-direct',
+    );
   });
 
   it('LLMDirectStrategy captures capability/date/context as user-input signals', async () => {
     // any: mock llmCall closure
-    const llmCall: (user: string, ...args: unknown[]) => Promise<string> = async () => 'evolution=0.5\nconfidence=0.7';
+    const llmCall: (user: string, ...args: unknown[]) => Promise<string> = async () =>
+      'evolution=0.5\nconfidence=0.7';
     const strat = new LLMDirectStrategy({ llmCall });
     const out = await strat.evaluate(
       { name: 'X', capability: 'orchestration', context: 'cloud', date: '2025' },
@@ -174,7 +212,10 @@ describe('evolution registry — PublicationAnalysisStrategy', () => {
     const distSig = out.signals.find((s) => s.name === 'distribution');
     assert.ok(distSig);
     assert.equal(distSig.source, 'user-input');
-    assert.equal(out.result.method, 'wardley:map:climate:position-functional-in-evolution:publication-analysis');
+    assert.equal(
+      out.result.method,
+      'wardley:map:climate:position-functional-in-evolution:publication-analysis',
+    );
     assert.ok(typeof out.result.evolution === 'number');
   });
 
@@ -183,10 +224,7 @@ describe('evolution registry — PublicationAnalysisStrategy', () => {
     // any: mock llmCall closure
     const llmCall: any = async () => canned;
     const strat = new PublicationAnalysisStrategy({ llmCall });
-    const out = await strat.evaluate(
-      { name: 'CRM', context: 'B2B SaaS' } as ComponentInput,
-      ctx,
-    );
+    const out = await strat.evaluate({ name: 'CRM', context: 'B2B SaaS' } as ComponentInput, ctx);
     assert.equal(out.reasoning.length, 1);
     assert.equal(out.reasoning[0].text, canned);
     const distSig = out.signals.find((s) => s.name === 'distribution');

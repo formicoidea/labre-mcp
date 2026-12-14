@@ -40,19 +40,16 @@
 // by the LLM xHint heuristic in step 2 (generate-chain), which assigns
 // distinct buckets per anchor.
 
-import type {
-  PositionedComponent,
-  PositionedValueChain,
-} from '#types/value-chain.mjs';
+import type { PositionedComponent, PositionedValueChain } from '#types/value-chain.mjs';
 import { getCurrentCollector } from '#lib/degradation/index.mjs';
 import { EDGE_MIN_GAP } from './compute-visibility.mjs';
 
 // ─── Constants ──────────────────────────────────────────────────────────
 
-export const LEFT_BOUND = 0.10;
-export const RIGHT_BOUND = 0.90;
+export const LEFT_BOUND = 0.1;
+export const RIGHT_BOUND = 0.9;
 /** Tolerance band around X_anchor (the LLM-proposed xHint). */
-export const BAND_HALF = 0.10;
+export const BAND_HALF = 0.1;
 /** Minimum X gap between two components sharing a Y level. */
 export const MIN_GAP_X = 0.02;
 /** Half-width of the sliding window used for horizontal density. */
@@ -87,9 +84,7 @@ function warn(source: string, message: string): void {
 
 /** Group components by approximate Y level (within EDGE_GAP_Y). Returns
  *  groups in arbitrary order; ordering inside a group is preserved. */
-function groupByYLevel(
-  components: readonly PositionedComponent[],
-): PositionedComponent[][] {
+function groupByYLevel(components: readonly PositionedComponent[]): PositionedComponent[][] {
   const sorted = [...components].sort((a, b) => b.visibility - a.visibility);
   const groups: PositionedComponent[][] = [];
   for (const c of sorted) {
@@ -107,9 +102,7 @@ function groupByYLevel(
  *  spread when xHint is missing. The fallback mirrors the legacy
  *  initialSpread behaviour just enough to give the deterministic passes
  *  something to work with. */
-function initialX(
-  components: readonly PositionedComponent[],
-): Map<string, number> {
+function initialX(components: readonly PositionedComponent[]): Map<string, number> {
   const out = new Map<string, number>();
 
   // First pass — honour every defined xHint.
@@ -124,7 +117,7 @@ function initialX(
   // by hinted siblings so the fallback doesn't trample the LLM intent.
   const groups = groupByYLevel(components);
   for (const group of groups) {
-    const missing = group.filter(c => !out.has(c.name));
+    const missing = group.filter((c) => !out.has(c.name));
     if (missing.length === 0) continue;
     const n = missing.length;
     if (n === 1) {
@@ -199,7 +192,7 @@ function antiCollision(
         warn(
           'write-chain:adjust-x',
           `anti-collision pushed "${curr.name}" past its tolerance band ` +
-          `to clear "${prev.name}" at y=${curr.visibility.toFixed(3)}`,
+            `to clear "${prev.name}" at y=${curr.visibility.toFixed(3)}`,
         );
       }
       x.set(curr.name, clamp(desired, LEFT_BOUND, RIGHT_BOUND));
@@ -249,7 +242,7 @@ export function adjustX(chain: PositionedValueChain): AdjustXResult {
     chain: {
       metadata: chain.metadata,
       links: chain.links,
-      components: chain.components.map(c => ({
+      components: chain.components.map((c) => ({
         ...c,
         evolution: clamp(x.get(c.name) ?? c.evolution, LEFT_BOUND, RIGHT_BOUND),
       })),

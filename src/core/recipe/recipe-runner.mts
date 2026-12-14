@@ -7,24 +7,21 @@
 // recipe.listeners) attach at run start and detach at run end. The runner
 // returns the modified AST and a reference to the (drained) event bus.
 
-import { randomUUID } from "node:crypto";
-import { readPath, writePath } from "./jsonpath-fanout.mjs";
-import type { Recipe, RecipeStep } from "./recipe.schema.mjs";
-import type { StrategyRegistry } from "../registry/strategy-registry.mjs";
-import type { BaseStrategy, StrategyResult } from "../ast/base-strategy.mjs";
-import type { RequestContext } from "../context/request-context.mjs";
-import { createEventBus, type EventBus } from "../bus/event-bus.mjs";
-import type { PipelineEvent } from "../bus/event.schema.mjs";
+import { randomUUID } from 'node:crypto';
+import { readPath, writePath } from './jsonpath-fanout.mjs';
+import type { Recipe, RecipeStep } from './recipe.schema.mjs';
+import type { StrategyRegistry } from '../registry/strategy-registry.mjs';
+import type { BaseStrategy, StrategyResult } from '../ast/base-strategy.mjs';
+import type { RequestContext } from '../context/request-context.mjs';
+import { createEventBus, type EventBus } from '../bus/event-bus.mjs';
+import type { PipelineEvent } from '../bus/event.schema.mjs';
 import {
   runWithPromptOverrides,
   type PromptOverrideStore,
-} from "#lib/prompts/override-context.mjs";
-import {
-  runWithUsageCollector,
-  type LlmUsageAggregate,
-} from "#lib/llm/usage-context.mjs";
-import { reportUsageToLedger } from "#lib/llm/ledger-report.mjs";
-import { assertQuotaOk } from "#lib/llm/quota-guard.mjs";
+} from '#lib/prompts/override-context.mjs';
+import { runWithUsageCollector, type LlmUsageAggregate } from '#lib/llm/usage-context.mjs';
+import { reportUsageToLedger } from '#lib/llm/ledger-report.mjs';
+import { assertQuotaOk } from '#lib/llm/quota-guard.mjs';
 
 export interface RunOptions {
   recipe: Recipe;
@@ -37,12 +34,12 @@ export interface RunOptions {
   // the whole step-execution phase runs inside runWithPromptOverrides so every
   // step's getPrompt() sees the bundle's prompts; absent → default path,
   // byte-identical to a run without overrides.
-  promptOverrides?: PromptOverrideStore["prompts"];
+  promptOverrides?: PromptOverrideStore['prompts'];
   // Optional run-scoped variant assignment (prompt experiments): strategyId →
   // selected variant name. When present, every step's getPrompt('default')
   // redirects to the assigned variant. Independent of promptOverrides — either
   // (or both) triggers the ALS wrap below.
-  activeVariants?: PromptOverrideStore["activeVariants"];
+  activeVariants?: PromptOverrideStore['activeVariants'];
 }
 
 // JSON-labre envelope shape (ast-schema.md v0.1.0 § 2.0).
@@ -52,9 +49,9 @@ export interface RunOptions {
 // the AST keys it owns; the envelope is runner-managed.
 export interface JsonLabreEnvelope {
   context: Record<string, unknown>;
-  signals: StrategyResult["signals"];
-  reasoning: StrategyResult["reasoning"];
-  insights: StrategyResult["insights"];
+  signals: StrategyResult['signals'];
+  reasoning: StrategyResult['reasoning'];
+  insights: StrategyResult['insights'];
   trace: Array<{
     command: string;
     stepId: string;
@@ -112,16 +109,16 @@ export async function runRecipe(options: RunOptions): Promise<RunOutcome> {
     if (usage !== undefined) payload.usage = usage;
     if (Object.keys(quality).length > 0) payload.quality = quality;
     bus.emit({
-      schemaVersion: "1.0",
+      schemaVersion: '1.0',
       recipeRunId,
       sessionId: options.context.sessionId,
-      stepId: "__run__",
+      stepId: '__run__',
       // The run-end event needs a methodId that respects the 5-segment
       // grammar (ast-schema.md v0.1.0). The recipe name itself is already
       // carried by recipeRunId; this synthetic id only identifies the event
       // origin as "the recipe runner of this domain".
       methodId: `${options.recipe.domain}:recipe:orchestration:run:default`,
-      phase: "run-end",
+      phase: 'run-end',
       timestamp: new Date().toISOString(),
       ...(Object.keys(payload).length > 0 ? { payload } : {}),
     });
@@ -166,10 +163,10 @@ export async function runRecipe(options: RunOptions): Promise<RunOutcome> {
   // (its overhead is a single ALS frame); the override wrap stays conditional so
   // the default path is byte-identical to a run with no A/B involvement.
   const runWithOverrides = async (): Promise<void> => {
-    const hasPrompts = options.promptOverrides !== undefined
-      && Object.keys(options.promptOverrides).length > 0;
-    const hasVariants = options.activeVariants !== undefined
-      && Object.keys(options.activeVariants).length > 0;
+    const hasPrompts =
+      options.promptOverrides !== undefined && Object.keys(options.promptOverrides).length > 0;
+    const hasVariants =
+      options.activeVariants !== undefined && Object.keys(options.activeVariants).length > 0;
     if (hasPrompts || hasVariants) {
       await runWithPromptOverrides(
         { prompts: options.promptOverrides ?? {}, activeVariants: options.activeVariants },
@@ -273,17 +270,17 @@ async function executeStep(ctx: StepExecutionContext): Promise<void> {
   // any: strategy constructor signature is open by design; framework code is responsible for arg shape
   const strategy = new (strategyClass as unknown as new () => BaseStrategy)();
 
-  const inputPath = step.in ?? "$";
-  const outputPath = step.out ?? "$.lastResult";
+  const inputPath = step.in ?? '$';
+  const outputPath = step.out ?? '$.lastResult';
 
   const startedAt = Date.now();
   bus.emit({
-    schemaVersion: "1.0",
+    schemaVersion: '1.0',
     recipeRunId,
     sessionId,
     stepId: step.stepId,
     methodId: step.tool,
-    phase: "step-start",
+    phase: 'step-start',
     timestamp: new Date(startedAt).toISOString(),
   });
 
@@ -301,7 +298,7 @@ async function executeStep(ctx: StepExecutionContext): Promise<void> {
         items.map((item) => strategy.evaluate(item, context)),
       );
       result = settled.map((s) =>
-        s.status === "fulfilled" ? s.value : { error: String(s.reason) },
+        s.status === 'fulfilled' ? s.value : { error: String(s.reason) },
       );
     } catch (err) {
       emitStepError({ bus, recipeRunId, sessionId, step, startedAt, err });
@@ -321,12 +318,12 @@ async function executeStep(ctx: StepExecutionContext): Promise<void> {
 
   const completedAt = Date.now();
   bus.emit({
-    schemaVersion: "1.0",
+    schemaVersion: '1.0',
     recipeRunId,
     sessionId,
     stepId: step.stepId,
     methodId: step.tool,
-    phase: "step-end",
+    phase: 'step-end',
     timestamp: new Date(completedAt).toISOString(),
     durationMs: completedAt - startedAt,
     payload: summariseResult(result),
@@ -359,12 +356,12 @@ function emitStepError(args: {
 }): void {
   const completedAt = Date.now();
   args.bus.emit({
-    schemaVersion: "1.0",
+    schemaVersion: '1.0',
     recipeRunId: args.recipeRunId,
     sessionId: args.sessionId,
     stepId: args.step.stepId,
     methodId: args.step.tool,
-    phase: "step-error",
+    phase: 'step-error',
     timestamp: new Date(completedAt).toISOString(),
     durationMs: completedAt - args.startedAt,
     payload: { error: (args.err as Error)?.message ?? String(args.err) },
@@ -375,11 +372,11 @@ function emitStepError(args: {
 // into the run-level envelope (ARCH-22). Shared by main-path steps and
 // opt-in listeners. Non-StrategyResult values are ignored.
 function collectEnvelope(envelope: JsonLabreEnvelope, sr: unknown): void {
-  if (!sr || typeof sr !== "object") return;
+  if (!sr || typeof sr !== 'object') return;
   const r = sr as Partial<StrategyResult>;
-  if (Array.isArray(r.signals))   envelope.signals.push(...r.signals);
+  if (Array.isArray(r.signals)) envelope.signals.push(...r.signals);
   if (Array.isArray(r.reasoning)) envelope.reasoning.push(...r.reasoning);
-  if (Array.isArray(r.insights))  envelope.insights.push(...r.insights);
+  if (Array.isArray(r.insights)) envelope.insights.push(...r.insights);
 }
 
 // Cap on the number of quality metrics forwarded per run (CP10). Guards the
@@ -394,12 +391,10 @@ const MAX_QUALITY_KEYS = 20;
 // MAX_QUALITY_KEYS distinct keys exist — an update to an existing key is always
 // allowed (it does not grow the key set). Numbers only: string/object signal
 // values are ignored, keeping the downstream telemetry privacy-safe.
-function buildQualityMap(
-  signals: JsonLabreEnvelope["signals"],
-): Record<string, number> {
+function buildQualityMap(signals: JsonLabreEnvelope['signals']): Record<string, number> {
   const quality: Record<string, number> = {};
   for (const signal of signals) {
-    if (typeof signal.value !== "number" || !Number.isFinite(signal.value)) continue;
+    if (typeof signal.value !== 'number' || !Number.isFinite(signal.value)) continue;
     const isNewKey = !(signal.name in quality);
     if (isNewKey && Object.keys(quality).length >= MAX_QUALITY_KEYS) continue; // cap: stop adding new keys
     quality[signal.name] = signal.value;
@@ -429,7 +424,7 @@ async function runListeners(opts: {
 }): Promise<void> {
   const { recipe, ast, context, registry, envelope } = opts;
 
-  const outByStep = new Map(recipe.steps.map((s) => [s.stepId, s.out ?? "$.lastResult"]));
+  const outByStep = new Map(recipe.steps.map((s) => [s.stepId, s.out ?? '$.lastResult']));
   const invocations: ListenerInvocation[] = [];
   for (const [parentStepId, methodIds] of Object.entries(recipe.listeners)) {
     const parentOut = outByStep.get(parentStepId);
@@ -453,7 +448,7 @@ async function runListeners(opts: {
   );
 
   for (const s of settled) {
-    if (s.status !== "fulfilled") continue; // isolation: failure never affects the run
+    if (s.status !== 'fulfilled') continue; // isolation: failure never affects the run
     const { inv, result, startedAt, completedAt } = s.value;
     collectEnvelope(envelope, result);
     envelope.trace.push({
@@ -470,19 +465,19 @@ async function runListeners(opts: {
 // captures shape so cross-step listeners can reason without the full body.
 function summariseResult(result: unknown): unknown {
   if (Array.isArray(result)) {
-    return { kind: "array", length: result.length };
+    return { kind: 'array', length: result.length };
   }
-  if (result && typeof result === "object") {
+  if (result && typeof result === 'object') {
     const r = result as StrategyResult;
-    if ("result" in r) {
+    if ('result' in r) {
       return {
-        kind: "strategy-result",
+        kind: 'strategy-result',
         signalsCount: r.signals?.length ?? 0,
         reasoningCount: r.reasoning?.length ?? 0,
         insightsCount: r.insights?.length ?? 0,
       };
     }
-    return { kind: "object", keys: Object.keys(result as Record<string, unknown>).length };
+    return { kind: 'object', keys: Object.keys(result as Record<string, unknown>).length };
   }
   return { kind: typeof result };
 }

@@ -67,7 +67,10 @@ export interface BuiltQuery {
  * @param {number}   [options.maxPatents] - Maximum patents per query
  * @returns {QueryContext}
  */
-export function createQueryContext(cpcCodes: string[], options: { dataset?: string; minYear?: number; maxPatents?: number } = {}): QueryContext {
+export function createQueryContext(
+  cpcCodes: string[],
+  options: { dataset?: string; minYear?: number; maxPatents?: number } = {},
+): QueryContext {
   if (!Array.isArray(cpcCodes) || cpcCodes.length === 0) {
     throw new Error('cpcCodes must be a non-empty array of CPC codes');
   }
@@ -77,7 +80,7 @@ export function createQueryContext(cpcCodes: string[], options: { dataset?: stri
   for (const code of cpcCodes) {
     if (!/^[A-H]\d{2}[A-Z]/.test(code)) {
       throw new Error(
-        `Invalid CPC code "${code}": must start with a valid subclass (e.g. G06F, G06F9/, G06F9/455)`
+        `Invalid CPC code "${code}": must start with a valid subclass (e.g. G06F, G06F9/, G06F9/455)`,
       );
     }
   }
@@ -574,14 +577,14 @@ export function buildTotalPatentsQuery(ctx: QueryContext): BuiltQuery {
  * @type {Record<string, (ctx: QueryContext) => BuiltQuery>}
  */
 export const QUERY_BUILDERS = {
-  cpcDistribution:       buildCpcDistributionQuery,
+  cpcDistribution: buildCpcDistributionQuery,
   yearlyClassifications: buildYearlyClassificationsQuery,
-  citationData:          buildCitationDataQuery,
-  claimsTimeline:        buildClaimsTimelineQuery,
-  assigneeData:          buildAssigneeDataQuery,
-  geoData:               buildGeoDataQuery,
-  sectorData:            buildSectorDataQuery,
-  expirationData:        buildExpirationDataQuery,
+  citationData: buildCitationDataQuery,
+  claimsTimeline: buildClaimsTimelineQuery,
+  assigneeData: buildAssigneeDataQuery,
+  geoData: buildGeoDataQuery,
+  sectorData: buildSectorDataQuery,
+  expirationData: buildExpirationDataQuery,
 };
 
 /**
@@ -599,7 +602,10 @@ export const QUERY_BUILDERS = {
  * @param {Set<string>} [options.exclude] - Set of indicator keys to skip
  * @returns {Record<string, BuiltQuery>} Map of query name -> built query
  */
-export function buildAllQueries(cpcCodes: string[], options: { dataset?: string; minYear?: number; maxPatents?: number; exclude?: Set<string> } = {}): Record<string, BuiltQuery> {
+export function buildAllQueries(
+  cpcCodes: string[],
+  options: { dataset?: string; minYear?: number; maxPatents?: number; exclude?: Set<string> } = {},
+): Record<string, BuiltQuery> {
   const ctx = createQueryContext(cpcCodes, options);
   const exclude = options.exclude || new Set();
 

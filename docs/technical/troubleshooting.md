@@ -9,7 +9,7 @@ Le dispatch enveloppe **chaque** reponse `tools/call` dans `Degradable<T>` : `{ 
 | `bigquery` | `BIGQUERY_PROJECT_ID` et `GOOGLE_APPLICATION_CREDENTIALS` dans `.env`. La strategie CPC est inoperante sans ces variables. |
 | `cpc-mapper` / `cpc-mapper:progressive` / `cpc-mapper:llm` | LLM injoignable au moment du mapping capability -> codes CPC. Verifier la cle API OpenCode et la connectivite. |
 | `cpc-taxonomy-cache` | Cache local des titres CPC indisponible. Non-bloquant — le mapper retombe sur le LLM. |
-| `patent-indicators` | Module non chargeable (probleme de build). Verifier `npm run typecheck`. |
+| `patent-indicators` | Module non chargeable (probleme de build). Verifier `pnpm typecheck`. |
 | `web-search` | Agent SDK non disponible ou rate-limit. Le routing solution/capability bascule sur le defaut `capability`. |
 | `llm:claude` / `llm:opencode` / `llm:identify-capability` / `llm:anchor-evolution` | Erreur LLM (timeout, 401, rate limit, empty response). Voir `detail.error` dans l'event. |
 | `cpc-evolution` | Erreur inattendue dans le pipeline CPC (safety net). Le `detail` contient le message original. |
@@ -129,8 +129,8 @@ curl -X POST http://127.0.0.1:6767/mcp -H "content-type: application/json" \
 # Tous les tests
 pnpm test
 
-# Un fichier specifique (via tsx)
-npx tsx --test src/frameworks/wardley/evolution/_legacy/write/routing/classification-gate.test.mts
+# Un fichier specifique (via Vite+)
+node --import vite-plus/register --conditions labre-mcp-dev --test src/frameworks/wardley/evolution/_legacy/write/routing/classification-gate.test.mts
 ```
 
 ### Visualiser le modele S-curve

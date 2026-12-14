@@ -24,19 +24,19 @@ import type {
   PositionedValueChain,
 } from '#types/value-chain.mjs';
 
-export const LABEL_BELOW: LabelOffset  = { dx: 0,    dy: 25 };
-export const LABEL_LEFT: LabelOffset   = { dx: -100, dy: 0 };
-export const LABEL_RIGHT: LabelOffset  = { dx: 20,   dy: 0 };
+export const LABEL_BELOW: LabelOffset = { dx: 0, dy: 25 };
+export const LABEL_LEFT: LabelOffset = { dx: -100, dy: 0 };
+export const LABEL_RIGHT: LabelOffset = { dx: 20, dy: 0 };
 
 export const RIGHT_EDGE_THRESHOLD = 0.95;
-export const LEFT_EDGE_THRESHOLD  = 0.05;
+export const LEFT_EDGE_THRESHOLD = 0.05;
 
 /** Decide the label offset for a single component given the chain context. */
 export function pickLabelOffset(
   component: PositionedComponent,
   chain: PositionedValueChain,
 ): LabelOffset {
-  const outgoing = chain.links.filter(l => l.from === component.name);
+  const outgoing = chain.links.filter((l) => l.from === component.name);
 
   // Rule 1: leaf → below
   if (outgoing.length === 0) return LABEL_BELOW;
@@ -48,7 +48,7 @@ export function pickLabelOffset(
   if (component.evolution <= LEFT_EDGE_THRESHOLD) return LABEL_RIGHT;
 
   // Rule 4: middle → flee the dense side
-  const childByName = new Map(chain.components.map(c => [c.name, c] as const));
+  const childByName = new Map(chain.components.map((c) => [c.name, c] as const));
   let rightCount = 0;
   let leftCount = 0;
   for (const link of outgoing) {
@@ -71,7 +71,7 @@ export function placeLabels(chain: PositionedValueChain): PositionedValueChain {
   return {
     metadata: chain.metadata,
     links: chain.links,
-    components: chain.components.map(c => ({
+    components: chain.components.map((c) => ({
       ...c,
       label: pickLabelOffset(c, chain),
     })),

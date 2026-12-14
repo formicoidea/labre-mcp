@@ -19,19 +19,21 @@ import { CopilotClient, approveAll } from '@github/copilot-sdk';
 import { rejectImageInput } from './llm-call.mjs';
 import { classifyAndLogLLMError } from './llm-error-handler.mjs';
 import { recordLlmUsage } from './usage-context.mjs';
-import type {
-  LLMCall,
-  StructuredLLMCall,
-  TemplateVariables,
-} from '../../types/llm.mjs';
+import type { LLMCall, StructuredLLMCall, TemplateVariables } from '../../types/llm.mjs';
 
 // ─── Retry Configuration (aligned with llm-call.mts) ────────────────────────
 
 const MAX_RETRIES = 5;
 const INITIAL_BACKOFF_MS = 2000;
 const RETRYABLE_PATTERNS = [
-  'concurrency', 'rate', 'timeout', 'overloaded',
-  'temporarily', 'empty response', 'need retry', 'startup',
+  'concurrency',
+  'rate',
+  'timeout',
+  'overloaded',
+  'temporarily',
+  'empty response',
+  'need retry',
+  'startup',
   'unknown error',
 ];
 
@@ -39,11 +41,11 @@ const requireFromHere = createRequire(import.meta.url);
 
 function isRetryableError(err: unknown): boolean {
   const msg = String((err as { message?: string })?.message ?? err).toLowerCase();
-  return RETRYABLE_PATTERNS.some(p => msg.includes(p));
+  return RETRYABLE_PATTERNS.some((p) => msg.includes(p));
 }
 
 function sleep(ms: number): Promise<void> {
-  return new Promise(r => setTimeout(r, ms));
+  return new Promise((r) => setTimeout(r, ms));
 }
 
 // ─── Template Interpolation (duplicated from llm-call.mts; kept local to  ───
@@ -164,9 +166,7 @@ async function withClient<T>(
   run: (client: CopilotClient) => Promise<T>,
 ): Promise<T> {
   // any: constructor options shape is part of the SDK's public preview surface.
-  const clientOptions: any = githubToken
-    ? { githubToken }
-    : { useLoggedInUser: true };
+  const clientOptions: any = githubToken ? { githubToken } : { useLoggedInUser: true };
 
   const client = new CopilotClient(clientOptions);
   await client.start();
@@ -184,11 +184,7 @@ async function withClient<T>(
 // ─── Public factories ───────────────────────────────────────────────────────
 
 export function createCopilotSdkTextCall(config: CopilotSdkTextConfig = {}): LLMCall {
-  const {
-    model = 'gpt-5',
-    githubToken,
-    systemPrompt: factorySystemPrompt,
-  } = config;
+  const { model = 'gpt-5', githubToken, systemPrompt: factorySystemPrompt } = config;
 
   return async function copilotSdkTextCall(prompt, variables, opts) {
     // The Copilot SDK CAN carry an image — `MessageOptions.attachments` accepts
@@ -210,7 +206,7 @@ export function createCopilotSdkTextCall(config: CopilotSdkTextConfig = {}): LLM
       } catch (err) {
         lastError = err;
         if (isRetryableError(err) && attempt < MAX_RETRIES - 1) {
-          const backoff = INITIAL_BACKOFF_MS * (2 ** attempt);
+          const backoff = INITIAL_BACKOFF_MS * 2 ** attempt;
           await sleep(backoff);
           continue;
         }
@@ -293,7 +289,7 @@ export function createCopilotSdkStructuredCall<T = unknown>(
       } catch (err) {
         lastError = err;
         if (isRetryableError(err) && attempt < MAX_RETRIES - 1) {
-          const backoff = INITIAL_BACKOFF_MS * (2 ** attempt);
+          const backoff = INITIAL_BACKOFF_MS * 2 ** attempt;
           await sleep(backoff);
           continue;
         }
@@ -306,14 +302,9 @@ export function createCopilotSdkStructuredCall<T = unknown>(
   };
 }
 
-type ParseOutcome<T> =
-  | { ok: true; value: T }
-  | { ok: false; reason: string };
+type ParseOutcome<T> = { ok: true; value: T } | { ok: false; reason: string };
 
-function tryParseAndValidate<T>(
-  raw: string,
-  validate?: (value: unknown) => T,
-): ParseOutcome<T> {
+function tryParseAndValidate<T>(raw: string, validate?: (value: unknown) => T): ParseOutcome<T> {
   const cleaned = stripFences(raw);
   let parsed: unknown;
   try {

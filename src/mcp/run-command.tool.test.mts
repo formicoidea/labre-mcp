@@ -28,7 +28,10 @@ interface CommandResultShape {
 describe('runCommand tool', () => {
   it('returns an ok CommandResult with envelope for a real command', async () => {
     const out = (await RUN_COMMAND_TOOL.handler(
-      { command: 'render:wardley-map:owm:parse:dsl', input: { dsl: 'title T\ncomponent A [0.4, 0.4]' } },
+      {
+        command: 'render:wardley-map:owm:parse:dsl',
+        input: { dsl: 'title T\ncomponent A [0.4, 0.4]' },
+      },
       context,
     )) as CommandResultShape;
 

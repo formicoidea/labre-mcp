@@ -44,10 +44,10 @@
  * @type {Readonly<Record<number, number>>}
  */
 const PHASE_TO_EVOLUTION: Record<number, number> = Object.freeze({
-  1: 0.09,   // Genesis   [0.00, 0.18]
-  2: 0.29,   // Custom    [0.18, 0.40]
-  3: 0.55,   // Product   [0.40, 0.70]
-  4: 0.85,   // Commodity [0.70, 1.00]
+  1: 0.09, // Genesis   [0.00, 0.18]
+  2: 0.29, // Custom    [0.18, 0.40]
+  3: 0.55, // Product   [0.40, 0.70]
+  4: 0.85, // Commodity [0.70, 1.00]
 });
 
 export { PHASE_TO_EVOLUTION };
@@ -64,7 +64,7 @@ export const DEFAULT_WEIGHT = 1 / STANDARD_PROPERTY_COUNT;
 export const MAX_BASE_CONFIDENCE = 0.85;
 
 /** Minimum confidence floor (even with very poor coverage). */
-export const MIN_CONFIDENCE = 0.10;
+export const MIN_CONFIDENCE = 0.1;
 
 /** Maximum overall confidence cap (prevent over-confidence). */
 export const MAX_CONFIDENCE = 0.95;
@@ -105,8 +105,9 @@ export const MAX_CONFIDENCE = 0.95;
  */
 // any: weightConfig is a loose { key: { weight, enabled } } bag with dynamic key set
 export function renormalizeWeights(weightConfig: any): any {
-  const enabled = Object.entries(weightConfig)
-    .filter(([, cfg]: [string, any]) => cfg.enabled !== false);
+  const enabled = Object.entries(weightConfig).filter(
+    ([, cfg]: [string, any]) => cfg.enabled !== false,
+  );
 
   if (enabled.length === 0) {
     return {};
@@ -116,9 +117,7 @@ export function renormalizeWeights(weightConfig: any): any {
 
   const normalized: Record<string, number> = {};
   for (const [name, cfg] of enabled as [string, any][]) {
-    normalized[name] = totalWeight > 0
-      ? cfg.weight / totalWeight
-      : 1 / enabled.length;
+    normalized[name] = totalWeight > 0 ? cfg.weight / totalWeight : 1 / enabled.length;
   }
   return normalized;
 }
@@ -136,9 +135,7 @@ export function renormalizeWeights(weightConfig: any): any {
  */
 // any: builder output is a heterogeneous weight config map
 export function buildWeightConfig(properties: any, options: any = {}): any {
-  const disabled = new Set(
-    (options.disabled || []).map((n: string) => n.toLowerCase().trim())
-  );
+  const disabled = new Set((options.disabled || []).map((n: string) => n.toLowerCase().trim()));
   const customWeights = options.customWeights || {};
 
   const config: Record<string, any> = {};
@@ -147,16 +144,18 @@ export function buildWeightConfig(properties: any, options: any = {}): any {
     const displayKey = prop.id || prop.property || key;
 
     // Check if this property is in the disabled set
-    const isDisabled = disabled.has(key)
-      || disabled.has((prop.property || '').toLowerCase())
-      || disabled.has(displayKey.toLowerCase());
+    const isDisabled =
+      disabled.has(key) ||
+      disabled.has((prop.property || '').toLowerCase()) ||
+      disabled.has(displayKey.toLowerCase());
 
     // Apply custom weight if provided, otherwise use existing or default
-    const baseWeight = customWeights[key]
-      ?? customWeights[(prop.property || '').toLowerCase()]
-      ?? customWeights[displayKey]
-      ?? prop.weight
-      ?? DEFAULT_WEIGHT;
+    const baseWeight =
+      customWeights[key] ??
+      customWeights[(prop.property || '').toLowerCase()] ??
+      customWeights[displayKey] ??
+      prop.weight ??
+      DEFAULT_WEIGHT;
 
     config[displayKey] = {
       weight: baseWeight,
@@ -254,15 +253,32 @@ export function buildWeightConfig(properties: any, options: any = {}): any {
  *   });
  */
 // any: returns a heterogeneous result bag (evolution, confidence, properties, dist, dominant, coverage, weightMap…) — typed by caller via assembleSolutionResult
-export function aggregatePropertyScores(properties: Array<{ property?: string; phase: number; weight?: number; reason?: string; confidence?: number | null; id?: string }>, options: { mode?: string; method?: string; weightConfig?: Record<string, number>; totalExpected?: number; disabled?: string[]; customWeights?: Record<string, number> } = {}): any {
+export function aggregatePropertyScores(
+  properties: Array<{
+    property?: string;
+    phase: number;
+    weight?: number;
+    reason?: string;
+    confidence?: number | null;
+    id?: string;
+  }>,
+  options: {
+    mode?: string;
+    method?: string;
+    weightConfig?: Record<string, number>;
+    totalExpected?: number;
+    disabled?: string[];
+    customWeights?: Record<string, number>;
+  } = {},
+): any {
   if (!Array.isArray(properties) || properties.length === 0) {
     throw new Error('aggregatePropertyScores requires a non-empty array of property evaluations');
   }
 
   const totalExpected = options.totalExpected ?? STANDARD_PROPERTY_COUNT;
   const hasToggling = Boolean(
-    (options.disabled && options.disabled.length > 0)
-    || (options.customWeights && Object.keys(options.customWeights).length > 0)
+    (options.disabled && options.disabled.length > 0) ||
+    (options.customWeights && Object.keys(options.customWeights).length > 0),
   );
 
   // Step 1: Build weight configuration with toggling support
@@ -299,9 +315,10 @@ export function aggregatePropertyScores(properties: Array<{ property?: string; p
 
   for (const [key, weight] of Object.entries(weightMap) as Array<[string, number]>) {
     // Find the property data for this key
-    const prop = propertyByKey.get(key)
-      || propertyByKey.get(key.toLowerCase())
-      || propertyByKey.get(key.toLowerCase().replace(/[\s/]+/g, '_'));
+    const prop =
+      propertyByKey.get(key) ||
+      propertyByKey.get(key.toLowerCase()) ||
+      propertyByKey.get(key.toLowerCase().replace(/[\s/]+/g, '_'));
 
     if (!prop) continue;
 
@@ -328,17 +345,13 @@ export function aggregatePropertyScores(properties: Array<{ property?: string; p
 
   // Step 5: Scale evolution if not all enabled properties were valid
   // (some might have had invalid phases)
-  const evolution = totalUsedWeight > 0
-    ? Math.round((weightedEvolutionSum / totalUsedWeight) * 1000) / 1000
-    : 0;
+  const evolution =
+    totalUsedWeight > 0 ? Math.round((weightedEvolutionSum / totalUsedWeight) * 1000) / 1000 : 0;
 
-  const meanPhase = validCount > 0
-    ? Math.round((phaseSum / validCount) * 100) / 100
-    : 0;
+  const meanPhase = validCount > 0 ? Math.round((phaseSum / validCount) * 100) / 100 : 0;
 
-  const weightedPhase = totalUsedWeight > 0
-    ? Math.round((weightedPhaseSum / totalUsedWeight) * 100) / 100
-    : 0;
+  const weightedPhase =
+    totalUsedWeight > 0 ? Math.round((weightedPhaseSum / totalUsedWeight) * 100) / 100 : 0;
 
   // Step 6: Compute confidence
   const disabledCount = properties.length - enabledKeys.length;
@@ -387,7 +400,11 @@ export function aggregatePropertyScores(properties: Array<{ property?: string; p
  * @param {number} evaluatedCount    - Number of properties with valid evaluations
  * @returns {number} Confidence score (0–1)
  */
-function computeAggregationConfidence(coverage: number, phaseDistribution: Record<number, number>, evaluatedCount: number): number {
+function computeAggregationConfidence(
+  coverage: number,
+  phaseDistribution: Record<number, number>,
+  evaluatedCount: number,
+): number {
   // Base confidence from coverage
   // Full coverage → MAX_BASE_CONFIDENCE (0.85)
   // Partial → proportionally lower
@@ -465,7 +482,9 @@ export function aggregatePropertyScoreInstances(scores: any[], options: any = {}
  * @param {Array<{ property: string, phase: number, weight?: number }>} properties
  * @returns {{ evolution: number, confidence: number }}
  */
-export function simpleAggregate(properties: Array<{ property?: string; phase: number; weight?: number }>): { evolution: number; confidence: number } {
+export function simpleAggregate(
+  properties: Array<{ property?: string; phase: number; weight?: number }>,
+): { evolution: number; confidence: number } {
   const result = aggregatePropertyScores(properties);
   return {
     evolution: result.evolution,

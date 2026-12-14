@@ -33,7 +33,10 @@ export interface LLMProvider {
   readonly kind: ProviderKind;
   readonly supports: Readonly<Record<LLMCapability, boolean>>;
   text(strategy: StrategyConfig): LLMCall;
-  structured<T = unknown>(strategy: StrategyConfig, schema: Record<string, unknown>): StructuredLLMCall<T>;
+  structured<T = unknown>(
+    strategy: StrategyConfig,
+    schema: Record<string, unknown>,
+  ): StructuredLLMCall<T>;
   logprobs(strategy: StrategyConfig): LogprobLLMCall;
   /** Text completion that additionally accepts `opts.images`. Same return type
    *  as `text()` — vision is an input modality, the output stays text. */

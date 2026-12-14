@@ -15,8 +15,16 @@
 
 // Calibratable parameters — two independent generalized sigmoids
 export const DEFAULT_PARAMS = {
-  kUpper: 8.5,  x0Upper: 0.28, yMinUpper: 0, yMaxUpper: 1,    nuUpper: 2.1,
-  kLower: 7,    x0Lower: 0.54, yMinLower: 0, yMaxLower: 0.98, nuLower: 1.7,
+  kUpper: 8.5,
+  x0Upper: 0.28,
+  yMinUpper: 0,
+  yMaxUpper: 1,
+  nuUpper: 2.1,
+  kLower: 7,
+  x0Lower: 0.54,
+  yMinLower: 0,
+  yMaxLower: 0.98,
+  nuLower: 1.7,
 };
 
 // Raw sigmoid (0→1)
@@ -25,22 +33,51 @@ export function sigmoid(c: number, k: number, x0: number): number {
 }
 
 // Generalized sigmoid with range and skew
-function gsigmoid(c: number, k: number, x0: number, yMin: number, yMax: number, nu: number): number {
+function gsigmoid(
+  c: number,
+  k: number,
+  x0: number,
+  yMin: number,
+  yMax: number,
+  nu: number,
+): number {
   return yMin + (yMax - yMin) * Math.pow(sigmoid(c, k, x0), nu);
 }
 
 // Band boundaries — two independent generalized sigmoids
 export interface BandParams {
-  kUpper: number; x0Upper: number; yMinUpper: number; yMaxUpper: number; nuUpper: number;
-  kLower: number; x0Lower: number; yMinLower: number; yMaxLower: number; nuLower: number;
+  kUpper: number;
+  x0Upper: number;
+  yMinUpper: number;
+  yMaxUpper: number;
+  nuUpper: number;
+  kLower: number;
+  x0Lower: number;
+  yMinLower: number;
+  yMaxLower: number;
+  nuLower: number;
 }
 
 export function bandUpper(c: number, params: BandParams = DEFAULT_PARAMS): number {
-  return gsigmoid(c, params.kUpper, params.x0Upper, params.yMinUpper, params.yMaxUpper, params.nuUpper);
+  return gsigmoid(
+    c,
+    params.kUpper,
+    params.x0Upper,
+    params.yMinUpper,
+    params.yMaxUpper,
+    params.nuUpper,
+  );
 }
 
 export function bandLower(c: number, params: BandParams = DEFAULT_PARAMS): number {
-  return gsigmoid(c, params.kLower, params.x0Lower, params.yMinLower, params.yMaxLower, params.nuLower);
+  return gsigmoid(
+    c,
+    params.kLower,
+    params.x0Lower,
+    params.yMinLower,
+    params.yMaxLower,
+    params.nuLower,
+  );
 }
 
 // Center of the band — used for geometric projection
@@ -68,7 +105,11 @@ export function bandDistance(c: number, u: number, params: BandParams = DEFAULT_
 }
 
 // Geometric projection onto the center curve → { evolution: t* ∈ [0, 1], distToCenter }
-export function projectOnCurve(c: number, u: number, params: BandParams = DEFAULT_PARAMS): { evolution: number; distToCenter: number } {
+export function projectOnCurve(
+  c: number,
+  u: number,
+  params: BandParams = DEFAULT_PARAMS,
+): { evolution: number; distToCenter: number } {
   let bestT = 0;
   let bestDist = Infinity;
   for (let t = 0; t <= 1; t += 0.001) {
@@ -87,7 +128,11 @@ export function projectOnCurve(c: number, u: number, params: BandParams = DEFAUL
 
 // Main function: (certitude, ubiquity) → { zone, evolution, phase, bandDistance }
 // any: returns a heterogeneous result bag (zone, evolution, phase, bandDistance, distToCenter)
-export function computeEvolution(certitude: number, ubiquity: number, params: BandParams = DEFAULT_PARAMS): any {
+export function computeEvolution(
+  certitude: number,
+  ubiquity: number,
+  params: BandParams = DEFAULT_PARAMS,
+): any {
   const zone = classifyZone(certitude, ubiquity, params);
   const bd = bandDistance(certitude, ubiquity, params);
 
@@ -96,10 +141,13 @@ export function computeEvolution(certitude: number, ubiquity: number, params: Ba
   const proj = projectOnCurve(certitude, ubiquity, params);
 
   const phase =
-    proj.evolution <= 0.18 ? 'Genesis' :
-    proj.evolution <= 0.40 ? 'Custom' :
-    proj.evolution <= 0.70 ? 'Product' :
-    'Commodity';
+    proj.evolution <= 0.18
+      ? 'Genesis'
+      : proj.evolution <= 0.4
+        ? 'Custom'
+        : proj.evolution <= 0.7
+          ? 'Product'
+          : 'Commodity';
 
   return {
     zone,

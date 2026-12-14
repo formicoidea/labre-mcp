@@ -56,7 +56,7 @@ function buildParse(
       if (!fn) {
         throw new Error(
           `Prompt "${strategy}/${name}": parser "${p.id}" is not registered. ` +
-          `Call registerParser("${p.id}", fn) before .parse().`,
+            `Call registerParser("${p.id}", fn) before .parse().`,
         );
       }
       return fn(response, ctx);
@@ -70,7 +70,7 @@ function buildParse(
   return () => {
     throw new Error(
       `Prompt "${strategy}/${name}": parser kind "keyValue" requires a schema registry, ` +
-      `not yet wired. Use kind=custom with a registered parser instead.`,
+        `not yet wired. Use kind=custom with a registered parser instead.`,
     );
   };
 }
@@ -163,18 +163,20 @@ export function getPrompt(strategy: string, name: string = 'default'): ResolvedP
     if (!fn) {
       throw new Error(
         `Prompt "${strategy}/${effectiveName}": builder "${entry.builderId}" is not registered. ` +
-        `Call registerBuilder("${entry.builderId}", fn) before getPrompt().`,
+          `Call registerBuilder("${entry.builderId}", fn) before getPrompt().`,
       );
     }
     build = (ctx: any): BuiltPrompt => {
       const out = fn(ctx);
       if (typeof out === 'string') return { user: out };
       if (out && typeof out === 'object' && typeof out.user === 'string') {
-        return out.system !== undefined ? { system: out.system, user: out.user } : { user: out.user };
+        return out.system !== undefined
+          ? { system: out.system, user: out.user }
+          : { user: out.user };
       }
       throw new Error(
         `Prompt "${strategy}/${effectiveName}": builder "${entry.builderId}" returned an invalid shape ` +
-        `(expected string or { system?, user: string })`,
+          `(expected string or { system?, user: string })`,
       );
     };
   }

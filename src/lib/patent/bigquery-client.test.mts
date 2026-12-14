@@ -104,107 +104,113 @@ describe('resolveConfig', () => {
     assert.equal(config.projectId, 'my-project-123');
   });
 
-  it('should resolve projectId from env if not in options', withEnv(
-    { BIGQUERY_PROJECT_ID: 'env-project-42' },
-    () => {
+  it(
+    'should resolve projectId from env if not in options',
+    withEnv({ BIGQUERY_PROJECT_ID: 'env-project-42' }, () => {
       const config = resolveConfig();
       assert.equal(config.projectId, 'env-project-42');
-    }
-  ));
+    }),
+  );
 
   it('should throw if projectId is missing from both options and env', () => {
-    assert.throws(
-      () => resolveConfig(),
-      /BIGQUERY_PROJECT_ID/
-    );
+    assert.throws(() => resolveConfig(), /BIGQUERY_PROJECT_ID/);
   });
 
-  it('should resolve keyFilename from GOOGLE_APPLICATION_CREDENTIALS', withEnv(
-    { BIGQUERY_PROJECT_ID: 'test-proj-ok', GOOGLE_APPLICATION_CREDENTIALS: '/path/to/sa.json' },
-    () => {
-      const config = resolveConfig();
-      assert.equal(config.keyFilename, '/path/to/sa.json');
-    }
-  ));
+  it(
+    'should resolve keyFilename from GOOGLE_APPLICATION_CREDENTIALS',
+    withEnv(
+      { BIGQUERY_PROJECT_ID: 'test-proj-ok', GOOGLE_APPLICATION_CREDENTIALS: '/path/to/sa.json' },
+      () => {
+        const config = resolveConfig();
+        assert.equal(config.keyFilename, '/path/to/sa.json');
+      },
+    ),
+  );
 
-  it('should prefer explicit options over env for keyFilename', withEnv(
-    { BIGQUERY_PROJECT_ID: 'test-proj-ok', GOOGLE_APPLICATION_CREDENTIALS: '/env/path.json' },
-    () => {
-      const config = resolveConfig({ keyFilename: '/explicit/path.json' });
-      assert.equal(config.keyFilename, '/explicit/path.json');
-    }
-  ));
+  it(
+    'should prefer explicit options over env for keyFilename',
+    withEnv(
+      { BIGQUERY_PROJECT_ID: 'test-proj-ok', GOOGLE_APPLICATION_CREDENTIALS: '/env/path.json' },
+      () => {
+        const config = resolveConfig({ keyFilename: '/explicit/path.json' });
+        assert.equal(config.keyFilename, '/explicit/path.json');
+      },
+    ),
+  );
 
-  it('should use defaults when env and options are absent', withEnv(
-    { BIGQUERY_PROJECT_ID: 'test-proj-ok' },
-    () => {
+  it(
+    'should use defaults when env and options are absent',
+    withEnv({ BIGQUERY_PROJECT_ID: 'test-proj-ok' }, () => {
       const config = resolveConfig();
       assert.equal(config.dataset, DEFAULTS.dataset);
       assert.equal(config.location, DEFAULTS.location);
       assert.equal(config.maxBytesBilled, DEFAULTS.maxBytesBilled);
       assert.equal(config.timeoutMs, DEFAULTS.timeoutMs);
       assert.deepEqual(config.scopes, DEFAULTS.scopes);
-    }
-  ));
+    }),
+  );
 
-  it('should resolve dataset from env override', withEnv(
-    { BIGQUERY_PROJECT_ID: 'test-proj-ok', BIGQUERY_DATASET: 'custom-dataset' },
-    () => {
+  it(
+    'should resolve dataset from env override',
+    withEnv({ BIGQUERY_PROJECT_ID: 'test-proj-ok', BIGQUERY_DATASET: 'custom-dataset' }, () => {
       const config = resolveConfig();
       assert.equal(config.dataset, 'custom-dataset');
-    }
-  ));
+    }),
+  );
 
-  it('should resolve location from env override', withEnv(
-    { BIGQUERY_PROJECT_ID: 'test-proj-ok', BIGQUERY_LOCATION: 'EU' },
-    () => {
+  it(
+    'should resolve location from env override',
+    withEnv({ BIGQUERY_PROJECT_ID: 'test-proj-ok', BIGQUERY_LOCATION: 'EU' }, () => {
       const config = resolveConfig();
       assert.equal(config.location, 'EU');
-    }
-  ));
+    }),
+  );
 
-  it('should resolve timeoutMs from env as number', withEnv(
-    { BIGQUERY_PROJECT_ID: 'test-proj-ok', BIGQUERY_TIMEOUT_MS: '60000' },
-    () => {
+  it(
+    'should resolve timeoutMs from env as number',
+    withEnv({ BIGQUERY_PROJECT_ID: 'test-proj-ok', BIGQUERY_TIMEOUT_MS: '60000' }, () => {
       const config = resolveConfig();
       assert.equal(config.timeoutMs, 60000);
       assert.equal(typeof config.timeoutMs, 'number');
-    }
-  ));
+    }),
+  );
 
-  it('should parse comma-separated scopes from env', withEnv(
-    { BIGQUERY_PROJECT_ID: 'test-proj-ok', BIGQUERY_SCOPES: 'scope1,scope2, scope3' },
-    () => {
-      const config = resolveConfig();
-      assert.deepEqual(config.scopes, ['scope1', 'scope2', 'scope3']);
-    }
-  ));
+  it(
+    'should parse comma-separated scopes from env',
+    withEnv(
+      { BIGQUERY_PROJECT_ID: 'test-proj-ok', BIGQUERY_SCOPES: 'scope1,scope2, scope3' },
+      () => {
+        const config = resolveConfig();
+        assert.deepEqual(config.scopes, ['scope1', 'scope2', 'scope3']);
+      },
+    ),
+  );
 
-  it('should always return maxBytesBilled as string', withEnv(
-    { BIGQUERY_PROJECT_ID: 'test-proj-ok' },
-    () => {
+  it(
+    'should always return maxBytesBilled as string',
+    withEnv({ BIGQUERY_PROJECT_ID: 'test-proj-ok' }, () => {
       const config = resolveConfig({ maxBytesBilled: 500000 });
       assert.equal(typeof config.maxBytesBilled, 'string');
       assert.equal(config.maxBytesBilled, '500000');
-    }
-  ));
+    }),
+  );
 
-  it('options take priority over env', withEnv(
-    { BIGQUERY_PROJECT_ID: 'env-proj-12', BIGQUERY_DATASET: 'env-ds' },
-    () => {
+  it(
+    'options take priority over env',
+    withEnv({ BIGQUERY_PROJECT_ID: 'env-proj-12', BIGQUERY_DATASET: 'env-ds' }, () => {
       const config = resolveConfig({ projectId: 'opt-proj-34', dataset: 'opt-ds' });
       assert.equal(config.projectId, 'opt-proj-34');
       assert.equal(config.dataset, 'opt-ds');
-    }
-  ));
+    }),
+  );
 
-  it('keyFilename should be undefined when not set', withEnv(
-    { BIGQUERY_PROJECT_ID: 'test-proj-ok' },
-    () => {
+  it(
+    'keyFilename should be undefined when not set',
+    withEnv({ BIGQUERY_PROJECT_ID: 'test-proj-ok' }, () => {
       const config = resolveConfig();
       assert.equal(config.keyFilename, undefined);
-    }
-  ));
+    }),
+  );
 });
 
 // ─── validateConfig ─────────────────────────────────────────────────────────
@@ -225,19 +231,19 @@ describe('validateConfig', () => {
   it('should fail for missing projectId', () => {
     const result = validateConfig(validConfig({ projectId: '' }));
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some(e => e.includes('projectId')));
+    assert.ok(result.errors.some((e) => e.includes('projectId')));
   });
 
   it('should fail for malformed projectId (too short)', () => {
     const result = validateConfig(validConfig({ projectId: 'ab' }));
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some(e => e.includes('projectId')));
+    assert.ok(result.errors.some((e) => e.includes('projectId')));
   });
 
   it('should fail for malformed projectId (uppercase)', () => {
     const result = validateConfig(validConfig({ projectId: 'My-Project-123' }));
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some(e => e.includes('projectId')));
+    assert.ok(result.errors.some((e) => e.includes('projectId')));
   });
 
   it('should pass for valid GCP project ID format', () => {
@@ -256,31 +262,31 @@ describe('validateConfig', () => {
   it('should fail for empty string keyFilename', () => {
     const result = validateConfig(validConfig({ keyFilename: '  ' }));
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some(e => e.includes('keyFilename')));
+    assert.ok(result.errors.some((e) => e.includes('keyFilename')));
   });
 
   it('should fail for missing dataset', () => {
     const result = validateConfig(validConfig({ dataset: '' }));
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some(e => e.includes('dataset')));
+    assert.ok(result.errors.some((e) => e.includes('dataset')));
   });
 
   it('should fail for missing location', () => {
     const result = validateConfig(validConfig({ location: '' }));
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some(e => e.includes('location')));
+    assert.ok(result.errors.some((e) => e.includes('location')));
   });
 
   it('should fail for non-numeric maxBytesBilled', () => {
     const result = validateConfig(validConfig({ maxBytesBilled: 'abc' }));
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some(e => e.includes('maxBytesBilled')));
+    assert.ok(result.errors.some((e) => e.includes('maxBytesBilled')));
   });
 
   it('should fail for non-positive timeoutMs', () => {
     const result = validateConfig(validConfig({ timeoutMs: 0 }));
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some(e => e.includes('timeoutMs')));
+    assert.ok(result.errors.some((e) => e.includes('timeoutMs')));
   });
 
   it('should fail for negative timeoutMs', () => {
@@ -291,7 +297,7 @@ describe('validateConfig', () => {
   it('should fail for empty scopes array', () => {
     const result = validateConfig(validConfig({ scopes: [] }));
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some(e => e.includes('scopes')));
+    assert.ok(result.errors.some((e) => e.includes('scopes')));
   });
 
   it('should collect multiple errors', () => {
@@ -324,10 +330,7 @@ describe('client pool', () => {
   });
 
   it('getClient rejects invalid config', async () => {
-    await assert.rejects(
-      () => getClient({ projectId: '' }),
-      /Invalid BigQuery configuration/
-    );
+    await assert.rejects(() => getClient({ projectId: '' }), /Invalid BigQuery configuration/);
   });
 
   it('getClient rejects when @google-cloud/bigquery is not installed (expected in test env)', async () => {
@@ -339,9 +342,8 @@ describe('client pool', () => {
       assert.equal(poolSize(), 1);
     } catch (err) {
       assert.ok(
-        err.message.includes('@google-cloud/bigquery') ||
-        err.message.includes('pnpm add'),
-        `Expected helpful install message, got: ${err.message}`
+        err.message.includes('@google-cloud/bigquery') || err.message.includes('pnpm add'),
+        `Expected helpful install message, got: ${err.message}`,
       );
     }
   });
@@ -388,37 +390,43 @@ describe('defaultQueryOptions', () => {
 // ─── checkEnvironment ───────────────────────────────────────────────────────
 
 describe('checkEnvironment', () => {
-  it('should report missing vars when env is clean', withEnv(
-    { BIGQUERY_PROJECT_ID: undefined, GOOGLE_APPLICATION_CREDENTIALS: undefined },
-    () => {
+  it(
+    'should report missing vars when env is clean',
+    withEnv({ BIGQUERY_PROJECT_ID: undefined, GOOGLE_APPLICATION_CREDENTIALS: undefined }, () => {
       const env = checkEnvironment();
       assert.equal(env.ready, false);
       assert.equal(env.projectId, null);
       assert.equal(env.hasCredentials, false);
       assert.ok(env.missing.includes('BIGQUERY_PROJECT_ID'));
       assert.ok(env.missing.includes('GOOGLE_APPLICATION_CREDENTIALS'));
-    }
-  ));
+    }),
+  );
 
-  it('should report ready when both vars are set', withEnv(
-    { BIGQUERY_PROJECT_ID: 'my-test-project', GOOGLE_APPLICATION_CREDENTIALS: '/path/sa.json' },
-    () => {
-      const env = checkEnvironment();
-      assert.equal(env.ready, true);
-      assert.equal(env.projectId, 'my-test-project');
-      assert.equal(env.hasCredentials, true);
-      assert.equal(env.missing.length, 0);
-    }
-  ));
+  it(
+    'should report ready when both vars are set',
+    withEnv(
+      { BIGQUERY_PROJECT_ID: 'my-test-project', GOOGLE_APPLICATION_CREDENTIALS: '/path/sa.json' },
+      () => {
+        const env = checkEnvironment();
+        assert.equal(env.ready, true);
+        assert.equal(env.projectId, 'my-test-project');
+        assert.equal(env.hasCredentials, true);
+        assert.equal(env.missing.length, 0);
+      },
+    ),
+  );
 
-  it('should report partial readiness', withEnv(
-    { BIGQUERY_PROJECT_ID: 'my-test-project', GOOGLE_APPLICATION_CREDENTIALS: undefined },
-    () => {
-      const env = checkEnvironment();
-      assert.equal(env.ready, false);
-      assert.equal(env.projectId, 'my-test-project');
-      assert.equal(env.hasCredentials, false);
-      assert.deepEqual(env.missing, ['GOOGLE_APPLICATION_CREDENTIALS']);
-    }
-  ));
+  it(
+    'should report partial readiness',
+    withEnv(
+      { BIGQUERY_PROJECT_ID: 'my-test-project', GOOGLE_APPLICATION_CREDENTIALS: undefined },
+      () => {
+        const env = checkEnvironment();
+        assert.equal(env.ready, false);
+        assert.equal(env.projectId, 'my-test-project');
+        assert.equal(env.hasCredentials, false);
+        assert.deepEqual(env.missing, ['GOOGLE_APPLICATION_CREDENTIALS']);
+      },
+    ),
+  );
 });

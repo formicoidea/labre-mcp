@@ -26,10 +26,7 @@ import { RUN_RECIPE_TOOL } from './run-recipe.tool.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import { loadBundleFromDir, registerBundle } from '#lib/bundles/bundle-loader.mjs';
 import { resetBundleRecipes, resetRecipeCache } from '#core/recipe/recipe-loader.mjs';
-import {
-  setLLMCallForTesting,
-  resetLLMRegistryCache,
-} from '#lib/llm/registry.mjs';
+import { setLLMCallForTesting, resetLLMRegistryCache } from '#lib/llm/registry.mjs';
 import { resetPromptRegistryCache } from '#lib/prompts/registry.mjs';
 // Side-effect: registers the custom prompt parsers (identifyCapability, …)
 // that shipped strategies resolve via getParser() — the daemon does this at
@@ -81,7 +78,12 @@ async function writeIdentifyBundle(): Promise<string> {
       domain: 'wardley',
       tool: 'map',
       steps: [
-        { stepId: 'identify', tool: 'wardley:map:node:identify:default', in: '$.input', out: '$.result' },
+        {
+          stepId: 'identify',
+          tool: 'wardley:map:node:identify:default',
+          in: '$.input',
+          out: '$.result',
+        },
       ],
       listeners: {},
     }),
@@ -115,7 +117,12 @@ async function writeShippedStyleRecipe(): Promise<string> {
       domain: 'wardley',
       tool: 'map',
       steps: [
-        { stepId: 'identify', tool: 'wardley:map:node:identify:default', in: '$.input', out: '$.result' },
+        {
+          stepId: 'identify',
+          tool: 'wardley:map:node:identify:default',
+          in: '$.input',
+          out: '$.result',
+        },
       ],
       listeners: {},
     }),
@@ -151,14 +158,18 @@ describe('run-recipe: run-scoped bundle prompt overrides (E2E)', () => {
     // to its run (the two runs use different component names).
     const calls: Array<{ system: string | undefined; user: string }> = [];
     // The identify strategy calls: llmCall(user, undefined, { systemPrompt: system }).
-    setLLMCallForTesting('identify-capability', 'text', async (
-      user: string,
-      _schema: unknown,
-      opts: { systemPrompt?: string } | undefined,
-    ): Promise<string> => {
-      calls.push({ system: opts?.systemPrompt, user });
-      return CANNED_RESPONSE;
-    });
+    setLLMCallForTesting(
+      'identify-capability',
+      'text',
+      async (
+        user: string,
+        _schema: unknown,
+        opts: { systemPrompt?: string } | undefined,
+      ): Promise<string> => {
+        calls.push({ system: opts?.systemPrompt, user });
+        return CANNED_RESPONSE;
+      },
+    );
 
     const bundleCtx: RequestContext = {
       projectId: 'test',
@@ -180,11 +191,17 @@ describe('run-recipe: run-scoped bundle prompt overrides (E2E)', () => {
     // could observe the bundle text or vice-versa.
     const [bundleOut, shippedOut] = (await Promise.all([
       RUN_RECIPE_TOOL.handler(
-        { recipe: 'wardley:map:ab-identify-bundle', input: { name: 'BundleComponent', type: 'component' } },
+        {
+          recipe: 'wardley:map:ab-identify-bundle',
+          input: { name: 'BundleComponent', type: 'component' },
+        },
         bundleCtx,
       ),
       RUN_RECIPE_TOOL.handler(
-        { recipe: 'wardley:map:shipped-identify', input: { name: 'ShippedComponent', type: 'component' } },
+        {
+          recipe: 'wardley:map:shipped-identify',
+          input: { name: 'ShippedComponent', type: 'component' },
+        },
         shippedCtx,
       ),
     ])) as [RunRecipeResultShape, RunRecipeResultShape];
@@ -218,14 +235,18 @@ describe('run-recipe: run-scoped bundle prompt overrides (E2E)', () => {
     const projectRoot = await writeShippedStyleRecipe();
 
     const calls: Array<{ system: string | undefined; user: string }> = [];
-    setLLMCallForTesting('identify-capability', 'text', async (
-      user: string,
-      _schema: unknown,
-      opts: { systemPrompt?: string } | undefined,
-    ): Promise<string> => {
-      calls.push({ system: opts?.systemPrompt, user });
-      return CANNED_RESPONSE;
-    });
+    setLLMCallForTesting(
+      'identify-capability',
+      'text',
+      async (
+        user: string,
+        _schema: unknown,
+        opts: { systemPrompt?: string } | undefined,
+      ): Promise<string> => {
+        calls.push({ system: opts?.systemPrompt, user });
+        return CANNED_RESPONSE;
+      },
+    );
 
     const baseCtx = {
       projectId: 'test',
@@ -235,14 +256,20 @@ describe('run-recipe: run-scoped bundle prompt overrides (E2E)', () => {
 
     // First: the bundle (override) run.
     const first = (await RUN_RECIPE_TOOL.handler(
-      { recipe: 'wardley:map:ab-identify-bundle', input: { name: 'FirstComponent', type: 'component' } },
+      {
+        recipe: 'wardley:map:ab-identify-bundle',
+        input: { name: 'FirstComponent', type: 'component' },
+      },
       { ...baseCtx, projectRoot: process.cwd(), sessionId: 's1' },
     )) as RunRecipeResultShape;
     assert.equal(first.status, 'ok');
 
     // Then: a plain shipped-style run. Must NOT observe the override left behind.
     const second = (await RUN_RECIPE_TOOL.handler(
-      { recipe: 'wardley:map:shipped-identify', input: { name: 'SecondComponent', type: 'component' } },
+      {
+        recipe: 'wardley:map:shipped-identify',
+        input: { name: 'SecondComponent', type: 'component' },
+      },
       { ...baseCtx, projectRoot, sessionId: 's2' },
     )) as RunRecipeResultShape;
     assert.equal(second.status, 'ok');

@@ -3,15 +3,15 @@
 // versioned to allow forward-compatible evolution.
 // See ARCH-10 (bus design) and ARCH-22 (strategy result format).
 
-import { z } from "zod";
+import { z } from 'zod';
 
 export const PipelineEventSchema = z.object({
-  schemaVersion: z.literal("1.0"),
+  schemaVersion: z.literal('1.0'),
   recipeRunId: z.string(),
   sessionId: z.string().optional(),
   stepId: z.string(),
   methodId: z.string(),
-  phase: z.enum(["step-start", "step-end", "step-error", "listener-insight", "run-end"]),
+  phase: z.enum(['step-start', 'step-end', 'step-error', 'listener-insight', 'run-end']),
   timestamp: z.string(), // ISO 8601
   durationMs: z.number().optional(),
   degraded: z.boolean().optional(),

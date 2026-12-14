@@ -16,9 +16,7 @@ import { WardleyIterationPurposeGenerateDefaultStrategy } from './purpose/genera
 /**
  * Register every real iteration strategy on the provided core registry.
  */
-export function registerIterationStrategies(
-  registry: StrategyRegistry<BaseStrategy>,
-): void {
+export function registerIterationStrategies(registry: StrategyRegistry<BaseStrategy>): void {
   registry.register(
     WardleyIterationPurposeGenerateDefaultStrategy.method,
     WardleyIterationPurposeGenerateDefaultStrategy,

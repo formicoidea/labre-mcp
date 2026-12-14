@@ -77,7 +77,7 @@ export class TopDownChainStrategy extends BaseChainWriteStrategy {
 
     const metadata = await extractMetadata(input.nlCommand, this._llmCall);
     // LLM #2 returns the chain plus each component's xHint inline.
-    const raw      = await generateChain(metadata, this._llmCall);
+    const raw = await generateChain(metadata, this._llmCall);
 
     // Deterministic Y assignment from the parsed chain. xHints are already
     // on raw.components, so adjust-x reads them directly via the
@@ -85,7 +85,7 @@ export class TopDownChainStrategy extends BaseChainWriteStrategy {
     const visibility = computeVisibility(raw);
 
     const adjusted = adjustX(visibility.chain);
-    const laid     = placeLabels(adjusted.chain);
+    const laid = placeLabels(adjusted.chain);
 
     // Caller-provided size always wins so MCP clients can override the
     // density-driven canvas dimensions computed in steps 3 and 5.
@@ -100,7 +100,7 @@ export class TopDownChainStrategy extends BaseChainWriteStrategy {
 
     // Step 6: collision-aware label correction.
     const verified = verifyLayout(laid, emitOptions);
-    const owm      = generateChainOwmSyntax(verified.chain, emitOptions);
+    const owm = generateChainOwmSyntax(verified.chain, emitOptions);
     return { owm, metadata };
   }
 
@@ -120,19 +120,17 @@ export class TopDownChainStrategy extends BaseChainWriteStrategy {
 // Note the divergent return shape: chain generation produces
 // `{ owm: string, metadata: ChainMetadata }`, NOT an EvolutionResult.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import type { LLMCall } from '#types/llm.mjs';
 import { getStrategyLLM } from '#lib/llm/registry.mjs';
 
 const NEW_METHOD_ID_TOPDOWN = 'wardley:map:value-chain:generate:top-down';
 
-export class TopDownChainStrategyCore
-  extends CoreBaseStrategy<TopDownChainInput, TopDownChainFullResult>
-{
+export class TopDownChainStrategyCore extends CoreBaseStrategy<
+  TopDownChainInput,
+  TopDownChainFullResult
+> {
   private readonly _llmCall: LLMCall | null;
 
   constructor(options: { llmCall?: LLMCall } = {}) {
@@ -168,13 +166,16 @@ export class TopDownChainStrategyCore
     // Surface the extracted anchor as an insight — it is the LLM's structural
     // interpretation of the natural-language command and drives the rest of
     // the chain build.
-    const insights = typeof metadata.anchor === 'string'
-      ? [{
-          text: `Anchor extracted from natural-language command: "${metadata.anchor}"`,
-          by: NEW_METHOD_ID_TOPDOWN,
-          type: 'other' as const,
-        }]
-      : [];
+    const insights =
+      typeof metadata.anchor === 'string'
+        ? [
+            {
+              text: `Anchor extracted from natural-language command: "${metadata.anchor}"`,
+              by: NEW_METHOD_ID_TOPDOWN,
+              type: 'other' as const,
+            },
+          ]
+        : [];
     return {
       signals,
       reasoning: [],

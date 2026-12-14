@@ -37,7 +37,7 @@ import {
 function approx(actual, expected, tolerance = 0.005) {
   assert.ok(
     Math.abs(actual - expected) <= tolerance,
-    `Expected ~${expected} (+-${tolerance}), got ${actual}`
+    `Expected ~${expected} (+-${tolerance}), got ${actual}`,
   );
 }
 
@@ -92,22 +92,21 @@ function createStrategy(configOverrides = {}) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('renormalizeWeights (strategy-level)', () => {
-
   it('all enabled: weights sum to 1.0 and proportions preserved', () => {
     const weights = renormalizeWeights(DEFAULT_CERTITUDE_INDICATORS);
     approx(sumOfWeights(weights), 1.0);
     // Original weights already sum to 1.0, so normalized = original
-    approx(weights.convergenceHHI, 0.30);
-    approx(weights.stabiliteTaxonomique, 0.20);
+    approx(weights.convergenceHHI, 0.3);
+    approx(weights.stabiliteTaxonomique, 0.2);
     approx(weights.densiteCitation, 0.25);
     approx(weights.retrecissementClaims, 0.25);
   });
 
   it('one disabled: remaining weights renormalize to sum 1.0', () => {
     const config = {
-      convergenceHHI:       { weight: 0.30, enabled: true },
-      stabiliteTaxonomique: { weight: 0.20, enabled: false },
-      densiteCitation:      { weight: 0.25, enabled: true },
+      convergenceHHI: { weight: 0.3, enabled: true },
+      stabiliteTaxonomique: { weight: 0.2, enabled: false },
+      densiteCitation: { weight: 0.25, enabled: true },
       retrecissementClaims: { weight: 0.25, enabled: true },
     };
     const weights = renormalizeWeights(config);
@@ -122,9 +121,9 @@ describe('renormalizeWeights (strategy-level)', () => {
 
   it('two disabled: remaining weights renormalize to sum 1.0', () => {
     const config = {
-      convergenceHHI:       { weight: 0.30, enabled: true },
-      stabiliteTaxonomique: { weight: 0.20, enabled: false },
-      densiteCitation:      { weight: 0.25, enabled: false },
+      convergenceHHI: { weight: 0.3, enabled: true },
+      stabiliteTaxonomique: { weight: 0.2, enabled: false },
+      densiteCitation: { weight: 0.25, enabled: false },
       retrecissementClaims: { weight: 0.25, enabled: true },
     };
     const weights = renormalizeWeights(config);
@@ -132,15 +131,15 @@ describe('renormalizeWeights (strategy-level)', () => {
     assert.equal(Object.keys(weights).length, 2);
     approx(sumOfWeights(weights), 1.0);
     // 0.30/(0.30+0.25) = 0.5455, 0.25/0.55 = 0.4545
-    approx(weights.convergenceHHI, 0.30 / 0.55);
+    approx(weights.convergenceHHI, 0.3 / 0.55);
     approx(weights.retrecissementClaims, 0.25 / 0.55);
   });
 
   it('three disabled: single indicator gets weight 1.0', () => {
     const config = {
-      convergenceHHI:       { weight: 0.30, enabled: true },
-      stabiliteTaxonomique: { weight: 0.20, enabled: false },
-      densiteCitation:      { weight: 0.25, enabled: false },
+      convergenceHHI: { weight: 0.3, enabled: true },
+      stabiliteTaxonomique: { weight: 0.2, enabled: false },
+      densiteCitation: { weight: 0.25, enabled: false },
       retrecissementClaims: { weight: 0.25, enabled: false },
     };
     const weights = renormalizeWeights(config);
@@ -151,9 +150,9 @@ describe('renormalizeWeights (strategy-level)', () => {
 
   it('all disabled: returns empty map', () => {
     const config = {
-      convergenceHHI:       { weight: 0.30, enabled: false },
-      stabiliteTaxonomique: { weight: 0.20, enabled: false },
-      densiteCitation:      { weight: 0.25, enabled: false },
+      convergenceHHI: { weight: 0.3, enabled: false },
+      stabiliteTaxonomique: { weight: 0.2, enabled: false },
+      densiteCitation: { weight: 0.25, enabled: false },
       retrecissementClaims: { weight: 0.25, enabled: false },
     };
     const weights = renormalizeWeights(config);
@@ -162,10 +161,10 @@ describe('renormalizeWeights (strategy-level)', () => {
 
   it('ubiquity indicators also renormalize correctly', () => {
     const config = {
-      diversiteAssignees:   { weight: 0.30, enabled: true },
-      couvertureGeo:        { weight: 0.25, enabled: false },
+      diversiteAssignees: { weight: 0.3, enabled: true },
+      couvertureGeo: { weight: 0.25, enabled: false },
       diffusionSectorielle: { weight: 0.25, enabled: true },
-      ratioExpires:         { weight: 0.20, enabled: true },
+      ratioExpires: { weight: 0.2, enabled: true },
     };
     const weights = renormalizeWeights(config);
 
@@ -174,7 +173,7 @@ describe('renormalizeWeights (strategy-level)', () => {
     // 0.30/0.75, 0.25/0.75, 0.20/0.75
     approx(weights.diversiteAssignees, 0.4);
     approx(weights.diffusionSectorielle, 1 / 3);
-    approx(weights.ratioExpires, 0.20 / 0.75);
+    approx(weights.ratioExpires, 0.2 / 0.75);
   });
 });
 
@@ -183,11 +182,10 @@ describe('renormalizeWeights (strategy-level)', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('weightedMean renormalization (patent-indicators.mjs)', () => {
-
   it('disabled indicator excluded from computation', () => {
     const config = [
-      { key: 'a', weight: 0.50, enabled: true },
-      { key: 'b', weight: 0.50, enabled: false },
+      { key: 'a', weight: 0.5, enabled: true },
+      { key: 'b', weight: 0.5, enabled: false },
     ];
     const scores = { a: 0.8, b: 0.2 };
     const result = weightedMean(scores, config);
@@ -202,8 +200,8 @@ describe('weightedMean renormalization (patent-indicators.mjs)', () => {
 
   it('breakdown shows renormalized weights', () => {
     const config = [
-      { key: 'a', weight: 0.30, enabled: true },
-      { key: 'b', weight: 0.20, enabled: false },
+      { key: 'a', weight: 0.3, enabled: true },
+      { key: 'b', weight: 0.2, enabled: false },
       { key: 'c', weight: 0.25, enabled: true },
       { key: 'd', weight: 0.25, enabled: true },
     ];
@@ -215,18 +213,17 @@ describe('weightedMean renormalization (patent-indicators.mjs)', () => {
     assert.equal(result.enabledCount, 3);
 
     // Verify renormalized weights sum to 1.0
-    const normalizedSum = result.breakdown
-      .reduce((s, b) => s + b.weightNormalized, 0);
+    const normalizedSum = result.breakdown.reduce((s, b) => s + b.weightNormalized, 0);
     approx(normalizedSum, 1.0);
 
     // Verify disabled 'b' not in breakdown
-    assert.ok(!result.breakdown.some(b => b.key === 'b'));
+    assert.ok(!result.breakdown.some((b) => b.key === 'b'));
   });
 
   it('varied scores with one disabled produce correct mean', () => {
     const config = [
-      { key: 'convergenceHHI', weight: 0.30, enabled: true },
-      { key: 'stabiliteTaxonomique', weight: 0.20, enabled: false },
+      { key: 'convergenceHHI', weight: 0.3, enabled: true },
+      { key: 'stabiliteTaxonomique', weight: 0.2, enabled: false },
       { key: 'densiteCitation', weight: 0.25, enabled: true },
       { key: 'retrecissementClaims', weight: 0.25, enabled: true },
     ];
@@ -246,8 +243,8 @@ describe('weightedMean renormalization (patent-indicators.mjs)', () => {
 
   it('all disabled returns value 0 and enabledCount 0', () => {
     const config = [
-      { key: 'a', weight: 0.50, enabled: false },
-      { key: 'b', weight: 0.50, enabled: false },
+      { key: 'a', weight: 0.5, enabled: false },
+      { key: 'b', weight: 0.5, enabled: false },
     ];
     const result = weightedMean({ a: 1, b: 1 }, config);
     assert.equal(result.value, 0);
@@ -261,7 +258,6 @@ describe('weightedMean renormalization (patent-indicators.mjs)', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('mergeIndicatorConfig', () => {
-
   it('no overrides: returns a copy of defaults', () => {
     const merged = mergeIndicatorConfig(DEFAULT_CERTITUDE_INDICATORS, undefined);
     assert.deepEqual(merged, DEFAULT_CERTITUDE_INDICATORS);
@@ -282,20 +278,20 @@ describe('mergeIndicatorConfig', () => {
   });
 
   it('override weight on one indicator', () => {
-    const overrides = { convergenceHHI: { weight: 0.50 } };
+    const overrides = { convergenceHHI: { weight: 0.5 } };
     const merged = mergeIndicatorConfig(DEFAULT_CERTITUDE_INDICATORS, overrides);
 
-    assert.equal(merged.convergenceHHI.weight, 0.50);
+    assert.equal(merged.convergenceHHI.weight, 0.5);
     assert.equal(merged.convergenceHHI.enabled, true); // enabled preserved
   });
 
   it('override both weight and enabled', () => {
     const overrides = {
-      stabiliteTaxonomique: { weight: 0.10, enabled: false },
+      stabiliteTaxonomique: { weight: 0.1, enabled: false },
     };
     const merged = mergeIndicatorConfig(DEFAULT_CERTITUDE_INDICATORS, overrides);
 
-    assert.equal(merged.stabiliteTaxonomique.weight, 0.10);
+    assert.equal(merged.stabiliteTaxonomique.weight, 0.1);
     assert.equal(merged.stabiliteTaxonomique.enabled, false);
   });
 
@@ -313,7 +309,6 @@ describe('mergeIndicatorConfig', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('CpcEvolutionStrategy constructor config toggling', () => {
-
   it('disabling certitude indicator via constructor config', () => {
     const strategy = createStrategy({
       certitudeIndicators: {
@@ -322,13 +317,13 @@ describe('CpcEvolutionStrategy constructor config toggling', () => {
     });
 
     const config = strategy.getIndicatorConfig();
-    const stabilite = config.certitude.find(c => c.key === 'stabiliteTaxonomique');
+    const stabilite = config.certitude.find((c) => c.key === 'stabiliteTaxonomique');
     assert.equal(stabilite.enabled, false);
     assert.equal(stabilite.weightNormalized, 0);
 
     // Remaining certitude weights sum to 1.0
     const activeSum = config.certitude
-      .filter(c => c.enabled)
+      .filter((c) => c.enabled)
       .reduce((s, c) => s + c.weightNormalized, 0);
     approx(activeSum, 1.0);
   });
@@ -342,14 +337,12 @@ describe('CpcEvolutionStrategy constructor config toggling', () => {
     });
 
     const config = strategy.getIndicatorConfig();
-    const disabledKeys = config.ubiquity
-      .filter(u => !u.enabled)
-      .map(u => u.key);
+    const disabledKeys = config.ubiquity.filter((u) => !u.enabled).map((u) => u.key);
     assert.deepEqual(disabledKeys.sort(), ['couvertureGeo', 'ratioExpires']);
 
     // Active weights sum to 1.0
     const activeSum = config.ubiquity
-      .filter(u => u.enabled)
+      .filter((u) => u.enabled)
       .reduce((s, u) => s + u.weightNormalized, 0);
     approx(activeSum, 1.0);
   });
@@ -361,14 +354,8 @@ describe('CpcEvolutionStrategy constructor config toggling', () => {
     });
 
     const config = strategy.getIndicatorConfig();
-    assert.equal(
-      config.certitude.find(c => c.key === 'convergenceHHI').enabled,
-      false
-    );
-    assert.equal(
-      config.ubiquity.find(u => u.key === 'diversiteAssignees').enabled,
-      false
-    );
+    assert.equal(config.certitude.find((c) => c.key === 'convergenceHHI').enabled, false);
+    assert.equal(config.ubiquity.find((u) => u.key === 'diversiteAssignees').enabled, false);
   });
 });
 
@@ -377,13 +364,12 @@ describe('CpcEvolutionStrategy constructor config toggling', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('setIndicatorEnabled (runtime toggle)', () => {
-
   it('disables a certitude indicator', () => {
     const strategy = createStrategy();
     strategy.setIndicatorEnabled('certitude', 'densiteCitation', false);
 
     const config = strategy.getIndicatorConfig();
-    const dc = config.certitude.find(c => c.key === 'densiteCitation');
+    const dc = config.certitude.find((c) => c.key === 'densiteCitation');
     assert.equal(dc.enabled, false);
     assert.equal(dc.weightNormalized, 0);
   });
@@ -393,7 +379,7 @@ describe('setIndicatorEnabled (runtime toggle)', () => {
     strategy.setIndicatorEnabled('ubiquity', 'ratioExpires', false);
 
     const config = strategy.getIndicatorConfig();
-    const re = config.ubiquity.find(u => u.key === 'ratioExpires');
+    const re = config.ubiquity.find((u) => u.key === 'ratioExpires');
     assert.equal(re.enabled, false);
   });
 
@@ -404,20 +390,20 @@ describe('setIndicatorEnabled (runtime toggle)', () => {
 
     // Verify disabled
     let config = strategy.getIndicatorConfig();
-    assert.equal(config.certitude.find(c => c.key === 'convergenceHHI').enabled, false);
+    assert.equal(config.certitude.find((c) => c.key === 'convergenceHHI').enabled, false);
 
     // Re-enable
     strategy.setIndicatorEnabled('certitude', 'convergenceHHI', true);
     config = strategy.getIndicatorConfig();
-    assert.equal(config.certitude.find(c => c.key === 'convergenceHHI').enabled, true);
-    assert.ok(config.certitude.find(c => c.key === 'convergenceHHI').weightNormalized > 0);
+    assert.equal(config.certitude.find((c) => c.key === 'convergenceHHI').enabled, true);
+    assert.ok(config.certitude.find((c) => c.key === 'convergenceHHI').weightNormalized > 0);
   });
 
   it('throws on unknown indicator key', () => {
     const strategy = createStrategy();
     assert.throws(
       () => strategy.setIndicatorEnabled('certitude', 'notAnIndicator', false),
-      /Unknown certitude indicator.*notAnIndicator/
+      /Unknown certitude indicator.*notAnIndicator/,
     );
   });
 
@@ -447,7 +433,6 @@ describe('setIndicatorEnabled (runtime toggle)', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('setIndicatorsEnabled (bulk toggle)', () => {
-
   it('bulk-disables multiple indicators across both axes', () => {
     const strategy = createStrategy();
     strategy.setIndicatorsEnabled({
@@ -461,11 +446,11 @@ describe('setIndicatorsEnabled (bulk toggle)', () => {
     });
 
     const config = strategy.getIndicatorConfig();
-    assert.equal(config.certitude.find(c => c.key === 'convergenceHHI').enabled, false);
-    assert.equal(config.certitude.find(c => c.key === 'densiteCitation').enabled, false);
-    assert.equal(config.certitude.find(c => c.key === 'stabiliteTaxonomique').enabled, true);
-    assert.equal(config.ubiquity.find(u => u.key === 'couvertureGeo').enabled, false);
-    assert.equal(config.ubiquity.find(u => u.key === 'diversiteAssignees').enabled, true);
+    assert.equal(config.certitude.find((c) => c.key === 'convergenceHHI').enabled, false);
+    assert.equal(config.certitude.find((c) => c.key === 'densiteCitation').enabled, false);
+    assert.equal(config.certitude.find((c) => c.key === 'stabiliteTaxonomique').enabled, true);
+    assert.equal(config.ubiquity.find((u) => u.key === 'couvertureGeo').enabled, false);
+    assert.equal(config.ubiquity.find((u) => u.key === 'diversiteAssignees').enabled, true);
   });
 
   it('ignores unknown indicator keys silently', () => {
@@ -478,8 +463,8 @@ describe('setIndicatorsEnabled (bulk toggle)', () => {
 
     // All indicators remain enabled
     const config = strategy.getIndicatorConfig();
-    assert.ok(config.certitude.every(c => c.enabled));
-    assert.ok(config.ubiquity.every(u => u.enabled));
+    assert.ok(config.certitude.every((c) => c.enabled));
+    assert.ok(config.ubiquity.every((u) => u.enabled));
   });
 
   it('partial update: only specified keys are changed', () => {
@@ -490,9 +475,9 @@ describe('setIndicatorsEnabled (bulk toggle)', () => {
     });
 
     const config = strategy.getIndicatorConfig();
-    assert.equal(config.certitude.find(c => c.key === 'convergenceHHI').enabled, false);
+    assert.equal(config.certitude.find((c) => c.key === 'convergenceHHI').enabled, false);
     // All ubiquity indicators unchanged
-    assert.ok(config.ubiquity.every(u => u.enabled));
+    assert.ok(config.ubiquity.every((u) => u.enabled));
   });
 });
 
@@ -501,7 +486,6 @@ describe('setIndicatorsEnabled (bulk toggle)', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('getIndicatorConfig introspection', () => {
-
   it('returns 4 certitude + 4 ubiquity indicators', () => {
     const strategy = createStrategy();
     const config = strategy.getIndicatorConfig();
@@ -518,7 +502,10 @@ describe('getIndicatorConfig introspection', () => {
       assert.ok('key' in entry, `missing key in ${JSON.stringify(entry)}`);
       assert.ok('weight' in entry, `missing weight in ${JSON.stringify(entry)}`);
       assert.ok('enabled' in entry, `missing enabled in ${JSON.stringify(entry)}`);
-      assert.ok('weightNormalized' in entry, `missing weightNormalized in ${JSON.stringify(entry)}`);
+      assert.ok(
+        'weightNormalized' in entry,
+        `missing weightNormalized in ${JSON.stringify(entry)}`,
+      );
     }
   });
 
@@ -527,7 +514,7 @@ describe('getIndicatorConfig introspection', () => {
       certitudeIndicators: { densiteCitation: { enabled: false } },
     });
     const config = strategy.getIndicatorConfig();
-    const dc = config.certitude.find(c => c.key === 'densiteCitation');
+    const dc = config.certitude.find((c) => c.key === 'densiteCitation');
 
     assert.equal(dc.enabled, false);
     assert.equal(dc.weightNormalized, 0);
@@ -544,20 +531,19 @@ describe('getIndicatorConfig introspection', () => {
     const config = strategy.getIndicatorConfig();
 
     const certActiveSum = config.certitude
-      .filter(c => c.enabled)
+      .filter((c) => c.enabled)
       .reduce((s, c) => s + c.weightNormalized, 0);
     approx(certActiveSum, 1.0);
 
     // Ubiquity all enabled → sum = 1.0
     const ubiActiveSum = config.ubiquity
-      .filter(u => u.enabled)
+      .filter((u) => u.enabled)
       .reduce((s, u) => s + u.weightNormalized, 0);
     approx(ubiActiveSum, 1.0);
   });
 });
 
 describe('getActiveWeights', () => {
-
   it('returns only enabled indicator weights', () => {
     const strategy = createStrategy({
       certitudeIndicators: { stabiliteTaxonomique: { enabled: false } },
@@ -589,7 +575,6 @@ describe('getActiveWeights', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('resetIndicatorConfig', () => {
-
   it('restores all indicators to enabled after toggling', () => {
     const strategy = createStrategy();
     strategy.setIndicatorEnabled('certitude', 'convergenceHHI', false);
@@ -597,15 +582,15 @@ describe('resetIndicatorConfig', () => {
 
     // Verify disabled
     let config = strategy.getIndicatorConfig();
-    assert.equal(config.certitude.find(c => c.key === 'convergenceHHI').enabled, false);
-    assert.equal(config.ubiquity.find(u => u.key === 'ratioExpires').enabled, false);
+    assert.equal(config.certitude.find((c) => c.key === 'convergenceHHI').enabled, false);
+    assert.equal(config.ubiquity.find((u) => u.key === 'ratioExpires').enabled, false);
 
     // Reset
     strategy.resetIndicatorConfig();
     config = strategy.getIndicatorConfig();
 
-    assert.ok(config.certitude.every(c => c.enabled));
-    assert.ok(config.ubiquity.every(u => u.enabled));
+    assert.ok(config.certitude.every((c) => c.enabled));
+    assert.ok(config.ubiquity.every((u) => u.enabled));
   });
 
   it('restores original weights after reset', () => {
@@ -613,8 +598,8 @@ describe('resetIndicatorConfig', () => {
     strategy.resetIndicatorConfig();
 
     const weights = strategy.getActiveWeights();
-    approx(weights.certitude.convergenceHHI, 0.30);
-    approx(weights.certitude.stabiliteTaxonomique, 0.20);
+    approx(weights.certitude.convergenceHHI, 0.3);
+    approx(weights.certitude.stabiliteTaxonomique, 0.2);
     approx(weights.certitude.densiteCitation, 0.25);
     approx(weights.certitude.retrecissementClaims, 0.25);
   });
@@ -625,7 +610,6 @@ describe('resetIndicatorConfig', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('end-to-end: toggling indicators affects evaluate()', () => {
-
   it('different enabled sets produce different evolution scores', async () => {
     const component = { name: 'Test Component', capability: 'networking' };
 
@@ -651,8 +635,8 @@ describe('end-to-end: toggling indicators affects evaluate()', () => {
 
     // Certitude values should differ (different weighting)
     // (they may be equal in degenerate cases, but the trace should differ)
-    const allCertTrace = resultAll.trace.find(t => t.step === 'certitude-indicators');
-    const singleCertTrace = resultSingle.trace.find(t => t.step === 'certitude-indicators');
+    const allCertTrace = resultAll.trace.find((t) => t.step === 'certitude-indicators');
+    const singleCertTrace = resultSingle.trace.find((t) => t.step === 'certitude-indicators');
 
     // Different number of active weights
     assert.equal(Object.keys(allCertTrace.weights).length, 4);
@@ -684,8 +668,8 @@ describe('end-to-end: toggling indicators affects evaluate()', () => {
     assert.equal(result2.method, 'write:capacity:cpc-evolution');
 
     // Trace should show different weight counts
-    const trace1Cert = result1.trace.find(t => t.step === 'certitude-indicators');
-    const trace2Cert = result2.trace.find(t => t.step === 'certitude-indicators');
+    const trace1Cert = result1.trace.find((t) => t.step === 'certitude-indicators');
+    const trace2Cert = result2.trace.find((t) => t.step === 'certitude-indicators');
     assert.equal(Object.keys(trace1Cert.weights).length, 4);
     assert.equal(Object.keys(trace2Cert.weights).length, 2);
   });
@@ -697,12 +681,11 @@ describe('end-to-end: toggling indicators affects evaluate()', () => {
     const component = { name: 'X', capability: 'test' };
     const result = await strategy.evaluate(component);
 
-    const certTrace = result.trace.find(t => t.step === 'certitude-indicators');
+    const certTrace = result.trace.find((t) => t.step === 'certitude-indicators');
     assert.ok(certTrace, 'certitude-indicators trace step must exist');
 
     // Renormalized weights should sum to ~1.0
-    const weightSum = Object.values(certTrace.weights)
-      .reduce((s, w) => s + w, 0);
+    const weightSum = Object.values(certTrace.weights).reduce((s, w) => s + w, 0);
     approx(weightSum, 1.0);
 
     // Disabled indicator not in weights
@@ -715,7 +698,6 @@ describe('end-to-end: toggling indicators affects evaluate()', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('computeAllIndicators with indicator toggling', () => {
-
   const samplePatentData = {
     cpcDistribution: [
       { cpc: 'H04L', count: 100 },
@@ -743,33 +725,33 @@ describe('computeAllIndicators with indicator toggling', () => {
   });
 
   it('disabling certitude indicator: enabledCount = 3', () => {
-    const customCertitude = CERTITUDE_INDICATORS.map(i =>
-      i.key === 'densiteCitation' ? { ...i, enabled: false } : i
+    const customCertitude = CERTITUDE_INDICATORS.map((i) =>
+      i.key === 'densiteCitation' ? { ...i, enabled: false } : i,
     );
     const result = computeAllIndicators(samplePatentData, {
       certitudeConfig: customCertitude,
     });
 
     assert.equal(result.certitude.enabledCount, 3);
-    const keys = result.certitude.breakdown.map(b => b.key);
+    const keys = result.certitude.breakdown.map((b) => b.key);
     assert.ok(!keys.includes('densiteCitation'));
   });
 
   it('disabling ubiquity indicator: enabledCount = 3', () => {
-    const customUbiquite = UBIQUITE_INDICATORS.map(i =>
-      i.key === 'couvertureGeo' ? { ...i, enabled: false } : i
+    const customUbiquite = UBIQUITE_INDICATORS.map((i) =>
+      i.key === 'couvertureGeo' ? { ...i, enabled: false } : i,
     );
     const result = computeAllIndicators(samplePatentData, {
       ubiquiteConfig: customUbiquite,
     });
 
     assert.equal(result.ubiquite.enabledCount, 3);
-    const keys = result.ubiquite.breakdown.map(b => b.key);
+    const keys = result.ubiquite.breakdown.map((b) => b.key);
     assert.ok(!keys.includes('couvertureGeo'));
   });
 
   it('all 8 scores still computed even when indicators are disabled', () => {
-    const customCertitude = CERTITUDE_INDICATORS.map(i => ({ ...i, enabled: false }));
+    const customCertitude = CERTITUDE_INDICATORS.map((i) => ({ ...i, enabled: false }));
     const result = computeAllIndicators(samplePatentData, {
       certitudeConfig: customCertitude,
     });
@@ -782,8 +764,8 @@ describe('computeAllIndicators with indicator toggling', () => {
   });
 
   it('disabled indicator scores are still available in result.scores', () => {
-    const customCertitude = CERTITUDE_INDICATORS.map(i =>
-      i.key === 'convergenceHHI' ? { ...i, enabled: false } : i
+    const customCertitude = CERTITUDE_INDICATORS.map((i) =>
+      i.key === 'convergenceHHI' ? { ...i, enabled: false } : i,
     );
     const result = computeAllIndicators(samplePatentData, {
       certitudeConfig: customCertitude,
@@ -795,16 +777,15 @@ describe('computeAllIndicators with indicator toggling', () => {
   });
 
   it('breakdown weightNormalized reflects renormalization', () => {
-    const customCertitude = CERTITUDE_INDICATORS.map(i =>
-      i.key === 'stabiliteTaxonomique' ? { ...i, enabled: false } : i
+    const customCertitude = CERTITUDE_INDICATORS.map((i) =>
+      i.key === 'stabiliteTaxonomique' ? { ...i, enabled: false } : i,
     );
     const result = computeAllIndicators(samplePatentData, {
       certitudeConfig: customCertitude,
     });
 
     // Renormalized weights of enabled indicators sum to 1.0
-    const normalizedSum = result.certitude.breakdown
-      .reduce((s, b) => s + b.weightNormalized, 0);
+    const normalizedSum = result.certitude.breakdown.reduce((s, b) => s + b.weightNormalized, 0);
     approx(normalizedSum, 1.0);
   });
 });
@@ -814,7 +795,6 @@ describe('computeAllIndicators with indicator toggling', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('aggregateAxis with partial weights', () => {
-
   it('uses only enabled weights for aggregation', () => {
     const values = {
       convergenceHHI: 0.9,
@@ -846,19 +826,18 @@ describe('aggregateAxis with partial weights', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe('weight renormalization preserves proportions', () => {
-
   it('ratio between enabled indicator weights is preserved', () => {
     const config = {
-      convergenceHHI:       { weight: 0.30, enabled: true },
-      stabiliteTaxonomique: { weight: 0.20, enabled: false }, // disabled
-      densiteCitation:      { weight: 0.25, enabled: true },
+      convergenceHHI: { weight: 0.3, enabled: true },
+      stabiliteTaxonomique: { weight: 0.2, enabled: false }, // disabled
+      densiteCitation: { weight: 0.25, enabled: true },
       retrecissementClaims: { weight: 0.25, enabled: true },
     };
     const weights = renormalizeWeights(config);
 
     // Original ratio HHI:citation = 0.30:0.25 = 1.2
     const ratio = weights.convergenceHHI / weights.densiteCitation;
-    approx(ratio, 0.30 / 0.25);
+    approx(ratio, 0.3 / 0.25);
 
     // Original ratio citation:claims = 0.25:0.25 = 1.0
     const ratio2 = weights.densiteCitation / weights.retrecissementClaims;
@@ -867,10 +846,10 @@ describe('weight renormalization preserves proportions', () => {
 
   it('ubiquity ratio preserved when one indicator disabled', () => {
     const config = {
-      diversiteAssignees:   { weight: 0.30, enabled: true },
-      couvertureGeo:        { weight: 0.25, enabled: true },
+      diversiteAssignees: { weight: 0.3, enabled: true },
+      couvertureGeo: { weight: 0.25, enabled: true },
       diffusionSectorielle: { weight: 0.25, enabled: false },
-      ratioExpires:         { weight: 0.20, enabled: true },
+      ratioExpires: { weight: 0.2, enabled: true },
     };
     const weights = renormalizeWeights(config);
 

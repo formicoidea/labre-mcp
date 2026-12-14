@@ -11,7 +11,11 @@ import '#lib/prompts/init.mjs';
 import { resetLLMConfigCache } from '#lib/llm/config.loader.mjs';
 import { resetLLMRegistryCache } from '#lib/llm/registry.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
-import { createRunBenchmarkScenarioTool, parseBenchmarkUsers, runBenchmarkScenario } from './run-benchmark-scenario.tool.mjs';
+import {
+  createRunBenchmarkScenarioTool,
+  parseBenchmarkUsers,
+  runBenchmarkScenario,
+} from './run-benchmark-scenario.tool.mjs';
 
 const context: RequestContext = {
   projectId: 'test',
@@ -27,9 +31,21 @@ const CASE = {
 };
 
 const GRID = [
-  'Market', 'Knowledge management', 'Market perception', 'User perception', 'Industry perception', 'Value focus',
-  'Understanding', 'Comparison', 'Failure/deficiency', 'Market action/engagement', 'Efficiency', 'Decision driver',
-].map((p, i) => `${p}=${i < 6 ? 2 : 4}|fictitious reason`).join('\n');
+  'Market',
+  'Knowledge management',
+  'Market perception',
+  'User perception',
+  'Industry perception',
+  'Value focus',
+  'Understanding',
+  'Comparison',
+  'Failure/deficiency',
+  'Market action/engagement',
+  'Efficiency',
+  'Decision driver',
+]
+  .map((p, i) => `${p}=${i < 6 ? 2 : 4}|fictitious reason`)
+  .join('\n');
 
 // What the fake model answers next, and what it was asked.
 let reply = '';
@@ -41,26 +57,46 @@ let dir = '';
 before(async () => {
   server = http.createServer((req, res) => {
     let body = '';
-    req.on('data', (c) => { body += c; });
+    req.on('data', (c) => {
+      body += c;
+    });
     req.on('end', () => {
-      const sent = JSON.parse(body) as { model: string; messages: { role: string; content: string }[] };
-      seen = { model: sent.model, auth: req.headers.authorization, system: sent.messages.find((m) => m.role === 'system')?.content };
+      const sent = JSON.parse(body) as {
+        model: string;
+        messages: { role: string; content: string }[];
+      };
+      seen = {
+        model: sent.model,
+        auth: req.headers.authorization,
+        system: sent.messages.find((m) => m.role === 'system')?.content,
+      };
       res.setHeader('content-type', 'application/json');
-      res.end(JSON.stringify({
-        choices: [{ message: { content: reply } }],
-        usage: { prompt_tokens: 120, completion_tokens: 30 },
-      }));
+      res.end(
+        JSON.stringify({
+          choices: [{ message: { content: reply } }],
+          usage: { prompt_tokens: 120, completion_tokens: 30 },
+        }),
+      );
     });
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   const { port } = server.address() as AddressInfo;
   dir = mkdtempSync(path.join(os.tmpdir(), 'labre-bench-'));
   const config = path.join(dir, 'llm.config.json');
-  writeFileSync(config, JSON.stringify({
-    defaultProvider: 'fake',
-    providers: { fake: { kind: 'http-api', baseUrl: `http://127.0.0.1:${port}`, apiKeyEnv: 'FAKE_BENCH_KEY' } },
-    strategies: { 'llm-direct': { provider: 'fake', model: 'unused' } },
-  }));
+  writeFileSync(
+    config,
+    JSON.stringify({
+      defaultProvider: 'fake',
+      providers: {
+        fake: {
+          kind: 'http-api',
+          baseUrl: `http://127.0.0.1:${port}`,
+          apiKeyEnv: 'FAKE_BENCH_KEY',
+        },
+      },
+      strategies: { 'llm-direct': { provider: 'fake', model: 'unused' } },
+    }),
+  );
   process.env.FAKE_BENCH_KEY = 'not-a-real-key';
   process.env.WARDLEY_LLM_CONFIG = config;
 });
@@ -100,10 +136,16 @@ describe('runBenchmarkScenario', () => {
 
   it('words the llm-direct question for the kind of the case', async () => {
     reply = 'evolution=0.8\nconfidence=0.6';
-    const run = (kind?: string) => runBenchmarkScenario(
-      { scenario: 'llm-direct', provider: 'fake', model: 'm', component: { ...CASE, ...(kind ? { kind } : {}) } },
-      context,
-    );
+    const run = (kind?: string) =>
+      runBenchmarkScenario(
+        {
+          scenario: 'llm-direct',
+          provider: 'fake',
+          model: 'm',
+          component: { ...CASE, ...(kind ? { kind } : {}) },
+        },
+        context,
+      );
     await run('anchor');
     assert.match(seen.system ?? '', /identify the need that the label names/);
     await run('capability');
@@ -128,9 +170,15 @@ describe('runBenchmarkScenario', () => {
   });
 
   it('runs certitude-ubiquity-scurve: the model gives the measures, the s-curve places them', async () => {
-    reply = 'certitude=0.90\nubiquity=0.95\nevolution=0.10\npub_wonder=0.1\npub_build=0.1\npub_operate=0.4\npub_usage=0.4';
+    reply =
+      'certitude=0.90\nubiquity=0.95\nevolution=0.10\npub_wonder=0.1\npub_build=0.1\npub_operate=0.4\npub_usage=0.4';
     const out = await runBenchmarkScenario(
-      { scenario: 'certitude-ubiquity-scurve', provider: 'fake', model: 'fake-model-c', component: CASE },
+      {
+        scenario: 'certitude-ubiquity-scurve',
+        provider: 'fake',
+        model: 'fake-model-c',
+        component: CASE,
+      },
       context,
     );
     assert.equal(out.ok, true);
@@ -160,9 +208,14 @@ describe('runBenchmarkScenario', () => {
 
   it('refuses a reference value, an unknown scenario and an unknown provider', async () => {
     const base = { scenario: 'llm-direct', provider: 'fake', model: 'm', component: CASE };
-    await assert.rejects(runBenchmarkScenario({ ...base, component: { ...CASE, expected: 0.5 } }, context));
+    await assert.rejects(
+      runBenchmarkScenario({ ...base, component: { ...CASE, expected: 0.5 } }, context),
+    );
     await assert.rejects(runBenchmarkScenario({ ...base, scenario: 's-curve' }, context));
-    await assert.rejects(runBenchmarkScenario({ ...base, provider: 'nope' }, context), /Unknown provider/);
+    await assert.rejects(
+      runBenchmarkScenario({ ...base, provider: 'nope' }, context),
+      /Unknown provider/,
+    );
   });
 
   // The tool spends labre's key on a model the caller names: on an
@@ -171,10 +224,15 @@ describe('runBenchmarkScenario', () => {
     reply = 'evolution=0.5\nconfidence=0.5';
     const tool = createRunBenchmarkScenarioTool(parseBenchmarkUsers(' u-allowed , '));
     const args = { scenario: 'llm-direct', provider: 'fake', model: 'm', component: CASE };
-    const as = (userId: string): RequestContext => ({ ...context, auth: { userId, source: 'api-key' } });
+    const as = (userId: string): RequestContext => ({
+      ...context,
+      auth: { userId, source: 'api-key' },
+    });
     await assert.rejects(tool.handler(args, as('u-other')), /not open to this account/);
     assert.equal(((await tool.handler(args, as('u-allowed'))) as { ok: boolean }).ok, true);
     assert.equal(((await tool.handler(args, context)) as { ok: boolean }).ok, true);
-    await assert.rejects(createRunBenchmarkScenarioTool(parseBenchmarkUsers(undefined)).handler(args, as('u-allowed')));
+    await assert.rejects(
+      createRunBenchmarkScenarioTool(parseBenchmarkUsers(undefined)).handler(args, as('u-allowed')),
+    );
   });
 });

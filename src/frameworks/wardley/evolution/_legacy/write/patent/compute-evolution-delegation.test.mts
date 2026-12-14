@@ -42,7 +42,10 @@ const MOCK_PATENT_DATA_COMMODITY = {
     { year: 2021, avgIndependentClaims: 3 },
   ],
   assigneeData: { uniqueAssignees: 200, totalPatents: 500 },
-  geoData: { jurisdictionCount: 8, jurisdictions: ['US', 'EP', 'CN', 'JP', 'KR', 'IN', 'BR', 'AU'] },
+  geoData: {
+    jurisdictionCount: 8,
+    jurisdictions: ['US', 'EP', 'CN', 'JP', 'KR', 'IN', 'BR', 'AU'],
+  },
   sectorData: { uniqueSections: 5, uniqueClasses: 20 },
   expirationData: { expiredCount: 350, totalPatents: 500 },
 };
@@ -152,8 +155,11 @@ async function main() {
     const expected = computeEvolution(certitude, ubiquity);
 
     // Evolution must be EXACTLY the same — no custom formula, no blending
-    assert.strictEqual(result.evolution, expected.evolution,
-      `evolution ${result.evolution} !== computeEvolution(${certitude}, ${ubiquity}).evolution ${expected.evolution}`);
+    assert.strictEqual(
+      result.evolution,
+      expected.evolution,
+      `evolution ${result.evolution} !== computeEvolution(${certitude}, ${ubiquity}).evolution ${expected.evolution}`,
+    );
   });
 
   await runTest('genesis data: evolution === computeEvolution(certitude, ubiquity)', async () => {
@@ -161,11 +167,17 @@ async function main() {
       patentSource: createMockPatentSource(MOCK_PATENT_DATA_GENESIS),
       cpcMapper: mockCpcMapper,
     });
-    const result = await strategy.evaluate({ name: 'Quantum Error Correction', capability: 'quantum computing' });
+    const result = await strategy.evaluate({
+      name: 'Quantum Error Correction',
+      capability: 'quantum computing',
+    });
 
     const expected = computeEvolution(result.certitude, result.ubiquity);
-    assert.strictEqual(result.evolution, expected.evolution,
-      `evolution ${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}).evolution ${expected.evolution}`);
+    assert.strictEqual(
+      result.evolution,
+      expected.evolution,
+      `evolution ${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}).evolution ${expected.evolution}`,
+    );
   });
 
   await runTest('product data: evolution === computeEvolution(certitude, ubiquity)', async () => {
@@ -173,22 +185,31 @@ async function main() {
       patentSource: createMockPatentSource(MOCK_PATENT_DATA_PRODUCT),
       cpcMapper: mockCpcMapper,
     });
-    const result = await strategy.evaluate({ name: 'Container Orchestration', capability: 'container management' });
+    const result = await strategy.evaluate({
+      name: 'Container Orchestration',
+      capability: 'container management',
+    });
 
     const expected = computeEvolution(result.certitude, result.ubiquity);
-    assert.strictEqual(result.evolution, expected.evolution,
-      `evolution ${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}).evolution ${expected.evolution}`);
+    assert.strictEqual(
+      result.evolution,
+      expected.evolution,
+      `evolution ${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}).evolution ${expected.evolution}`,
+    );
   });
 
   // Zero patents would only feed neutral indicators to computeEvolution — a
   // guess, so the strategy refuses instead of delegating it.
-  await runTest('empty data: refuses instead of delegating a neutral guess to computeEvolution', async () => {
-    const strategy = new CpcEvolutionStrategy({
-      patentSource: createMockPatentSource(MOCK_PATENT_DATA_EMPTY),
-      cpcMapper: mockCpcMapper,
-    });
-    await assert.rejects(strategy.evaluate({ name: 'Unknown' }), /no patent found/);
-  });
+  await runTest(
+    'empty data: refuses instead of delegating a neutral guess to computeEvolution',
+    async () => {
+      const strategy = new CpcEvolutionStrategy({
+        patentSource: createMockPatentSource(MOCK_PATENT_DATA_EMPTY),
+        cpcMapper: mockCpcMapper,
+      });
+      await assert.rejects(strategy.evaluate({ name: 'Unknown' }), /no patent found/);
+    },
+  );
 
   // ── 2. S-curve trace step matches independent computeEvolution call ──
 
@@ -200,7 +221,7 @@ async function main() {
       cpcMapper: mockCpcMapper,
     });
     const result = await strategy.evaluate({ name: 'TCP/IP', capability: 'network protocol' });
-    const scurveStep = result.trace.find(t => t.step === 's-curve');
+    const scurveStep = result.trace.find((t) => t.step === 's-curve');
 
     assert.ok(scurveStep, 'trace must contain s-curve step');
 
@@ -210,8 +231,16 @@ async function main() {
     assert.strictEqual(scurveStep.evolution, expected.evolution, 'trace evolution mismatch');
     assert.strictEqual(scurveStep.phase, expected.phase, 'trace phase mismatch');
     assert.strictEqual(scurveStep.zone, expected.zone, 'trace zone mismatch');
-    assert.strictEqual(scurveStep.bandDistance, expected.bandDistance, 'trace bandDistance mismatch');
-    assert.strictEqual(scurveStep.distToCenter, expected.distToCenter, 'trace distToCenter mismatch');
+    assert.strictEqual(
+      scurveStep.bandDistance,
+      expected.bandDistance,
+      'trace bandDistance mismatch',
+    );
+    assert.strictEqual(
+      scurveStep.distToCenter,
+      expected.distToCenter,
+      'trace distToCenter mismatch',
+    );
   });
 
   await runTest('trace aggregated step certitude/ubiquity match result fields', async () => {
@@ -219,14 +248,23 @@ async function main() {
       patentSource: createMockPatentSource(MOCK_PATENT_DATA_PRODUCT),
       cpcMapper: mockCpcMapper,
     });
-    const result = await strategy.evaluate({ name: 'Kubernetes', capability: 'container orchestration' });
-    const aggStep = result.trace.find(t => t.step === 'aggregated');
+    const result = await strategy.evaluate({
+      name: 'Kubernetes',
+      capability: 'container orchestration',
+    });
+    const aggStep = result.trace.find((t) => t.step === 'aggregated');
 
     assert.ok(aggStep, 'trace must contain aggregated step');
-    assert.strictEqual(aggStep.certitude, result.certitude,
-      'aggregated certitude must match result.certitude');
-    assert.strictEqual(aggStep.ubiquity, result.ubiquity,
-      'aggregated ubiquity must match result.ubiquity');
+    assert.strictEqual(
+      aggStep.certitude,
+      result.certitude,
+      'aggregated certitude must match result.certitude',
+    );
+    assert.strictEqual(
+      aggStep.ubiquity,
+      result.ubiquity,
+      'aggregated ubiquity must match result.ubiquity',
+    );
   });
 
   // ── 3. No custom scoring bypass — evolution is purely from s-curve ──
@@ -251,8 +289,11 @@ async function main() {
       const expected = computeEvolution(result.certitude, result.ubiquity);
 
       // Strict equality: no rounding differences, no blending, no adjustment
-      assert.strictEqual(result.evolution, expected.evolution,
-        `Bypass detected: evolution ${result.evolution} !== ${expected.evolution} for ${data.totalPatents} patents`);
+      assert.strictEqual(
+        result.evolution,
+        expected.evolution,
+        `Bypass detected: evolution ${result.evolution} !== ${expected.evolution} for ${data.totalPatents} patents`,
+      );
     }
   });
 
@@ -270,34 +311,45 @@ async function main() {
     const scurve = computeEvolution(result.certitude, result.ubiquity);
 
     // If someone adds blending, this would fail because blended !== scurve.evolution
-    assert.strictEqual(result.evolution, scurve.evolution,
-      'evolution must not be blended with any secondary estimate');
+    assert.strictEqual(
+      result.evolution,
+      scurve.evolution,
+      'evolution must not be blended with any secondary estimate',
+    );
 
     // Also verify the phase from trace matches (no phase override)
-    const traceScurve = result.trace.find(t => t.step === 's-curve');
-    assert.strictEqual(traceScurve.phase, scurve.phase,
-      'phase must come directly from computeEvolution, not overridden');
+    const traceScurve = result.trace.find((t) => t.step === 's-curve');
+    assert.strictEqual(
+      traceScurve.phase,
+      scurve.phase,
+      'phase must come directly from computeEvolution, not overridden',
+    );
   });
 
   // ── 4. computeEvolution return shape is preserved in trace ──
 
   console.log('\ncomputeEvolution Return Shape Preserved:');
 
-  await runTest('s-curve result contains zone, evolution, phase, bandDistance, distToCenter', async () => {
-    const strategy = new CpcEvolutionStrategy({
-      patentSource: createMockPatentSource(MOCK_PATENT_DATA_PRODUCT),
-      cpcMapper: mockCpcMapper,
-    });
-    const result = await strategy.evaluate({ name: 'Kubernetes' });
-    const scurveStep = result.trace.find(t => t.step === 's-curve');
+  await runTest(
+    's-curve result contains zone, evolution, phase, bandDistance, distToCenter',
+    async () => {
+      const strategy = new CpcEvolutionStrategy({
+        patentSource: createMockPatentSource(MOCK_PATENT_DATA_PRODUCT),
+        cpcMapper: mockCpcMapper,
+      });
+      const result = await strategy.evaluate({ name: 'Kubernetes' });
+      const scurveStep = result.trace.find((t) => t.step === 's-curve');
 
-    // All 5 fields from computeEvolution must be present
-    const requiredFields = ['zone', 'evolution', 'phase', 'bandDistance', 'distToCenter'];
-    for (const field of requiredFields) {
-      assert.ok(field in scurveStep,
-        `s-curve trace missing "${field}" — computeEvolution return not fully captured`);
-    }
-  });
+      // All 5 fields from computeEvolution must be present
+      const requiredFields = ['zone', 'evolution', 'phase', 'bandDistance', 'distToCenter'];
+      for (const field of requiredFields) {
+        assert.ok(
+          field in scurveStep,
+          `s-curve trace missing "${field}" — computeEvolution return not fully captured`,
+        );
+      }
+    },
+  );
 
   await runTest('evolution value is in valid [0, 1] range from s-curve projection', async () => {
     const datasets = [
@@ -314,8 +366,10 @@ async function main() {
       });
       const result = await strategy.evaluate({ name: 'Test' });
 
-      assert.ok(result.evolution >= 0 && result.evolution <= 1,
-        `evolution ${result.evolution} out of [0, 1] range for ${data.totalPatents} patents`);
+      assert.ok(
+        result.evolution >= 0 && result.evolution <= 1,
+        `evolution ${result.evolution} out of [0, 1] range for ${data.totalPatents} patents`,
+      );
     }
   });
 
@@ -341,63 +395,72 @@ async function main() {
 
     // Even with toggled indicators, evolution must still come from computeEvolution
     const expected = computeEvolution(result.certitude, result.ubiquity);
-    assert.strictEqual(result.evolution, expected.evolution,
-      'toggled indicators must still delegate to computeEvolution');
+    assert.strictEqual(
+      result.evolution,
+      expected.evolution,
+      'toggled indicators must still delegate to computeEvolution',
+    );
   });
 
-  await runTest('different indicator configs produce different (c,u) but same delegation', async () => {
-    // Two strategies with different configs on same data
-    const strategyFull = new CpcEvolutionStrategy({
-      patentSource: createMockPatentSource(MOCK_PATENT_DATA_COMMODITY),
-      cpcMapper: mockCpcMapper,
-    });
-    const strategyPartial = new CpcEvolutionStrategy({
-      patentSource: createMockPatentSource(MOCK_PATENT_DATA_COMMODITY),
-      cpcMapper: mockCpcMapper,
-      config: {
-        certitudeIndicators: {
-          convergenceHHI: { enabled: false },
-          densiteCitation: { enabled: false },
+  await runTest(
+    'different indicator configs produce different (c,u) but same delegation',
+    async () => {
+      // Two strategies with different configs on same data
+      const strategyFull = new CpcEvolutionStrategy({
+        patentSource: createMockPatentSource(MOCK_PATENT_DATA_COMMODITY),
+        cpcMapper: mockCpcMapper,
+      });
+      const strategyPartial = new CpcEvolutionStrategy({
+        patentSource: createMockPatentSource(MOCK_PATENT_DATA_COMMODITY),
+        cpcMapper: mockCpcMapper,
+        config: {
+          certitudeIndicators: {
+            convergenceHHI: { enabled: false },
+            densiteCitation: { enabled: false },
+          },
         },
-      },
-    });
+      });
 
-    const resultFull = await strategyFull.evaluate({ name: 'TCP/IP' });
-    const resultPartial = await strategyPartial.evaluate({ name: 'TCP/IP' });
+      const resultFull = await strategyFull.evaluate({ name: 'TCP/IP' });
+      const resultPartial = await strategyPartial.evaluate({ name: 'TCP/IP' });
 
-    // Both must delegate to computeEvolution with their respective (c, u)
-    const expectedFull = computeEvolution(resultFull.certitude, resultFull.ubiquity);
-    const expectedPartial = computeEvolution(resultPartial.certitude, resultPartial.ubiquity);
+      // Both must delegate to computeEvolution with their respective (c, u)
+      const expectedFull = computeEvolution(resultFull.certitude, resultFull.ubiquity);
+      const expectedPartial = computeEvolution(resultPartial.certitude, resultPartial.ubiquity);
 
-    assert.strictEqual(resultFull.evolution, expectedFull.evolution);
-    assert.strictEqual(resultPartial.evolution, expectedPartial.evolution);
+      assert.strictEqual(resultFull.evolution, expectedFull.evolution);
+      assert.strictEqual(resultPartial.evolution, expectedPartial.evolution);
 
-    // The (c, u) inputs may differ due to different indicator configs
-    // But both evolutions must come from computeEvolution
-    // (We don't assert they're the same — just that each delegates correctly)
-  });
+      // The (c, u) inputs may differ due to different indicator configs
+      // But both evolutions must come from computeEvolution
+      // (We don't assert they're the same — just that each delegates correctly)
+    },
+  );
 
   // ── 6. Verify no import of scoring functions other than computeEvolution ──
 
   console.log('\nImport Verification:');
 
-  await runTest('CpcEvolutionStrategy module re-exports prove computeEvolution dependency', async () => {
-    // The strategy file imports computeEvolution from s-curve.mjs
-    // We can verify by checking that the strategy produces results consistent
-    // with the s-curve model for known (c, u) corner cases
+  await runTest(
+    'CpcEvolutionStrategy module re-exports prove computeEvolution dependency',
+    async () => {
+      // The strategy file imports computeEvolution from s-curve.mjs
+      // We can verify by checking that the strategy produces results consistent
+      // with the s-curve model for known (c, u) corner cases
 
-    // Corner case: certitude=0, ubiquity=0 → Genesis zone
-    const scurveOrigin = computeEvolution(0, 0);
-    assert.strictEqual(scurveOrigin.phase, 'Genesis');
-    assert.ok(scurveOrigin.evolution <= 0.18);
+      // Corner case: certitude=0, ubiquity=0 → Genesis zone
+      const scurveOrigin = computeEvolution(0, 0);
+      assert.strictEqual(scurveOrigin.phase, 'Genesis');
+      assert.ok(scurveOrigin.evolution <= 0.18);
 
-    // Corner case: certitude=1, ubiquity=1 → Commodity zone
-    const scurveMax = computeEvolution(1, 1);
-    assert.strictEqual(scurveMax.phase, 'Commodity');
-    assert.ok(scurveMax.evolution >= 0.7);
+      // Corner case: certitude=1, ubiquity=1 → Commodity zone
+      const scurveMax = computeEvolution(1, 1);
+      assert.strictEqual(scurveMax.phase, 'Commodity');
+      assert.ok(scurveMax.evolution >= 0.7);
 
-    // These confirm computeEvolution works as expected — strategy delegates to it
-  });
+      // These confirm computeEvolution works as expected — strategy delegates to it
+    },
+  );
 
   // ── Summary ────────────────────────────────────────────────────────────
 
@@ -413,7 +476,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('\n\u2717 AC 5 tests CRASHED:', err);
   process.exit(1);
 });

@@ -19,10 +19,7 @@ import type {
 } from '#types/value-chain.mjs';
 import type { EmitOwmOptions } from '../emit/emit-owm.mjs';
 import { computeGeometry } from '#lib/owm/analytical-geometry.mjs';
-import {
-  detectAllOverlaps,
-  type Overlap,
-} from '#lib/owm/overlap-detector.mjs';
+import { detectAllOverlaps, type Overlap } from '#lib/owm/overlap-detector.mjs';
 import { LABEL_CHAR_WIDTH } from '#lib/owm/svg-bbox-parser.mjs';
 import { projectHardConstraints } from './force-directed.mjs';
 
@@ -41,10 +38,10 @@ export const DIAGONAL_DY_OFFSET_PX = 15;
 
 // ─── Score weights (mirror V5 verify-layout) ──────────────────────────
 
-export const SCORE_HARD_PENALTY    = 1000;
+export const SCORE_HARD_PENALTY = 1000;
 export const SCORE_SPACING_PENALTY = 100;
-export const SCORE_EDGE_PENALTY    = 10;
-export const SCORE_AXIS_PENALTY    = 1;
+export const SCORE_EDGE_PENALTY = 10;
+export const SCORE_AXIS_PENALTY = 1;
 
 const HARD_KINDS: ReadonlySet<Overlap['kind']> = new Set([
   'label-label',
@@ -53,16 +50,16 @@ const HARD_KINDS: ReadonlySet<Overlap['kind']> = new Set([
 ]);
 
 const PENALTY_BY_KIND: Record<Overlap['kind'], number> = {
-  'label-label':         SCORE_HARD_PENALTY,
-  'component-label':     SCORE_HARD_PENALTY,
-  'label-canvas':        SCORE_HARD_PENALTY,
-  'label-spacing':       SCORE_SPACING_PENALTY,
-  'label-edge':          SCORE_EDGE_PENALTY,
-  'label-axis':          SCORE_AXIS_PENALTY,
+  'label-label': SCORE_HARD_PENALTY,
+  'component-label': SCORE_HARD_PENALTY,
+  'label-canvas': SCORE_HARD_PENALTY,
+  'label-spacing': SCORE_SPACING_PENALTY,
+  'label-edge': SCORE_EDGE_PENALTY,
+  'label-axis': SCORE_AXIS_PENALTY,
   // Out of scope for label-only optimisation.
-  'anchor-anchor':       0,
-  'anchor-component':    0,
-  'anchor-label':        0,
+  'anchor-anchor': 0,
+  'anchor-component': 0,
+  'anchor-label': 0,
   'component-component': 0,
 };
 
@@ -78,14 +75,14 @@ export function canonicalOffsetsFor(componentName: string): ReadonlyArray<LabelO
   const labelWidth = Math.max(1, componentName.length) * LABEL_CHAR_WIDTH;
   const dxLeft = -(labelWidth + LEFT_FLUSH_BUFFER_PX);
   return [
-    { dx: 0,                dy: BOTTOM_OFFSET_PX           }, // BELOW
-    { dx: 0,                dy: TOP_OFFSET_PX              }, // ABOVE
-    { dx: RIGHT_OFFSET_PX,  dy: 0                          }, // RIGHT
-    { dx: dxLeft,           dy: 0                          }, // LEFT (proportional)
-    { dx: RIGHT_OFFSET_PX,  dy: -DIAGONAL_DY_OFFSET_PX     }, // RIGHT_UP
-    { dx: RIGHT_OFFSET_PX,  dy:  DIAGONAL_DY_OFFSET_PX     }, // RIGHT_DOWN
-    { dx: dxLeft,           dy: -DIAGONAL_DY_OFFSET_PX     }, // LEFT_UP
-    { dx: dxLeft,           dy:  DIAGONAL_DY_OFFSET_PX     }, // LEFT_DOWN
+    { dx: 0, dy: BOTTOM_OFFSET_PX }, // BELOW
+    { dx: 0, dy: TOP_OFFSET_PX }, // ABOVE
+    { dx: RIGHT_OFFSET_PX, dy: 0 }, // RIGHT
+    { dx: dxLeft, dy: 0 }, // LEFT (proportional)
+    { dx: RIGHT_OFFSET_PX, dy: -DIAGONAL_DY_OFFSET_PX }, // RIGHT_UP
+    { dx: RIGHT_OFFSET_PX, dy: DIAGONAL_DY_OFFSET_PX }, // RIGHT_DOWN
+    { dx: dxLeft, dy: -DIAGONAL_DY_OFFSET_PX }, // LEFT_UP
+    { dx: dxLeft, dy: DIAGONAL_DY_OFFSET_PX }, // LEFT_DOWN
   ];
 }
 
@@ -99,7 +96,7 @@ function withLabel(
   return {
     metadata: chain.metadata,
     links: chain.links,
-    components: chain.components.map<PositionedComponent>(c =>
+    components: chain.components.map<PositionedComponent>((c) =>
       c.name === name ? { ...c, label } : c,
     ),
   };
@@ -139,10 +136,7 @@ export interface SnapResult {
  *
  * The input chain is not mutated.
  */
-export function snapToCanonical(
-  chain: PositionedValueChain,
-  emitOpts: EmitOwmOptions,
-): SnapResult {
+export function snapToCanonical(chain: PositionedValueChain, emitOpts: EmitOwmOptions): SnapResult {
   let current = chain;
   const snappedNames: string[] = [];
 
@@ -154,7 +148,12 @@ export function snapToCanonical(
 
     // Evaluate the continuous (V6) candidate first so it always sits
     // in the comparison set, then each canonical option.
-    interface Eval { offset: LabelOffset; isCanonical: boolean; hard: number; total: number; }
+    interface Eval {
+      offset: LabelOffset;
+      isCanonical: boolean;
+      hard: number;
+      total: number;
+    }
     const evals: Eval[] = [];
     const evalCandidate = (offset: LabelOffset, isCanonical: boolean): void => {
       const trial = withLabel(current, c.name, offset);

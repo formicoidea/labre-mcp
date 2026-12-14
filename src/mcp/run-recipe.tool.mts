@@ -76,7 +76,10 @@ export const RUN_RECIPE_TOOL: ToolDefinition = {
       // Recipe-experiment variant (A/B): a string-valued mcp-recipe-<ref> flag
       // selects another recipe of the same domain+tool to run instead. Same
       // distinctId as the gate so a user buckets consistently.
-      recipeVariant = await flags.resolveRecipeVariant({ domain: framework, tool, name }, distinctId);
+      recipeVariant = await flags.resolveRecipeVariant(
+        { domain: framework, tool, name },
+        distinctId,
+      );
       variants = await flags.resolvePromptVariants(distinctId);
     }
 
@@ -89,7 +92,13 @@ export const RUN_RECIPE_TOOL: ToolDefinition = {
     // the prompt "unknown variant → default" rule. servedVariant tracks what
     // actually ran, so attribution never credits a variant that didn't run.
     const load = (recipeName: string) =>
-      loadRecipe({ framework, tool, name: recipeName, shippedRoot: SHIPPED_ROOT, projectRoot: ctx.projectRoot });
+      loadRecipe({
+        framework,
+        tool,
+        name: recipeName,
+        shippedRoot: SHIPPED_ROOT,
+        projectRoot: ctx.projectRoot,
+      });
 
     let recipe;
     let servedVariant: string | undefined;
@@ -146,7 +155,13 @@ export const RUN_RECIPE_TOOL: ToolDefinition = {
 
     try {
       const outcome = await runRecipe({
-        recipe, ast, context: ctx, registry, bus, promptOverrides, activeVariants: variants,
+        recipe,
+        ast,
+        context: ctx,
+        registry,
+        bus,
+        promptOverrides,
+        activeVariants: variants,
       });
       const artifactPath = await artifactHandle.artifactPath;
       return {

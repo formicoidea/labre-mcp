@@ -33,7 +33,9 @@ function silenceStdout(): () => void {
     if (str.includes('"notifications/')) return true;
     return original(chunk, ..._args);
   };
-  return () => { (process.stdout as any).write = original; };
+  return () => {
+    (process.stdout as any).write = original;
+  };
 }
 
 const COMPONENT = { name: 'TestCap', capability: 'test capability' };
@@ -96,7 +98,9 @@ describe('CpcEvolutionStrategy — degradation framework integration', () => {
 
     const strategy = new CpcEvolutionStrategy({
       patentSource: {
-        fetchByCpc: async () => { throw new Error('connection refused'); },
+        fetchByCpc: async () => {
+          throw new Error('connection refused');
+        },
       },
       // Provide CPC codes so we get past _resolveCpcCodes without an LLM.
       cpcMapper: { mapToCpc: async () => ({ codes: ['G06F'], titles: {} }) },
@@ -117,8 +121,17 @@ describe('CpcEvolutionStrategy — degradation framework integration', () => {
 
     let fetched = false;
     const strategy = new CpcEvolutionStrategy({
-      cpcMapper: { mapToCpc: async () => { throw new Error('mapper boom'); } },
-      patentSource: { fetchByCpc: async () => { fetched = true; return SOME_PATENTS; } },
+      cpcMapper: {
+        mapToCpc: async () => {
+          throw new Error('mapper boom');
+        },
+      },
+      patentSource: {
+        fetchByCpc: async () => {
+          fetched = true;
+          return SOME_PATENTS;
+        },
+      },
     });
 
     const collector = new DegradationCollector('test');
@@ -134,7 +147,10 @@ describe('CpcEvolutionStrategy — degradation framework integration', () => {
       cpcMapper: { mapToCpc: async () => ({ codes: [], titles: {} }) },
       patentSource: { fetchByCpc: async () => SOME_PATENTS },
     });
-    await assert.rejects(strategy.evaluate(COMPONENT), /no CPC code could be resolved for "test capability"/);
+    await assert.rejects(
+      strategy.evaluate(COMPONENT),
+      /no CPC code could be resolved for "test capability"/,
+    );
   });
 
   it('rejects when zero patents come back', async () => {
@@ -150,7 +166,9 @@ describe('CpcEvolutionStrategy — degradation framework integration', () => {
     // tryDegradeAmbient used to swallow this silently and return empty data.
     const strategy = new CpcEvolutionStrategy({
       patentSource: {
-        fetchByCpc: async () => { throw new Error('this would normally degrade'); },
+        fetchByCpc: async () => {
+          throw new Error('this would normally degrade');
+        },
       },
       cpcMapper: { mapToCpc: async () => ({ codes: ['G06F'], titles: {} }) },
     });

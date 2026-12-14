@@ -15,9 +15,17 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeGeometry } from './analytical-geometry.mjs';
-import { parseSvgGeometry, type Bbox, type GeometryItem, type EdgeSegment } from './svg-bbox-parser.mjs';
+import {
+  parseSvgGeometry,
+  type Bbox,
+  type GeometryItem,
+  type EdgeSegment,
+} from './svg-bbox-parser.mjs';
 import { CliOwmAdapter } from './cli-owm-adapter.mjs';
-import { generateChainOwmSyntax, type EmitOwmOptions } from '#work-on-value-chain/write/chain/lib/emit/emit-owm.mjs';
+import {
+  generateChainOwmSyntax,
+  type EmitOwmOptions,
+} from '#work-on-value-chain/write/chain/lib/emit/emit-owm.mjs';
 import type { PositionedValueChain, PositionedComponent } from '../../types/value-chain.mjs';
 
 // ─── Fixture builder ───────────────────────────────────────────────────
@@ -27,20 +35,29 @@ interface Seed {
   role: 'anchor' | 'need' | 'capability';
   evolution: number;
   visibility: number;
-  dx?: number; dy?: number;
+  dx?: number;
+  dy?: number;
 }
 
-function chain(seeds: Seed[], links: Array<{ from: string; to: string }> = []): PositionedValueChain {
+function chain(
+  seeds: Seed[],
+  links: Array<{ from: string; to: string }> = [],
+): PositionedValueChain {
   return {
     metadata: {
-      title: 't', angle: '', scope: '', objective: '',
-      imperatives: [], temporality: 'present', contextSummary: '',
+      title: 't',
+      angle: '',
+      scope: '',
+      objective: '',
+      imperatives: [],
+      temporality: 'present',
+      contextSummary: '',
     },
-    components: seeds.map<PositionedComponent>(s => ({
+    components: seeds.map<PositionedComponent>((s) => ({
       name: s.name,
       type: s.role === 'anchor' ? 'anchor' : 'component',
       role: s.role,
-      
+
       evolution: s.evolution,
       visibility: s.visibility,
       label: { dx: s.dx ?? 0, dy: s.dy ?? 25 },
@@ -62,22 +79,22 @@ function close(a: number, b: number, label: string): void {
 }
 
 function sameBbox(a: Bbox, b: Bbox, prefix: string): void {
-  close(a.x,      b.x,      `${prefix}.x`);
-  close(a.y,      b.y,      `${prefix}.y`);
-  close(a.width,  b.width,  `${prefix}.width`);
+  close(a.x, b.x, `${prefix}.x`);
+  close(a.y, b.y, `${prefix}.y`);
+  close(a.width, b.width, `${prefix}.width`);
   close(a.height, b.height, `${prefix}.height`);
 }
 
 function indexByKey(items: ReadonlyArray<GeometryItem>): Map<string, GeometryItem> {
-  return new Map(items.map(it => [`${it.name}:${it.kind}`, it]));
+  return new Map(items.map((it) => [`${it.name}:${it.kind}`, it]));
 }
 
 function indexEdges(edges: ReadonlyArray<EdgeSegment>): Map<string, EdgeSegment> {
-  return new Map(edges.map(e => [`${e.from}->${e.to}`, e]));
+  return new Map(edges.map((e) => [`${e.from}->${e.to}`, e]));
 }
 
 function knownNames(c: PositionedValueChain): Set<string> {
-  return new Set(c.components.map(c => c.name));
+  return new Set(c.components.map((c) => c.name));
 }
 
 // ─── Fixtures ─────────────────────────────────────────────────────────
@@ -85,13 +102,13 @@ function knownNames(c: PositionedValueChain): Set<string> {
 function fixtureMonoAnchorTwoComponents(): PositionedValueChain {
   return chain(
     [
-      { name: 'User', role: 'anchor',     evolution: 0.5, visibility: 0.95, dx: -100, dy: 0 },
-      { name: 'Need', role: 'need',       evolution: 0.6, visibility: 0.7,  dx: 0,    dy: 25 },
-      { name: 'Cap',  role: 'capability', evolution: 0.4, visibility: 0.4,  dx: 20,   dy: 0 },
+      { name: 'User', role: 'anchor', evolution: 0.5, visibility: 0.95, dx: -100, dy: 0 },
+      { name: 'Need', role: 'need', evolution: 0.6, visibility: 0.7, dx: 0, dy: 25 },
+      { name: 'Cap', role: 'capability', evolution: 0.4, visibility: 0.4, dx: 20, dy: 0 },
     ],
     [
       { from: 'User', to: 'Need' },
-      { from: 'Need', to: 'Cap'  },
+      { from: 'Need', to: 'Cap' },
     ],
   );
 }
@@ -99,7 +116,7 @@ function fixtureMonoAnchorTwoComponents(): PositionedValueChain {
 function fixtureCustomSize(): PositionedValueChain {
   return chain(
     [
-      { name: 'A', role: 'anchor',     evolution: 0.5, visibility: 0.95, dx: -100, dy: 0 },
+      { name: 'A', role: 'anchor', evolution: 0.5, visibility: 0.95, dx: -100, dy: 0 },
       { name: 'B', role: 'capability', evolution: 0.7, visibility: 0.5 },
     ],
     [{ from: 'A', to: 'B' }],
@@ -109,17 +126,38 @@ function fixtureCustomSize(): PositionedValueChain {
 function fixtureLongChain(): PositionedValueChain {
   return chain(
     [
-      { name: 'Root',                  role: 'anchor',     evolution: 0.5,  visibility: 0.95, dx: -100, dy: 0 },
-      { name: 'Need One',              role: 'need',       evolution: 0.55, visibility: 0.75, dx: 20,   dy: 0 },
-      { name: 'Capability A',          role: 'capability', evolution: 0.45, visibility: 0.55, dx: -100, dy: 0 },
-      { name: 'Sub Capability',        role: 'capability', evolution: 0.35, visibility: 0.35, dx: 0,    dy: 25 },
-      { name: 'Long Component Name X', role: 'capability', evolution: 0.6,  visibility: 0.3,  dx: 0,    dy: -25 },
+      { name: 'Root', role: 'anchor', evolution: 0.5, visibility: 0.95, dx: -100, dy: 0 },
+      { name: 'Need One', role: 'need', evolution: 0.55, visibility: 0.75, dx: 20, dy: 0 },
+      {
+        name: 'Capability A',
+        role: 'capability',
+        evolution: 0.45,
+        visibility: 0.55,
+        dx: -100,
+        dy: 0,
+      },
+      {
+        name: 'Sub Capability',
+        role: 'capability',
+        evolution: 0.35,
+        visibility: 0.35,
+        dx: 0,
+        dy: 25,
+      },
+      {
+        name: 'Long Component Name X',
+        role: 'capability',
+        evolution: 0.6,
+        visibility: 0.3,
+        dx: 0,
+        dy: -25,
+      },
     ],
     [
-      { from: 'Root',                  to: 'Need One' },
-      { from: 'Need One',              to: 'Capability A' },
-      { from: 'Capability A',          to: 'Sub Capability' },
-      { from: 'Sub Capability',        to: 'Long Component Name X' },
+      { from: 'Root', to: 'Need One' },
+      { from: 'Need One', to: 'Capability A' },
+      { from: 'Capability A', to: 'Sub Capability' },
+      { from: 'Sub Capability', to: 'Long Component Name X' },
     ],
   );
 }
@@ -133,7 +171,7 @@ function comparePair(label: string, c: PositionedValueChain, opts: EmitOwmOption
   const fromCli = parseSvgGeometry(svg, knownNames(c));
 
   // Canvas
-  close(analytical.canvas.width,  fromCli.canvas.width,  `${label} canvas.width`);
+  close(analytical.canvas.width, fromCli.canvas.width, `${label} canvas.width`);
   close(analytical.canvas.height, fromCli.canvas.height, `${label} canvas.height`);
 
   // mapArea — cli-owm output has `<rect id="fillArea" x=0 y=0
@@ -149,8 +187,11 @@ function comparePair(label: string, c: PositionedValueChain, opts: EmitOwmOption
   // Items: match by (name, kind), order-agnostic.
   const aIdx = indexByKey(analytical.items);
   const cIdx = indexByKey(fromCli.items);
-  assert.equal(aIdx.size, cIdx.size,
-    `${label} items count: analytical ${aIdx.size} vs cli ${cIdx.size}`);
+  assert.equal(
+    aIdx.size,
+    cIdx.size,
+    `${label} items count: analytical ${aIdx.size} vs cli ${cIdx.size}`,
+  );
   for (const [key, aItem] of aIdx) {
     const cItem = cIdx.get(key);
     assert.ok(cItem, `${label} cli missing item ${key}`);
@@ -175,39 +216,34 @@ function comparePair(label: string, c: PositionedValueChain, opts: EmitOwmOption
 
 describe('computeGeometry — round-trip vs cli-owm', () => {
   it('agrees on a mono-anchor 2-component chain at default size', () => {
-    comparePair('mono-anchor-default',
-      fixtureMonoAnchorTwoComponents(),
-      { style: 'plain' });
+    comparePair('mono-anchor-default', fixtureMonoAnchorTwoComponents(), { style: 'plain' });
   });
 
   it('agrees when the DSL specifies a custom size [800, 1000]', () => {
-    comparePair('custom-size',
-      fixtureCustomSize(),
-      { style: 'plain', size: { width: 800, height: 1000 } });
+    comparePair('custom-size', fixtureCustomSize(), {
+      style: 'plain',
+      size: { width: 800, height: 1000 },
+    });
   });
 
   it('agrees on a longer chain with five components and varied label offsets', () => {
-    comparePair('long-chain',
-      fixtureLongChain(),
-      { style: 'plain', size: { width: 1216, height: 650 } });
+    comparePair('long-chain', fixtureLongChain(), {
+      style: 'plain',
+      size: { width: 1216, height: 650 },
+    });
   });
 });
 
 describe('computeGeometry — fast path properties', () => {
   it('does not call into cli-owm (pure JS — verified by zero adapter mocks here)', () => {
     // Sanity: even without an OwmRenderAdapter, the computer works.
-    const result = computeGeometry(
-      fixtureCustomSize(),
-      { style: 'plain' },
-    );
+    const result = computeGeometry(fixtureCustomSize(), { style: 'plain' });
     assert.ok(result.items.length > 0);
     assert.ok(result.canvas.width > 0);
   });
 
   it('handles a chain with zero links by emitting an empty edges array', () => {
-    const c = chain([
-      { name: 'Solo', role: 'anchor', evolution: 0.5, visibility: 0.95 },
-    ]);
+    const c = chain([{ name: 'Solo', role: 'anchor', evolution: 0.5, visibility: 0.95 }]);
     const result = computeGeometry(c, { style: 'plain' });
     assert.deepEqual(result.edges, []);
   });
@@ -215,7 +251,7 @@ describe('computeGeometry — fast path properties', () => {
   it('drops links whose endpoints are unknown components (defensive)', () => {
     const c = chain(
       [{ name: 'Real', role: 'anchor', evolution: 0.5, visibility: 0.95 }],
-      [{ from: 'Real', to: 'Ghost' }],   // 'Ghost' not in components
+      [{ from: 'Real', to: 'Ghost' }], // 'Ghost' not in components
     );
     const result = computeGeometry(c, { style: 'plain' });
     assert.deepEqual(result.edges, []);

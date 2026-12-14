@@ -111,7 +111,11 @@ describe('response-formatter — formatResponse', () => {
     const result = {
       classification: { space: 'economic', reason: 'economic', requiresReQuestion: false },
       evaluations: {
-        'write:capacity:s-curve': { evolution: 0.75, confidence: 0.85, method: 'write:capacity:s-curve' },
+        'write:capacity:s-curve': {
+          evolution: 0.75,
+          confidence: 0.85,
+          method: 'write:capacity:s-curve',
+        },
       },
       parsedInput: { name: 'ERP', certitude: 0.9, ubiquity: 0.85 },
     };
@@ -137,7 +141,11 @@ describe('response-formatter — formatResponse', () => {
     const result = {
       classification: { space: 'economic', reason: 'e', requiresReQuestion: false },
       evaluations: {
-        'write:capacity:s-curve': { evolution: 0.75, confidence: 0.85, method: 'write:capacity:s-curve' },
+        'write:capacity:s-curve': {
+          evolution: 0.75,
+          confidence: 0.85,
+          method: 'write:capacity:s-curve',
+        },
       },
       parsedInput: { name: 'ERP' },
     };

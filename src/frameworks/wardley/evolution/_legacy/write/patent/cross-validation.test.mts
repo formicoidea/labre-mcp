@@ -26,10 +26,10 @@ import { computeAllIndicators } from '#lib/patent/patent-indicators.mjs';
 
 // ── Phase boundary constants (from s-curve.mjs) ──────────────────────────
 const PHASE_BOUNDARIES = {
-  Genesis:   { min: 0.00, max: 0.18 },
-  Custom:    { min: 0.18, max: 0.26 },
-  Product:   { min: 0.26, max: 0.70 },
-  Commodity: { min: 0.70, max: 1.00 },
+  Genesis: { min: 0.0, max: 0.18 },
+  Custom: { min: 0.18, max: 0.26 },
+  Product: { min: 0.26, max: 0.7 },
+  Commodity: { min: 0.7, max: 1.0 },
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -249,107 +249,170 @@ async function main() {
 
   // ── B61C Locomotives: indicator fingerprint ──
 
-  await runTest('B61C indicators: high certitude (convergence, stability, citations, claims narrowing)', () => {
-    const r = computeAllIndicators(B61C_LOCOMOTIVE_DATA);
+  await runTest(
+    'B61C indicators: high certitude (convergence, stability, citations, claims narrowing)',
+    () => {
+      const r = computeAllIndicators(B61C_LOCOMOTIVE_DATA);
 
-    // Certitude axis: all indicators should be moderate-to-high
-    assert.ok(r.scores.stabiliteTaxonomique >= 0.9,
-      `B61C taxonomy stability ${r.scores.stabiliteTaxonomique} should be >= 0.9 (decades of stable CPC codes)`);
-    assert.ok(r.scores.densiteCitation >= 0.9,
-      `B61C citation density ${r.scores.densiteCitation} should be >= 0.9 (well-cited mature tech)`);
-    assert.ok(r.scores.retrecissementClaims >= 0.6,
-      `B61C claims narrowing ${r.scores.retrecissementClaims} should be >= 0.6 (steady narrowing over decades)`);
+      // Certitude axis: all indicators should be moderate-to-high
+      assert.ok(
+        r.scores.stabiliteTaxonomique >= 0.9,
+        `B61C taxonomy stability ${r.scores.stabiliteTaxonomique} should be >= 0.9 (decades of stable CPC codes)`,
+      );
+      assert.ok(
+        r.scores.densiteCitation >= 0.9,
+        `B61C citation density ${r.scores.densiteCitation} should be >= 0.9 (well-cited mature tech)`,
+      );
+      assert.ok(
+        r.scores.retrecissementClaims >= 0.6,
+        `B61C claims narrowing ${r.scores.retrecissementClaims} should be >= 0.6 (steady narrowing over decades)`,
+      );
 
-    // Aggregate certitude
-    assert.ok(r.certitude.value >= 0.6,
-      `B61C certitude ${r.certitude.value} should be >= 0.6 (well-understood technology)`);
-  });
+      // Aggregate certitude
+      assert.ok(
+        r.certitude.value >= 0.6,
+        `B61C certitude ${r.certitude.value} should be >= 0.6 (well-understood technology)`,
+      );
+    },
+  );
 
   await runTest('B61C indicators: high ubiquity (diverse assignees, global, expired)', () => {
     const r = computeAllIndicators(B61C_LOCOMOTIVE_DATA);
 
     // Ubiquity axis: all indicators should be high
-    assert.ok(r.scores.diversiteAssignees >= 0.95,
-      `B61C assignee diversity ${r.scores.diversiteAssignees} should be >= 0.95 (300+ assignees)`);
-    assert.ok(r.scores.couvertureGeo >= 0.95,
-      `B61C geo coverage ${r.scores.couvertureGeo} should be >= 0.95 (10 jurisdictions)`);
-    assert.ok(r.scores.ratioExpires >= 0.9,
-      `B61C expired ratio ${r.scores.ratioExpires} should be >= 0.9 (70% expired)`);
+    assert.ok(
+      r.scores.diversiteAssignees >= 0.95,
+      `B61C assignee diversity ${r.scores.diversiteAssignees} should be >= 0.95 (300+ assignees)`,
+    );
+    assert.ok(
+      r.scores.couvertureGeo >= 0.95,
+      `B61C geo coverage ${r.scores.couvertureGeo} should be >= 0.95 (10 jurisdictions)`,
+    );
+    assert.ok(
+      r.scores.ratioExpires >= 0.9,
+      `B61C expired ratio ${r.scores.ratioExpires} should be >= 0.9 (70% expired)`,
+    );
 
     // Aggregate ubiquity
-    assert.ok(r.ubiquite.value >= 0.8,
-      `B61C ubiquity ${r.ubiquite.value} should be >= 0.8 (globally widespread)`);
+    assert.ok(
+      r.ubiquite.value >= 0.8,
+      `B61C ubiquity ${r.ubiquite.value} should be >= 0.8 (globally widespread)`,
+    );
   });
 
   // ── G06N AI/ML: indicator fingerprint ──
 
-  await runTest('G06N indicators: high certitude (stable taxonomy, high citations, claims narrowing)', () => {
-    const r = computeAllIndicators(G06N_AIML_DATA);
+  await runTest(
+    'G06N indicators: high certitude (stable taxonomy, high citations, claims narrowing)',
+    () => {
+      const r = computeAllIndicators(G06N_AIML_DATA);
 
-    assert.ok(r.scores.stabiliteTaxonomique >= 0.9,
-      `G06N taxonomy stability ${r.scores.stabiliteTaxonomique} should be >= 0.9`);
-    assert.ok(r.scores.densiteCitation >= 0.9,
-      `G06N citation density ${r.scores.densiteCitation} should be >= 0.9`);
-    assert.ok(r.scores.retrecissementClaims >= 0.7,
-      `G06N claims narrowing ${r.scores.retrecissementClaims} should be >= 0.7`);
+      assert.ok(
+        r.scores.stabiliteTaxonomique >= 0.9,
+        `G06N taxonomy stability ${r.scores.stabiliteTaxonomique} should be >= 0.9`,
+      );
+      assert.ok(
+        r.scores.densiteCitation >= 0.9,
+        `G06N citation density ${r.scores.densiteCitation} should be >= 0.9`,
+      );
+      assert.ok(
+        r.scores.retrecissementClaims >= 0.7,
+        `G06N claims narrowing ${r.scores.retrecissementClaims} should be >= 0.7`,
+      );
 
-    assert.ok(r.certitude.value >= 0.6,
-      `G06N certitude ${r.certitude.value} should be >= 0.6`);
-  });
+      assert.ok(r.certitude.value >= 0.6, `G06N certitude ${r.certitude.value} should be >= 0.6`);
+    },
+  );
 
-  await runTest('G06N indicators: high ubiquity (massive assignees, global, cross-sector, many expired)', () => {
-    const r = computeAllIndicators(G06N_AIML_DATA);
+  await runTest(
+    'G06N indicators: high ubiquity (massive assignees, global, cross-sector, many expired)',
+    () => {
+      const r = computeAllIndicators(G06N_AIML_DATA);
 
-    assert.ok(r.scores.diversiteAssignees >= 0.99,
-      `G06N assignee diversity ${r.scores.diversiteAssignees} should be >= 0.99 (500+ assignees)`);
-    assert.ok(r.scores.couvertureGeo >= 0.99,
-      `G06N geo coverage ${r.scores.couvertureGeo} should be >= 0.99 (12 jurisdictions)`);
-    assert.ok(r.scores.diffusionSectorielle >= 0.7,
-      `G06N sector diffusion ${r.scores.diffusionSectorielle} should be >= 0.7 (6 sections)`);
-    assert.ok(r.scores.ratioExpires >= 0.8,
-      `G06N expired ratio ${r.scores.ratioExpires} should be >= 0.8 (60% expired)`);
+      assert.ok(
+        r.scores.diversiteAssignees >= 0.99,
+        `G06N assignee diversity ${r.scores.diversiteAssignees} should be >= 0.99 (500+ assignees)`,
+      );
+      assert.ok(
+        r.scores.couvertureGeo >= 0.99,
+        `G06N geo coverage ${r.scores.couvertureGeo} should be >= 0.99 (12 jurisdictions)`,
+      );
+      assert.ok(
+        r.scores.diffusionSectorielle >= 0.7,
+        `G06N sector diffusion ${r.scores.diffusionSectorielle} should be >= 0.7 (6 sections)`,
+      );
+      assert.ok(
+        r.scores.ratioExpires >= 0.8,
+        `G06N expired ratio ${r.scores.ratioExpires} should be >= 0.8 (60% expired)`,
+      );
 
-    assert.ok(r.ubiquite.value >= 0.85,
-      `G06N ubiquity ${r.ubiquite.value} should be >= 0.85`);
-  });
+      assert.ok(r.ubiquite.value >= 0.85, `G06N ubiquity ${r.ubiquite.value} should be >= 0.85`);
+    },
+  );
 
   // ── H10N Superconductors: indicator fingerprint ──
 
-  await runTest('H10N indicators: low certitude (low convergence, unstable taxonomy, few citations, broadening claims)', () => {
-    const r = computeAllIndicators(H10N_SUPERCONDUCTOR_DATA);
+  await runTest(
+    'H10N indicators: low certitude (low convergence, unstable taxonomy, few citations, broadening claims)',
+    () => {
+      const r = computeAllIndicators(H10N_SUPERCONDUCTOR_DATA);
 
-    // Certitude axis: all indicators should be very low
-    assert.ok(r.scores.convergenceHHI <= 0.1,
-      `H10N convergence HHI ${r.scores.convergenceHHI} should be <= 0.1 (spread across many classes)`);
-    assert.ok(r.scores.stabiliteTaxonomique <= 0.4,
-      `H10N taxonomy stability ${r.scores.stabiliteTaxonomique} should be <= 0.4 (unstable, changing yearly)`);
-    assert.ok(r.scores.densiteCitation <= 0.1,
-      `H10N citation density ${r.scores.densiteCitation} should be <= 0.1 (too new to be cited)`);
-    assert.ok(r.scores.retrecissementClaims <= 0.05,
-      `H10N claims narrowing ${r.scores.retrecissementClaims} should be <= 0.05 (claims BROADENING)`);
+      // Certitude axis: all indicators should be very low
+      assert.ok(
+        r.scores.convergenceHHI <= 0.1,
+        `H10N convergence HHI ${r.scores.convergenceHHI} should be <= 0.1 (spread across many classes)`,
+      );
+      assert.ok(
+        r.scores.stabiliteTaxonomique <= 0.4,
+        `H10N taxonomy stability ${r.scores.stabiliteTaxonomique} should be <= 0.4 (unstable, changing yearly)`,
+      );
+      assert.ok(
+        r.scores.densiteCitation <= 0.1,
+        `H10N citation density ${r.scores.densiteCitation} should be <= 0.1 (too new to be cited)`,
+      );
+      assert.ok(
+        r.scores.retrecissementClaims <= 0.05,
+        `H10N claims narrowing ${r.scores.retrecissementClaims} should be <= 0.05 (claims BROADENING)`,
+      );
 
-    // Aggregate certitude must be very low
-    assert.ok(r.certitude.value <= 0.15,
-      `H10N certitude ${r.certitude.value} should be <= 0.15 (poorly understood frontier tech)`);
-  });
+      // Aggregate certitude must be very low
+      assert.ok(
+        r.certitude.value <= 0.15,
+        `H10N certitude ${r.certitude.value} should be <= 0.15 (poorly understood frontier tech)`,
+      );
+    },
+  );
 
-  await runTest('H10N indicators: low ubiquity (few assignees, single jurisdiction, no expired)', () => {
-    const r = computeAllIndicators(H10N_SUPERCONDUCTOR_DATA);
+  await runTest(
+    'H10N indicators: low ubiquity (few assignees, single jurisdiction, no expired)',
+    () => {
+      const r = computeAllIndicators(H10N_SUPERCONDUCTOR_DATA);
 
-    // Ubiquity axis: all indicators should be very low
-    assert.ok(r.scores.diversiteAssignees <= 0.05,
-      `H10N assignee diversity ${r.scores.diversiteAssignees} should be <= 0.05 (4 assignees only)`);
-    assert.ok(r.scores.couvertureGeo <= 0.2,
-      `H10N geo coverage ${r.scores.couvertureGeo} should be <= 0.2 (1 jurisdiction)`);
-    assert.ok(r.scores.diffusionSectorielle <= 0.15,
-      `H10N sector diffusion ${r.scores.diffusionSectorielle} should be <= 0.15 (1 section)`);
-    assert.ok(r.scores.ratioExpires <= 0.02,
-      `H10N expired ratio ${r.scores.ratioExpires} should be <= 0.02 (0 expired patents)`);
+      // Ubiquity axis: all indicators should be very low
+      assert.ok(
+        r.scores.diversiteAssignees <= 0.05,
+        `H10N assignee diversity ${r.scores.diversiteAssignees} should be <= 0.05 (4 assignees only)`,
+      );
+      assert.ok(
+        r.scores.couvertureGeo <= 0.2,
+        `H10N geo coverage ${r.scores.couvertureGeo} should be <= 0.2 (1 jurisdiction)`,
+      );
+      assert.ok(
+        r.scores.diffusionSectorielle <= 0.15,
+        `H10N sector diffusion ${r.scores.diffusionSectorielle} should be <= 0.15 (1 section)`,
+      );
+      assert.ok(
+        r.scores.ratioExpires <= 0.02,
+        `H10N expired ratio ${r.scores.ratioExpires} should be <= 0.02 (0 expired patents)`,
+      );
 
-    // Aggregate ubiquity must be very low
-    assert.ok(r.ubiquite.value <= 0.15,
-      `H10N ubiquity ${r.ubiquite.value} should be <= 0.15 (niche, not widespread)`);
-  });
+      // Aggregate ubiquity must be very low
+      assert.ok(
+        r.ubiquite.value <= 0.15,
+        `H10N ubiquity ${r.ubiquite.value} should be <= 0.15 (niche, not widespread)`,
+      );
+    },
+  );
 
   // ═════════════════════════════════════════════════════════════════════════
   // 2. S-CURVE MODEL VALIDATION (certitude, ubiquity -> phase)
@@ -361,30 +424,45 @@ async function main() {
     const r = computeAllIndicators(B61C_LOCOMOTIVE_DATA);
     const evo = computeEvolution(r.certitude.value, r.ubiquite.value);
 
-    assert.equal(evo.phase, 'Commodity',
-      `B61C: (c=${r.certitude.value}, u=${r.ubiquite.value}) -> ${evo.phase} (expected Commodity)`);
-    assert.ok(evo.evolution > PHASE_BOUNDARIES.Commodity.min,
-      `B61C evolution ${evo.evolution} should be > ${PHASE_BOUNDARIES.Commodity.min}`);
+    assert.equal(
+      evo.phase,
+      'Commodity',
+      `B61C: (c=${r.certitude.value}, u=${r.ubiquite.value}) -> ${evo.phase} (expected Commodity)`,
+    );
+    assert.ok(
+      evo.evolution > PHASE_BOUNDARIES.Commodity.min,
+      `B61C evolution ${evo.evolution} should be > ${PHASE_BOUNDARIES.Commodity.min}`,
+    );
   });
 
   await runTest('G06N (certitude, ubiquity) maps to Commodity via computeEvolution', () => {
     const r = computeAllIndicators(G06N_AIML_DATA);
     const evo = computeEvolution(r.certitude.value, r.ubiquite.value);
 
-    assert.equal(evo.phase, 'Commodity',
-      `G06N: (c=${r.certitude.value}, u=${r.ubiquite.value}) -> ${evo.phase} (expected Commodity)`);
-    assert.ok(evo.evolution > PHASE_BOUNDARIES.Commodity.min,
-      `G06N evolution ${evo.evolution} should be > ${PHASE_BOUNDARIES.Commodity.min}`);
+    assert.equal(
+      evo.phase,
+      'Commodity',
+      `G06N: (c=${r.certitude.value}, u=${r.ubiquite.value}) -> ${evo.phase} (expected Commodity)`,
+    );
+    assert.ok(
+      evo.evolution > PHASE_BOUNDARIES.Commodity.min,
+      `G06N evolution ${evo.evolution} should be > ${PHASE_BOUNDARIES.Commodity.min}`,
+    );
   });
 
   await runTest('H10N (certitude, ubiquity) maps to Genesis via computeEvolution', () => {
     const r = computeAllIndicators(H10N_SUPERCONDUCTOR_DATA);
     const evo = computeEvolution(r.certitude.value, r.ubiquite.value);
 
-    assert.equal(evo.phase, 'Genesis',
-      `H10N: (c=${r.certitude.value}, u=${r.ubiquite.value}) -> ${evo.phase} (expected Genesis)`);
-    assert.ok(evo.evolution <= PHASE_BOUNDARIES.Genesis.max,
-      `H10N evolution ${evo.evolution} should be <= ${PHASE_BOUNDARIES.Genesis.max}`);
+    assert.equal(
+      evo.phase,
+      'Genesis',
+      `H10N: (c=${r.certitude.value}, u=${r.ubiquite.value}) -> ${evo.phase} (expected Genesis)`,
+    );
+    assert.ok(
+      evo.evolution <= PHASE_BOUNDARIES.Genesis.max,
+      `H10N evolution ${evo.evolution} should be <= ${PHASE_BOUNDARIES.Genesis.max}`,
+    );
   });
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -402,12 +480,17 @@ async function main() {
       capability: 'railway traction',
     });
 
-    const scurveStep = result.trace.find(t => t.step === 's-curve');
+    const scurveStep = result.trace.find((t) => t.step === 's-curve');
     assert.ok(scurveStep, 'B61C result trace must include s-curve step');
-    assert.equal(scurveStep.phase, 'Commodity',
-      `B61C strategy phase: ${scurveStep.phase} (expected Commodity)`);
-    assert.ok(result.evolution > 0.70,
-      `B61C evolution ${result.evolution} should be > 0.70 (Commodity threshold)`);
+    assert.equal(
+      scurveStep.phase,
+      'Commodity',
+      `B61C strategy phase: ${scurveStep.phase} (expected Commodity)`,
+    );
+    assert.ok(
+      result.evolution > 0.7,
+      `B61C evolution ${result.evolution} should be > 0.70 (Commodity threshold)`,
+    );
   });
 
   await runTest('B61C end-to-end: valid EvolutionResult shape', async () => {
@@ -431,8 +514,10 @@ async function main() {
     const result = await strategy.evaluate({ name: 'Locomotive Engine' });
 
     // 3000 patents -> dataQuality >= 0.7, model in-band -> confidence >= 0.7
-    assert.ok(result.confidence >= 0.7,
-      `B61C confidence ${result.confidence} should be >= 0.7 (3000 patents, in-band)`);
+    assert.ok(
+      result.confidence >= 0.7,
+      `B61C confidence ${result.confidence} should be >= 0.7 (3000 patents, in-band)`,
+    );
   });
 
   // ── G06N AI/ML -> Commodity ──
@@ -444,12 +529,17 @@ async function main() {
       capability: 'neural network training',
     });
 
-    const scurveStep = result.trace.find(t => t.step === 's-curve');
+    const scurveStep = result.trace.find((t) => t.step === 's-curve');
     assert.ok(scurveStep, 'G06N result trace must include s-curve step');
-    assert.equal(scurveStep.phase, 'Commodity',
-      `G06N strategy phase: ${scurveStep.phase} (expected Commodity)`);
-    assert.ok(result.evolution > 0.70,
-      `G06N evolution ${result.evolution} should be > 0.70 (Commodity threshold)`);
+    assert.equal(
+      scurveStep.phase,
+      'Commodity',
+      `G06N strategy phase: ${scurveStep.phase} (expected Commodity)`,
+    );
+    assert.ok(
+      result.evolution > 0.7,
+      `G06N evolution ${result.evolution} should be > 0.70 (Commodity threshold)`,
+    );
   });
 
   await runTest('G06N end-to-end: valid EvolutionResult shape', async () => {
@@ -468,8 +558,10 @@ async function main() {
     const strategy = createStrategy('G06N', G06N_AIML_DATA);
     const result = await strategy.evaluate({ name: 'Machine Learning' });
 
-    assert.ok(result.confidence >= 0.7,
-      `G06N confidence ${result.confidence} should be >= 0.7 (5000 patents)`);
+    assert.ok(
+      result.confidence >= 0.7,
+      `G06N confidence ${result.confidence} should be >= 0.7 (5000 patents)`,
+    );
   });
 
   // ── H10N Superconductors -> Genesis ──
@@ -481,12 +573,17 @@ async function main() {
       capability: 'high-Tc superconductivity',
     });
 
-    const scurveStep = result.trace.find(t => t.step === 's-curve');
+    const scurveStep = result.trace.find((t) => t.step === 's-curve');
     assert.ok(scurveStep, 'H10N result trace must include s-curve step');
-    assert.equal(scurveStep.phase, 'Genesis',
-      `H10N strategy phase: ${scurveStep.phase} (expected Genesis)`);
-    assert.ok(result.evolution <= 0.18,
-      `H10N evolution ${result.evolution} should be <= 0.18 (Genesis threshold)`);
+    assert.equal(
+      scurveStep.phase,
+      'Genesis',
+      `H10N strategy phase: ${scurveStep.phase} (expected Genesis)`,
+    );
+    assert.ok(
+      result.evolution <= 0.18,
+      `H10N evolution ${result.evolution} should be <= 0.18 (Genesis threshold)`,
+    );
   });
 
   await runTest('H10N end-to-end: valid EvolutionResult with low confidence', async () => {
@@ -501,8 +598,10 @@ async function main() {
     assert.ok(Array.isArray(result.trace));
 
     // 12 patents -> low data quality -> confidence should be lower than mature techs
-    assert.ok(result.confidence <= 0.6,
-      `H10N confidence ${result.confidence} should be <= 0.6 (only 12 patents)`);
+    assert.ok(
+      result.confidence <= 0.6,
+      `H10N confidence ${result.confidence} should be <= 0.6 (only 12 patents)`,
+    );
   });
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -516,8 +615,11 @@ async function main() {
     const result = await strategy.evaluate({ name: 'Locomotive Engine' });
 
     const expected = computeEvolution(result.certitude, result.ubiquity);
-    assert.strictEqual(result.evolution, expected.evolution,
-      `B61C: evolution ${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}) = ${expected.evolution}`);
+    assert.strictEqual(
+      result.evolution,
+      expected.evolution,
+      `B61C: evolution ${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}) = ${expected.evolution}`,
+    );
   });
 
   await runTest('G06N: strategy evolution === computeEvolution(certitude, ubiquity)', async () => {
@@ -525,8 +627,11 @@ async function main() {
     const result = await strategy.evaluate({ name: 'Machine Learning' });
 
     const expected = computeEvolution(result.certitude, result.ubiquity);
-    assert.strictEqual(result.evolution, expected.evolution,
-      `G06N: evolution ${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}) = ${expected.evolution}`);
+    assert.strictEqual(
+      result.evolution,
+      expected.evolution,
+      `G06N: evolution ${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}) = ${expected.evolution}`,
+    );
   });
 
   await runTest('H10N: strategy evolution === computeEvolution(certitude, ubiquity)', async () => {
@@ -534,8 +639,11 @@ async function main() {
     const result = await strategy.evaluate({ name: 'Room-Temperature Superconductor' });
 
     const expected = computeEvolution(result.certitude, result.ubiquity);
-    assert.strictEqual(result.evolution, expected.evolution,
-      `H10N: evolution ${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}) = ${expected.evolution}`);
+    assert.strictEqual(
+      result.evolution,
+      expected.evolution,
+      `H10N: evolution ${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}) = ${expected.evolution}`,
+    );
   });
 
   await runTest('All three: no custom scoring bypass (strict delegation)', async () => {
@@ -550,9 +658,12 @@ async function main() {
       const result = await strategy.evaluate({ name });
       const expected = computeEvolution(result.certitude, result.ubiquity);
 
-      assert.strictEqual(result.evolution, expected.evolution,
+      assert.strictEqual(
+        result.evolution,
+        expected.evolution,
         `${cpc} (${name}): custom scoring bypass detected — ` +
-        `strategy.evolution=${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}).evolution=${expected.evolution}`);
+          `strategy.evolution=${result.evolution} !== computeEvolution(${result.certitude}, ${result.ubiquity}).evolution=${expected.evolution}`,
+      );
     }
   });
 
@@ -572,22 +683,34 @@ async function main() {
     const scResult = await scStrategy.evaluate({ name: 'Superconductor' });
 
     // Both Commodity technologies should have evolution > Genesis
-    assert.ok(locoResult.evolution > scResult.evolution,
-      `B61C evolution (${locoResult.evolution}) should be > H10N evolution (${scResult.evolution})`);
-    assert.ok(aimlResult.evolution > scResult.evolution,
-      `G06N evolution (${aimlResult.evolution}) should be > H10N evolution (${scResult.evolution})`);
+    assert.ok(
+      locoResult.evolution > scResult.evolution,
+      `B61C evolution (${locoResult.evolution}) should be > H10N evolution (${scResult.evolution})`,
+    );
+    assert.ok(
+      aimlResult.evolution > scResult.evolution,
+      `G06N evolution (${aimlResult.evolution}) should be > H10N evolution (${scResult.evolution})`,
+    );
 
     // Both certitude values should reflect maturity ordering
-    assert.ok(locoResult.certitude > scResult.certitude,
-      `B61C certitude (${locoResult.certitude}) should be > H10N certitude (${scResult.certitude})`);
-    assert.ok(aimlResult.certitude > scResult.certitude,
-      `G06N certitude (${aimlResult.certitude}) should be > H10N certitude (${scResult.certitude})`);
+    assert.ok(
+      locoResult.certitude > scResult.certitude,
+      `B61C certitude (${locoResult.certitude}) should be > H10N certitude (${scResult.certitude})`,
+    );
+    assert.ok(
+      aimlResult.certitude > scResult.certitude,
+      `G06N certitude (${aimlResult.certitude}) should be > H10N certitude (${scResult.certitude})`,
+    );
 
     // Both ubiquity values should reflect adoption ordering
-    assert.ok(locoResult.ubiquity > scResult.ubiquity,
-      `B61C ubiquity (${locoResult.ubiquity}) should be > H10N ubiquity (${scResult.ubiquity})`);
-    assert.ok(aimlResult.ubiquity > scResult.ubiquity,
-      `G06N ubiquity (${aimlResult.ubiquity}) should be > H10N ubiquity (${scResult.ubiquity})`);
+    assert.ok(
+      locoResult.ubiquity > scResult.ubiquity,
+      `B61C ubiquity (${locoResult.ubiquity}) should be > H10N ubiquity (${scResult.ubiquity})`,
+    );
+    assert.ok(
+      aimlResult.ubiquity > scResult.ubiquity,
+      `G06N ubiquity (${aimlResult.ubiquity}) should be > H10N ubiquity (${scResult.ubiquity})`,
+    );
   });
 
   await runTest('Commodity technologies have higher confidence than Genesis', async () => {
@@ -598,8 +721,10 @@ async function main() {
     const scResult = await scStrategy.evaluate({ name: 'Superconductor' });
 
     // More data → higher confidence (3000 patents vs 12)
-    assert.ok(locoResult.confidence > scResult.confidence,
-      `B61C confidence (${locoResult.confidence}) should be > H10N confidence (${scResult.confidence})`);
+    assert.ok(
+      locoResult.confidence > scResult.confidence,
+      `B61C confidence (${locoResult.confidence}) should be > H10N confidence (${scResult.confidence})`,
+    );
   });
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -608,55 +733,73 @@ async function main() {
 
   console.log('\n--- 6. Certitude/Ubiquity Coherence ---');
 
-  await runTest('B61C: certitude and ubiquity are both high (well-understood + widespread)', async () => {
-    const strategy = createStrategy('B61C', B61C_LOCOMOTIVE_DATA);
-    const result = await strategy.evaluate({ name: 'Locomotive Engine' });
+  await runTest(
+    'B61C: certitude and ubiquity are both high (well-understood + widespread)',
+    async () => {
+      const strategy = createStrategy('B61C', B61C_LOCOMOTIVE_DATA);
+      const result = await strategy.evaluate({ name: 'Locomotive Engine' });
 
-    assert.ok(result.certitude >= 0.6,
-      `B61C certitude ${result.certitude} should be >= 0.6 (well-understood tech)`);
-    assert.ok(result.ubiquity >= 0.8,
-      `B61C ubiquity ${result.ubiquity} should be >= 0.8 (globally widespread)`);
-  });
+      assert.ok(
+        result.certitude >= 0.6,
+        `B61C certitude ${result.certitude} should be >= 0.6 (well-understood tech)`,
+      );
+      assert.ok(
+        result.ubiquity >= 0.8,
+        `B61C ubiquity ${result.ubiquity} should be >= 0.8 (globally widespread)`,
+      );
+    },
+  );
 
   await runTest('G06N: certitude and ubiquity are both high', async () => {
     const strategy = createStrategy('G06N', G06N_AIML_DATA);
     const result = await strategy.evaluate({ name: 'Machine Learning' });
 
-    assert.ok(result.certitude >= 0.6,
-      `G06N certitude ${result.certitude} should be >= 0.6`);
-    assert.ok(result.ubiquity >= 0.8,
-      `G06N ubiquity ${result.ubiquity} should be >= 0.8`);
+    assert.ok(result.certitude >= 0.6, `G06N certitude ${result.certitude} should be >= 0.6`);
+    assert.ok(result.ubiquity >= 0.8, `G06N ubiquity ${result.ubiquity} should be >= 0.8`);
   });
 
   await runTest('H10N: certitude and ubiquity are both very low', async () => {
     const strategy = createStrategy('H10N', H10N_SUPERCONDUCTOR_DATA);
     const result = await strategy.evaluate({ name: 'Room-Temperature Superconductor' });
 
-    assert.ok(result.certitude <= 0.15,
-      `H10N certitude ${result.certitude} should be <= 0.15 (poorly understood)`);
-    assert.ok(result.ubiquity <= 0.15,
-      `H10N ubiquity ${result.ubiquity} should be <= 0.15 (not widespread)`);
+    assert.ok(
+      result.certitude <= 0.15,
+      `H10N certitude ${result.certitude} should be <= 0.15 (poorly understood)`,
+    );
+    assert.ok(
+      result.ubiquity <= 0.15,
+      `H10N ubiquity ${result.ubiquity} should be <= 0.15 (not widespread)`,
+    );
   });
 
-  await runTest('trace aggregated step matches result certitude/ubiquity for all three', async () => {
-    const cases = [
-      { cpc: 'B61C', data: B61C_LOCOMOTIVE_DATA, name: 'Locomotive' },
-      { cpc: 'G06N', data: G06N_AIML_DATA, name: 'AI/ML' },
-      { cpc: 'H10N', data: H10N_SUPERCONDUCTOR_DATA, name: 'Superconductor' },
-    ];
+  await runTest(
+    'trace aggregated step matches result certitude/ubiquity for all three',
+    async () => {
+      const cases = [
+        { cpc: 'B61C', data: B61C_LOCOMOTIVE_DATA, name: 'Locomotive' },
+        { cpc: 'G06N', data: G06N_AIML_DATA, name: 'AI/ML' },
+        { cpc: 'H10N', data: H10N_SUPERCONDUCTOR_DATA, name: 'Superconductor' },
+      ];
 
-    for (const { cpc, data, name } of cases) {
-      const strategy = createStrategy(cpc, data);
-      const result = await strategy.evaluate({ name });
-      const aggStep = result.trace.find(t => t.step === 'aggregated');
+      for (const { cpc, data, name } of cases) {
+        const strategy = createStrategy(cpc, data);
+        const result = await strategy.evaluate({ name });
+        const aggStep = result.trace.find((t) => t.step === 'aggregated');
 
-      assert.ok(aggStep, `${cpc} trace must contain aggregated step`);
-      assert.strictEqual(aggStep.certitude, result.certitude,
-        `${cpc}: trace certitude ${aggStep.certitude} !== result.certitude ${result.certitude}`);
-      assert.strictEqual(aggStep.ubiquity, result.ubiquity,
-        `${cpc}: trace ubiquity ${aggStep.ubiquity} !== result.ubiquity ${result.ubiquity}`);
-    }
-  });
+        assert.ok(aggStep, `${cpc} trace must contain aggregated step`);
+        assert.strictEqual(
+          aggStep.certitude,
+          result.certitude,
+          `${cpc}: trace certitude ${aggStep.certitude} !== result.certitude ${result.certitude}`,
+        );
+        assert.strictEqual(
+          aggStep.ubiquity,
+          result.ubiquity,
+          `${cpc}: trace ubiquity ${aggStep.ubiquity} !== result.ubiquity ${result.ubiquity}`,
+        );
+      }
+    },
+  );
 
   // ═════════════════════════════════════════════════════════════════════════
   // 7. CONFIDENCE MODEL CROSS-CHECK
@@ -674,38 +817,47 @@ async function main() {
     for (const { cpc, data, name } of cases) {
       const strategy = createStrategy(cpc, data);
       const result = await strategy.evaluate({ name });
-      const confStep = result.trace.find(t => t.step === 'confidence');
+      const confStep = result.trace.find((t) => t.step === 'confidence');
 
       assert.ok(confStep, `${cpc} trace must contain confidence step`);
-      assert.equal(typeof confStep.dataQuality, 'number',
-        `${cpc} confidence step missing dataQuality`);
-      assert.equal(typeof confStep.modelConfidence, 'number',
-        `${cpc} confidence step missing modelConfidence`);
-      assert.equal(typeof confStep.combined, 'number',
-        `${cpc} confidence step missing combined`);
+      assert.equal(
+        typeof confStep.dataQuality,
+        'number',
+        `${cpc} confidence step missing dataQuality`,
+      );
+      assert.equal(
+        typeof confStep.modelConfidence,
+        'number',
+        `${cpc} confidence step missing modelConfidence`,
+      );
+      assert.equal(typeof confStep.combined, 'number', `${cpc} confidence step missing combined`);
     }
   });
 
   await runTest('data quality scales with patent count across technologies', async () => {
     const cases = [
-      { cpc: 'H10N', data: H10N_SUPERCONDUCTOR_DATA, patents: 12 },   // low
-      { cpc: 'B61C', data: B61C_LOCOMOTIVE_DATA, patents: 3000 },      // high
-      { cpc: 'G06N', data: G06N_AIML_DATA, patents: 5000 },            // highest
+      { cpc: 'H10N', data: H10N_SUPERCONDUCTOR_DATA, patents: 12 }, // low
+      { cpc: 'B61C', data: B61C_LOCOMOTIVE_DATA, patents: 3000 }, // high
+      { cpc: 'G06N', data: G06N_AIML_DATA, patents: 5000 }, // highest
     ];
 
     const qualities = [];
     for (const { cpc, data } of cases) {
       const strategy = createStrategy(cpc, data);
       const result = await strategy.evaluate({ name: 'Test' });
-      const confStep = result.trace.find(t => t.step === 'confidence');
+      const confStep = result.trace.find((t) => t.step === 'confidence');
       qualities.push({ cpc, dq: confStep.dataQuality });
     }
 
     // Data quality should increase with patent count
-    assert.ok(qualities[0].dq < qualities[1].dq,
-      `H10N dataQuality (${qualities[0].dq}) should be < B61C (${qualities[1].dq})`);
-    assert.ok(qualities[1].dq <= qualities[2].dq,
-      `B61C dataQuality (${qualities[1].dq}) should be <= G06N (${qualities[2].dq})`);
+    assert.ok(
+      qualities[0].dq < qualities[1].dq,
+      `H10N dataQuality (${qualities[0].dq}) should be < B61C (${qualities[1].dq})`,
+    );
+    assert.ok(
+      qualities[1].dq <= qualities[2].dq,
+      `B61C dataQuality (${qualities[1].dq}) should be <= G06N (${qualities[2].dq})`,
+    );
   });
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -722,9 +874,11 @@ async function main() {
     const scResult = await scStrategy.evaluate({ name: 'Superconductor' });
 
     const delta = locoResult.evolution - scResult.evolution;
-    assert.ok(delta > 0.5,
+    assert.ok(
+      delta > 0.5,
       `Evolution separation between B61C (${locoResult.evolution}) and H10N (${scResult.evolution}) ` +
-      `should be > 0.5, got delta=${delta.toFixed(3)}`);
+        `should be > 0.5, got delta=${delta.toFixed(3)}`,
+    );
   });
 
   await runTest('Both Commodity technologies are in same phase band', async () => {
@@ -735,10 +889,14 @@ async function main() {
     const aimlResult = await aimlStrategy.evaluate({ name: 'AI/ML' });
 
     // Both should be in [0.70, 1.0] (Commodity)
-    assert.ok(locoResult.evolution >= 0.70 && locoResult.evolution <= 1.0,
-      `B61C evolution ${locoResult.evolution} should be in Commodity band [0.70, 1.0]`);
-    assert.ok(aimlResult.evolution >= 0.70 && aimlResult.evolution <= 1.0,
-      `G06N evolution ${aimlResult.evolution} should be in Commodity band [0.70, 1.0]`);
+    assert.ok(
+      locoResult.evolution >= 0.7 && locoResult.evolution <= 1.0,
+      `B61C evolution ${locoResult.evolution} should be in Commodity band [0.70, 1.0]`,
+    );
+    assert.ok(
+      aimlResult.evolution >= 0.7 && aimlResult.evolution <= 1.0,
+      `G06N evolution ${aimlResult.evolution} should be in Commodity band [0.70, 1.0]`,
+    );
   });
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -746,7 +904,9 @@ async function main() {
   // ═════════════════════════════════════════════════════════════════════════
 
   console.log(`\n${'='.repeat(60)}`);
-  console.log(`AC 13 Cross-Validation: ${passed} passed, ${failed} failed, ${passed + failed} total`);
+  console.log(
+    `AC 13 Cross-Validation: ${passed} passed, ${failed} failed, ${passed + failed} total`,
+  );
   console.log(`${'='.repeat(60)}`);
 
   if (failed > 0) {
@@ -761,7 +921,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('\n\u2717 AC 13 cross-validation tests CRASHED:', err);
   process.exit(1);
 });

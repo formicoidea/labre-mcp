@@ -37,11 +37,11 @@ export const COMPONENT_TYPE = {
  */
 export const COMBINATION_PARAMS = {
   /** Bonus added when both signals agree (on top of their average) */
-  AGREEMENT_BONUS: 0.10,
+  AGREEMENT_BONUS: 0.1,
   /** Maximum confidence after combination (prevents over-confidence) */
   MAX_CONFIDENCE: 0.98,
   /** Penalty applied when signals disagree (subtracted from winner) */
-  DISAGREEMENT_PENALTY: 0.10,
+  DISAGREEMENT_PENALTY: 0.1,
   /** Minimum confidence floor after disagreement penalty */
   DISAGREEMENT_FLOOR: 0.45,
   /** Weight given to LLM signal when both are present (web search gets 1 - this) */
@@ -49,7 +49,7 @@ export const COMBINATION_PARAMS = {
   /** Weight given to web search signal when both are present */
   WEB_SEARCH_WEIGHT: 0.55,
   /** Minimum confidence for a signal to be considered "usable" */
-  MIN_SIGNAL_CONFIDENCE: 0.10,
+  MIN_SIGNAL_CONFIDENCE: 0.1,
   /** Confidence degradation factor when a signal is missing/failed */
   MISSING_SIGNAL_DEGRADATION: 0.85,
 };
@@ -111,16 +111,18 @@ export function isSignalUsable(signal: VerificationSignal | null | undefined): b
   if (!signal) return false;
 
   // Status check: success or absent status field (backward compatibility)
-  const statusOk = !signal.status || signal.status === SIGNAL_STATUS.SUCCESS as 'success';
+  const statusOk = !signal.status || signal.status === (SIGNAL_STATUS.SUCCESS as 'success');
 
   // Classification must be a valid type
-  const classOk = signal.classification === COMPONENT_TYPE.SOLUTION ||
-                  signal.classification === COMPONENT_TYPE.CAPABILITY;
+  const classOk =
+    signal.classification === COMPONENT_TYPE.SOLUTION ||
+    signal.classification === COMPONENT_TYPE.CAPABILITY;
 
   // Confidence must be a positive number
-  const confOk = typeof signal.confidence === 'number' &&
-                 !Number.isNaN(signal.confidence) &&
-                 signal.confidence >= COMBINATION_PARAMS.MIN_SIGNAL_CONFIDENCE;
+  const confOk =
+    typeof signal.confidence === 'number' &&
+    !Number.isNaN(signal.confidence) &&
+    signal.confidence >= COMBINATION_PARAMS.MIN_SIGNAL_CONFIDENCE;
 
   return statusOk && classOk && confOk;
 }
@@ -133,7 +135,10 @@ export function isSignalUsable(signal: VerificationSignal | null | undefined): b
  * @param {string} defaultMethod - Method label to use if not provided
  * @returns {ClassificationSignal} Normalized signal (never null)
  */
-function normalizeSignal(signal: VerificationSignal | null | undefined, defaultMethod: string = 'unknown'): VerificationSignal {
+function normalizeSignal(
+  signal: VerificationSignal | null | undefined,
+  defaultMethod: string = 'unknown',
+): VerificationSignal {
   if (!signal) {
     return {
       classification: null as string | null,
@@ -146,11 +151,17 @@ function normalizeSignal(signal: VerificationSignal | null | undefined, defaultM
 
   return {
     classification: signal.classification || null,
-    confidence: typeof signal.confidence === 'number' && !Number.isNaN(signal.confidence)
-      ? signal.confidence : 0,
+    confidence:
+      typeof signal.confidence === 'number' && !Number.isNaN(signal.confidence)
+        ? signal.confidence
+        : 0,
     method: signal.method || defaultMethod,
     reasoning: signal.reasoning || '',
-    status: signal.status || (signal.classification ? SIGNAL_STATUS.SUCCESS as 'success' : SIGNAL_STATUS.SKIPPED as 'skipped'),
+    status:
+      signal.status ||
+      (signal.classification
+        ? (SIGNAL_STATUS.SUCCESS as 'success')
+        : (SIGNAL_STATUS.SKIPPED as 'skipped')),
     ...(signal.durationMs !== undefined && { durationMs: signal.durationMs }),
     ...(signal.raw !== undefined && { raw: signal.raw }),
     ...(signal.error !== undefined && { error: signal.error }),
@@ -192,7 +203,11 @@ function normalizeSignal(signal: VerificationSignal | null | undefined, defaultM
  * @returns {CombinedClassificationResult} Combined classification with confidence
  */
 // any: options bag carries many tunable knobs (weights, floors, bonuses, ...)
-export function combineSignals(llmSignal: VerificationSignal | null, webSearchSignal: VerificationSignal | null, options: any = {}): CombinedSignalResult {
+export function combineSignals(
+  llmSignal: VerificationSignal | null,
+  webSearchSignal: VerificationSignal | null,
+  options: any = {},
+): CombinedSignalResult {
   const params = {
     agreementBonus: options.agreementBonus ?? COMBINATION_PARAMS.AGREEMENT_BONUS,
     disagreementPenalty: options.disagreementPenalty ?? COMBINATION_PARAMS.DISAGREEMENT_PENALTY,
@@ -200,7 +215,7 @@ export function combineSignals(llmSignal: VerificationSignal | null, webSearchSi
     disagreementFloor: options.disagreementFloor ?? COMBINATION_PARAMS.DISAGREEMENT_FLOOR,
     llmWeight: options.llmWeight ?? COMBINATION_PARAMS.LLM_WEIGHT,
     webSearchWeight: options.webSearchWeight ?? COMBINATION_PARAMS.WEB_SEARCH_WEIGHT,
-    minVerified: options.minVerified ?? 0.70,
+    minVerified: options.minVerified ?? 0.7,
   };
 
   // Normalize inputs
@@ -210,10 +225,12 @@ export function combineSignals(llmSignal: VerificationSignal | null, webSearchSi
   const llmUsable = isSignalUsable(llm);
   const webUsable = isSignalUsable(web);
 
-  logDebug(TOOL,
+  logDebug(
+    TOOL,
     `Combining: LLM=${llm.classification}(${llm.confidence}, ${llm.status}), ` +
-    `Web=${web.classification}(${web.confidence}, ${web.status}) → ` +
-    `usable: llm=${llmUsable}, web=${webUsable}`);
+      `Web=${web.classification}(${web.confidence}, ${web.status}) → ` +
+      `usable: llm=${llmUsable}, web=${webUsable}`,
+  );
 
   // ── Case 3: Partial / Missing ───────────────────────────────────────────
   if (!llmUsable && !webUsable) {
@@ -237,12 +254,14 @@ export function combineSignals(llmSignal: VerificationSignal | null, webSearchSi
     const missing = llmUsable ? web : llm;
 
     const degradedConfidence = roundConfidence(
-      usable.confidence * COMBINATION_PARAMS.MISSING_SIGNAL_DEGRADATION
+      usable.confidence * COMBINATION_PARAMS.MISSING_SIGNAL_DEGRADATION,
     );
 
-    logDebug(TOOL,
+    logDebug(
+      TOOL,
       `Case: single-signal (${usable.method}) → ` +
-      `${usable.classification} conf=${degradedConfidence} (degraded from ${usable.confidence})`);
+        `${usable.classification} conf=${degradedConfidence} (degraded from ${usable.confidence})`,
+    );
 
     return buildCombinedResult({
       classification: usable.classification,
@@ -261,15 +280,14 @@ export function combineSignals(llmSignal: VerificationSignal | null, webSearchSi
   // ── Case 1: Agreement ─────────────────────────────────────────────────────
   if (llm.classification === web.classification) {
     const boosted = roundConfidence(
-      Math.min(
-        params.maxConfidence,
-        (llm.confidence + web.confidence) / 2 + params.agreementBonus
-      )
+      Math.min(params.maxConfidence, (llm.confidence + web.confidence) / 2 + params.agreementBonus),
     );
 
-    logDebug(TOOL,
+    logDebug(
+      TOOL,
       `Case: agreement (${llm.classification}) → boosted conf=${boosted} ` +
-      `(from avg=${((llm.confidence + web.confidence) / 2).toFixed(3)} + bonus=${params.agreementBonus})`);
+        `(from avg=${((llm.confidence + web.confidence) / 2).toFixed(3)} + bonus=${params.agreementBonus})`,
+    );
 
     return buildCombinedResult({
       classification: llm.classification,
@@ -303,19 +321,21 @@ export function combineSignals(llmSignal: VerificationSignal | null, webSearchSi
 
   // Extra penalty when confidences are close (within 0.10) — higher ambiguity
   const confGap = Math.abs(llm.confidence - web.confidence);
-  if (confGap < 0.10) {
+  if (confGap < 0.1) {
     penalty += 0.05;
   }
 
   const penalizedConfidence = roundConfidence(
-    Math.max(params.disagreementFloor, winner.confidence - penalty)
+    Math.max(params.disagreementFloor, winner.confidence - penalty),
   );
 
-  logDebug(TOOL,
+  logDebug(
+    TOOL,
     `Case: disagreement — LLM=${llm.classification}(${llm.confidence}), ` +
-    `Web=${web.classification}(${web.confidence}) → ` +
-    `winner=${winner.method}(weighted: llm=${llmWeighted.toFixed(3)}, web=${webWeighted.toFixed(3)}), ` +
-    `conf=${penalizedConfidence} (penalty=${penalty})`);
+      `Web=${web.classification}(${web.confidence}) → ` +
+      `winner=${winner.method}(weighted: llm=${llmWeighted.toFixed(3)}, web=${webWeighted.toFixed(3)}), ` +
+      `conf=${penalizedConfidence} (penalty=${penalty})`,
+  );
 
   return buildCombinedResult({
     classification: winner.classification,
@@ -350,13 +370,18 @@ export function combineSignals(llmSignal: VerificationSignal | null, webSearchSi
  * @returns {CombinedClassificationResult} Combined classification from all three signals
  */
 // any: options bag carries many tunable knobs (weights, floors, bonuses, ...)
-export function combineAllSignals(namingSignal: VerificationSignal | null, llmSignal: VerificationSignal | null, webSearchSignal: VerificationSignal | null, options: any = {}): CombinedSignalResult {
+export function combineAllSignals(
+  namingSignal: VerificationSignal | null,
+  llmSignal: VerificationSignal | null,
+  webSearchSignal: VerificationSignal | null,
+  options: any = {},
+): CombinedSignalResult {
   const params = {
     agreementBonus: options.agreementBonus ?? COMBINATION_PARAMS.AGREEMENT_BONUS,
     maxConfidence: options.maxConfidence ?? COMBINATION_PARAMS.MAX_CONFIDENCE,
     disagreementPenalty: options.disagreementPenalty ?? COMBINATION_PARAMS.DISAGREEMENT_PENALTY,
     disagreementFloor: options.disagreementFloor ?? COMBINATION_PARAMS.DISAGREEMENT_FLOOR,
-    minVerified: options.minVerified ?? 0.70,
+    minVerified: options.minVerified ?? 0.7,
   };
 
   // Step 1: Combine LLM + web search
@@ -374,7 +399,7 @@ export function combineAllSignals(namingSignal: VerificationSignal | null, llmSi
   if (dualResult.mergeCase === 'no-signal') {
     // Dual verification produced nothing — return naming with degradation
     const degradedConfidence = roundConfidence(
-      naming.confidence * COMBINATION_PARAMS.MISSING_SIGNAL_DEGRADATION
+      naming.confidence * COMBINATION_PARAMS.MISSING_SIGNAL_DEGRADATION,
     );
     return buildCombinedResult({
       classification: naming.classification,
@@ -394,8 +419,8 @@ export function combineAllSignals(namingSignal: VerificationSignal | null, llmSi
     const boosted = roundConfidence(
       Math.min(
         params.maxConfidence,
-        (naming.confidence + dualResult.confidence) / 2 + params.agreementBonus
-      )
+        (naming.confidence + dualResult.confidence) / 2 + params.agreementBonus,
+      ),
     );
 
     return buildCombinedResult({
@@ -412,7 +437,7 @@ export function combineAllSignals(namingSignal: VerificationSignal | null, llmSi
 
   // Naming disagrees with dual result → trust dual (it's multi-signal) but penalize
   const penalized = roundConfidence(
-    Math.max(params.disagreementFloor, dualResult.confidence - params.disagreementPenalty)
+    Math.max(params.disagreementFloor, dualResult.confidence - params.disagreementPenalty),
   );
 
   return buildCombinedResult({
@@ -437,10 +462,10 @@ export function combineAllSignals(namingSignal: VerificationSignal | null, llmSi
  */
 function buildNoSignalReasoning(llm: VerificationSignal, web: VerificationSignal): string {
   const parts = [];
-  if (llm.status && llm.status !== SIGNAL_STATUS.SKIPPED as 'skipped') {
+  if (llm.status && llm.status !== (SIGNAL_STATUS.SKIPPED as 'skipped')) {
     parts.push(`LLM: ${llm.reasoning || llm.status}`);
   }
-  if (web.status && web.status !== SIGNAL_STATUS.SKIPPED as 'skipped') {
+  if (web.status && web.status !== (SIGNAL_STATUS.SKIPPED as 'skipped')) {
     parts.push(`Web search: ${web.reasoning || web.status}`);
   }
   if (parts.length === 0) {
@@ -468,12 +493,17 @@ function buildAgreementReasoning(llm: VerificationSignal, web: VerificationSigna
  * @param {number} confGap
  * @returns {string}
  */
-function buildDisagreementReasoning(winner: VerificationSignal, loser: VerificationSignal, confGap: number): string {
-  const ambiguityNote = confGap < 0.10
-    ? ' — signals are close in confidence, classification is ambiguous'
-    : '';
-  return `${winner.method} overrides ${loser.method}: ${winner.reasoning || winner.classification} ` +
-    `(${loser.method} said: ${loser.classification}${loser.reasoning ? `, ${loser.reasoning}` : ''})${ambiguityNote}`;
+function buildDisagreementReasoning(
+  winner: VerificationSignal,
+  loser: VerificationSignal,
+  confGap: number,
+): string {
+  const ambiguityNote =
+    confGap < 0.1 ? ' — signals are close in confidence, classification is ambiguous' : '';
+  return (
+    `${winner.method} overrides ${loser.method}: ${winner.reasoning || winner.classification} ` +
+    `(${loser.method} said: ${loser.classification}${loser.reasoning ? `, ${loser.reasoning}` : ''})${ambiguityNote}`
+  );
 }
 
 // ─── Result Builder ──────────────────────────────────────────────────────────
@@ -484,8 +514,15 @@ function buildDisagreementReasoning(winner: VerificationSignal, loser: Verificat
  * @param {Object} params
  * @returns {CombinedClassificationResult}
  */
-function buildCombinedResult(params: { classification: string | null; confidence: number; method: string; reasoning: string; [key: string]: unknown }): CombinedSignalResult {
-  const { classification, confidence, method, reasoning, mergeCase, minVerified, llm, web } = params;
+function buildCombinedResult(params: {
+  classification: string | null;
+  confidence: number;
+  method: string;
+  reasoning: string;
+  [key: string]: unknown;
+}): CombinedSignalResult {
+  const { classification, confidence, method, reasoning, mergeCase, minVerified, llm, web } =
+    params;
 
   return {
     classification,

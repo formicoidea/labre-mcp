@@ -20,27 +20,41 @@ console.log('AC 3: Classification gate — Air (atmospheric oxygen for crops)\n'
 
 const airResult = classifyComponent('Air', 'Athomospheric oxygen available to grow crops');
 
-assert(airResult.space === 'social_good',
-  `Air classified as "${airResult.space}" — expected "social_good"`);
+assert(
+  airResult.space === 'social_good',
+  `Air classified as "${airResult.space}" — expected "social_good"`,
+);
 
-assert(airResult.requiresReQuestion === true,
-  `Air requiresReQuestion is ${airResult.requiresReQuestion} — expected true`);
+assert(
+  airResult.requiresReQuestion === true,
+  `Air requiresReQuestion is ${airResult.requiresReQuestion} — expected true`,
+);
 
-assert(typeof airResult.reason === 'string' && airResult.reason.length > 0,
-  `Air has a non-empty reason`);
+assert(
+  typeof airResult.reason === 'string' && airResult.reason.length > 0,
+  `Air has a non-empty reason`,
+);
 
 // ── Re-questioning triggered ────────────────────────────────────────────────
 
 const questions = buildReQuestions(airResult, 'Air');
 
-assert(Array.isArray(questions) && questions.length > 0,
-  `Re-questioning produces ${questions.length} follow-up question(s)`);
+assert(
+  Array.isArray(questions) && questions.length > 0,
+  `Re-questioning produces ${questions.length} follow-up question(s)`,
+);
 
-assert(questions.some(q => q.includes('social good')),
-  `At least one question mentions "social good"`);
+assert(
+  questions.some((q) => q.includes('social good')),
+  `At least one question mentions "social good"`,
+);
 
-assert(questions.some(q => q.includes('commodified') || q.includes('industrialized') || q.includes('economic')),
-  `At least one question suggests re-framing toward economic context`);
+assert(
+  questions.some(
+    (q) => q.includes('commodified') || q.includes('industrialized') || q.includes('economic'),
+  ),
+  `At least one question suggests re-framing toward economic context`,
+);
 
 // ── Verify economic components are NOT caught by the gate ───────────────────
 
@@ -57,10 +71,14 @@ const economicComponents = [
 
 for (const comp of economicComponents) {
   const result = classifyComponent(comp.name, comp.context);
-  assert(result.space === 'economic',
-    `${comp.name} classified as "${result.space}" — expected "economic"`);
-  assert(result.requiresReQuestion === false,
-    `${comp.name} requiresReQuestion is ${result.requiresReQuestion} — expected false`);
+  assert(
+    result.space === 'economic',
+    `${comp.name} classified as "${result.space}" — expected "economic"`,
+  );
+  assert(
+    result.requiresReQuestion === false,
+    `${comp.name} requiresReQuestion is ${result.requiresReQuestion} — expected false`,
+  );
 }
 
 // ── Summary ─────────────────────────────────────────────────────────────────

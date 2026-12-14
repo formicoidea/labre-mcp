@@ -9,10 +9,19 @@ const ctx = {} as RequestContext;
 const map = WardleyMapSchema.parse({
   title: 'Tea shop',
   components: [
-    { id: 'user', label: { name: 'User', position: { dx: -100, dy: 0 } }, type: 'anchor',
-      position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.05 } } },
-    { id: 'pay', label: { name: 'Pay', position: { dx: 20, dy: 25 } }, type: 'component', subtype: 'functional',
-      position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.8 } } },
+    {
+      id: 'user',
+      label: { name: 'User', position: { dx: -100, dy: 0 } },
+      type: 'anchor',
+      position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.05 } },
+    },
+    {
+      id: 'pay',
+      label: { name: 'Pay', position: { dx: 20, dy: 25 } },
+      type: 'component',
+      subtype: 'functional',
+      position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.8 } },
+    },
   ],
   relations: [{ id: 'r1', consumer: 'user', supplier: 'pay' }],
 });

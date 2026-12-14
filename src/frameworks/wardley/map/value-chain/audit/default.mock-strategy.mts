@@ -5,10 +5,7 @@
 // shapes declared here are the I/O contract a future real strategy must
 // honour when it replaces this mock.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 
 const METHOD_ID = 'wardley:map:value-chain:audit:default';
@@ -26,8 +23,13 @@ export interface WardleyMapValueChainAuditDefaultResult {
   [key: string]: unknown;
 }
 
-export class MockWardleyMapValueChainAuditDefaultStrategy extends CoreBaseStrategy<WardleyMapValueChainAuditDefaultInput, WardleyMapValueChainAuditDefaultResult> {
-  static get method(): string { return METHOD_ID; }
+export class MockWardleyMapValueChainAuditDefaultStrategy extends CoreBaseStrategy<
+  WardleyMapValueChainAuditDefaultInput,
+  WardleyMapValueChainAuditDefaultResult
+> {
+  static get method(): string {
+    return METHOD_ID;
+  }
 
   async evaluate(
     _input: WardleyMapValueChainAuditDefaultInput,
@@ -35,10 +37,10 @@ export class MockWardleyMapValueChainAuditDefaultStrategy extends CoreBaseStrate
   ): Promise<StrategyResult<WardleyMapValueChainAuditDefaultResult>> {
     const capturedAt = new Date().toISOString();
     return {
-      signals:   [{ name: 'mock', value: true, source: 'computed', capturedAt }],
+      signals: [{ name: 'mock', value: true, source: 'computed', capturedAt }],
       reasoning: [],
-      insights:  [{ text: `mock strategy for ${METHOD_ID}`, by: METHOD_ID, type: 'other' }],
-      result:    { mock: true, methodId: METHOD_ID },
+      insights: [{ text: `mock strategy for ${METHOD_ID}`, by: METHOD_ID, type: 'other' }],
+      result: { mock: true, methodId: METHOD_ID },
     };
   }
 }

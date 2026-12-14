@@ -5,10 +5,7 @@
 // shapes declared here are the I/O contract a future real strategy must
 // honour when it replaces this mock.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 
 const METHOD_ID = 'render:wardley-map:owm:config:dsl';
@@ -26,8 +23,13 @@ export interface RenderWardleyMapOwmConfigDslResult {
   [key: string]: unknown;
 }
 
-export class MockRenderWardleyMapOwmConfigDslStrategy extends CoreBaseStrategy<RenderWardleyMapOwmConfigDslInput, RenderWardleyMapOwmConfigDslResult> {
-  static get method(): string { return METHOD_ID; }
+export class MockRenderWardleyMapOwmConfigDslStrategy extends CoreBaseStrategy<
+  RenderWardleyMapOwmConfigDslInput,
+  RenderWardleyMapOwmConfigDslResult
+> {
+  static get method(): string {
+    return METHOD_ID;
+  }
 
   async evaluate(
     _input: RenderWardleyMapOwmConfigDslInput,
@@ -35,10 +37,10 @@ export class MockRenderWardleyMapOwmConfigDslStrategy extends CoreBaseStrategy<R
   ): Promise<StrategyResult<RenderWardleyMapOwmConfigDslResult>> {
     const capturedAt = new Date().toISOString();
     return {
-      signals:   [{ name: 'mock', value: true, source: 'computed', capturedAt }],
+      signals: [{ name: 'mock', value: true, source: 'computed', capturedAt }],
       reasoning: [],
-      insights:  [{ text: `mock strategy for ${METHOD_ID}`, by: METHOD_ID, type: 'other' }],
-      result:    { mock: true, methodId: METHOD_ID },
+      insights: [{ text: `mock strategy for ${METHOD_ID}`, by: METHOD_ID, type: 'other' }],
+      result: { mock: true, methodId: METHOD_ID },
     };
   }
 }

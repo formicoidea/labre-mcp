@@ -29,7 +29,9 @@ export class BaseChainWriteStrategy {
    * Disabled flag. Return falsy to enable (default), or `{ reason: string }`
    * to disable. The registry filters disabled strategies out of loadStrategies().
    */
-  static get disabled(): boolean | { reason: string } { return false; }
+  static get disabled(): boolean | { reason: string } {
+    return false;
+  }
 
   /**
    * Invent a value chain from the provided context.

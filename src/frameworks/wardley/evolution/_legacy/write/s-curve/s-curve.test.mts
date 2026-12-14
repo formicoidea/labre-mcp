@@ -48,8 +48,8 @@ describe('s-curve — sigmoid primitives', () => {
 
 describe('s-curve — zone classification', () => {
   it('Point A (c=0.28, u=0.50) is extra-competitive-market', () => {
-    assert.equal(classifyZone(0.28, 0.50), 'extra-competitive-market');
-    assert.equal(isInBand(0.28, 0.50), false);
+    assert.equal(classifyZone(0.28, 0.5), 'extra-competitive-market');
+    assert.equal(isInBand(0.28, 0.5), false);
   });
 
   it('Point B (c=0.63, u=0.74) is competitive', () => {
@@ -67,7 +67,13 @@ describe('s-curve — zone classification', () => {
 
 describe('s-curve — projectOnCurve', () => {
   it('returns evolution in [0, 1]', () => {
-    for (const [c, u] of [[0, 0], [0.5, 0.5], [1, 1], [0.28, 0.5], [0.63, 0.74]]) {
+    for (const [c, u] of [
+      [0, 0],
+      [0.5, 0.5],
+      [1, 1],
+      [0.28, 0.5],
+      [0.63, 0.74],
+    ]) {
       const { evolution, distToCenter } = projectOnCurve(c as number, u as number);
       assert.ok(evolution >= 0 && evolution <= 1, `evolution out of range: ${evolution}`);
       assert.ok(distToCenter >= 0, `distance must be non-negative: ${distToCenter}`);

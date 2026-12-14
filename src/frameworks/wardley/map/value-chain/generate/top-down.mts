@@ -54,10 +54,7 @@ function readNlCommand(map: WardleyMap): string {
   return parts.join('\n\n');
 }
 
-export class WardleyMapValueChainGenerateTopDownStrategy extends BaseStrategy<
-  unknown,
-  WardleyMap
-> {
+export class WardleyMapValueChainGenerateTopDownStrategy extends BaseStrategy<unknown, WardleyMap> {
   private readonly _llmCall: LLMCall | null;
 
   constructor(options: { llmCall?: LLMCall } = {}) {
@@ -69,10 +66,7 @@ export class WardleyMapValueChainGenerateTopDownStrategy extends BaseStrategy<
     return METHOD_ID;
   }
 
-  async evaluate(
-    input: unknown,
-    _context: RequestContext,
-  ): Promise<StrategyResult<WardleyMap>> {
+  async evaluate(input: unknown, _context: RequestContext): Promise<StrategyResult<WardleyMap>> {
     const capturedAt = new Date().toISOString();
 
     // Degradation-first: an upstream mock may hand us a non-canonical object.
@@ -107,7 +101,10 @@ export class WardleyMapValueChainGenerateTopDownStrategy extends BaseStrategy<
     // then bake in the value-chain view (X axis hidden). The view is attached in
     // INPUT shape (not re-parsed) so it survives the layout steps unchanged; the
     // render command resolves it once.
-    const map = { ...fromPositionedValueChain(withX.chain), renderConfig: VALUE_CHAIN_VIEW } as unknown as WardleyMap;
+    const map = {
+      ...fromPositionedValueChain(withX.chain),
+      renderConfig: VALUE_CHAIN_VIEW,
+    } as unknown as WardleyMap;
 
     const anchor = raw.components.find((c) => c.role === 'anchor');
     return {
@@ -118,7 +115,13 @@ export class WardleyMapValueChainGenerateTopDownStrategy extends BaseStrategy<
       ],
       reasoning: [],
       insights: anchor
-        ? [{ text: `Value chain anchored on "${anchor.name}" (${map.components.length} components)`, by: METHOD_ID, type: 'other' }]
+        ? [
+            {
+              text: `Value chain anchored on "${anchor.name}" (${map.components.length} components)`,
+              by: METHOD_ID,
+              type: 'other',
+            },
+          ]
         : [],
       result: map,
     };

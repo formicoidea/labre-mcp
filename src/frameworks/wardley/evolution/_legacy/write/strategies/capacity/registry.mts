@@ -37,7 +37,7 @@ export async function loadStrategies(): Promise<Map<string, StrategyCtor>> {
 
   const entries = await readdir(__dirname);
   const strategyFiles = entries.filter(
-    f =>
+    (f) =>
       (f.endsWith('-strategy.mjs') || f.endsWith('-strategy.mts')) &&
       f !== 'base-strategy.mjs' &&
       f !== 'base-strategy.mts',
@@ -47,7 +47,7 @@ export async function loadStrategies(): Promise<Map<string, StrategyCtor>> {
 
   for (const file of strategyFiles) {
     const fullPath = join(__dirname, file);
-    const mod = await import(pathToFileURL(fullPath).href) as Record<string, unknown>;
+    const mod = (await import(pathToFileURL(fullPath).href)) as Record<string, unknown>;
 
     // Find the exported class that extends BaseStrategy
     for (const exportName of Object.keys(mod)) {
@@ -61,9 +61,7 @@ export async function loadStrategies(): Promise<Map<string, StrategyCtor>> {
         const Cls = candidate as unknown as StrategyCtor;
         const method = Cls.method;
         if (strategies.has(method)) {
-          throw new Error(
-            `Duplicate strategy method "${method}" in ${file} — already registered`,
-          );
+          throw new Error(`Duplicate strategy method "${method}" in ${file} — already registered`);
         }
         strategies.set(method, Cls);
       }

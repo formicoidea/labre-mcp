@@ -80,22 +80,27 @@
     }
   },
   "scripts": {
-    "mcp": "tsx --conditions labre-mcp-dev src/core/transport/labre-daemon.mts",
+    "mcp": "node --import vite-plus/register --conditions labre-mcp-dev src/core/transport/labre-daemon.mts",
     "mcp:prod": "node dist/core/transport/labre-daemon.mjs",
-    "mcp:stdio": "tsx --conditions labre-mcp-dev src/core/transport/labre-stdio.mts",
+    "mcp:stdio": "node --import vite-plus/register --conditions labre-mcp-dev src/core/transport/labre-stdio.mts",
     "mcp:stdio:prod": "node dist/core/transport/labre-stdio.mjs",
     "build": "tsc",
-    "dev": "tsx --conditions labre-mcp-dev src/core/transport/labre-daemon.mts",
-    "typecheck": "tsc --noEmit && npm run typecheck:scripts",
+    "dev": "node --import vite-plus/register --conditions labre-mcp-dev src/core/transport/labre-daemon.mts",
+    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/src.tsbuildinfo && tsc -p tsconfig.scripts.json",
     "typecheck:scripts": "tsc -p tsconfig.scripts.json",
-    "schemas": "tsx --conditions labre-mcp-dev scripts/export-schemas.mts",
-    "dataset": "tsx --conditions labre-mcp-dev scripts/build-dataset.mts",
-    "test": "tsx --conditions labre-mcp-dev --test \"src/**/*.test.mts\"",
-    "ci:local": "node -e \"require('fs').existsSync('llm.config.json')||require('fs').copyFileSync('llm.config.example.json','llm.config.json')\" && pnpm run typecheck && pnpm test",
-    "ci:local:fast": "node -e \"require('fs').existsSync('llm.config.json')||require('fs').copyFileSync('llm.config.example.json','llm.config.json')\" && pnpm run typecheck",
-    "prepublishOnly": "npm run typecheck && npm run build",
+    "schemas": "node --import vite-plus/register --conditions labre-mcp-dev scripts/export-schemas.mts",
+    "dataset": "node --import vite-plus/register --conditions labre-mcp-dev scripts/build-dataset.mts",
+    "test": "node --import vite-plus/register --conditions labre-mcp-dev --test \"src/**/*.test.mts\" && vp test run",
+    "ci:local": "node -e \"require('fs').existsSync('llm.config.json')||require('fs').copyFileSync('llm.config.example.json','llm.config.json')\" && vp fmt --check && vp run lint && vp run typecheck && vp run build && pnpm test",
+    "ci:local:fast": "node -e \"require('fs').existsSync('llm.config.json')||require('fs').copyFileSync('llm.config.example.json','llm.config.json')\" && vp fmt --check && vp run lint && vp run typecheck",
+    "prepublishOnly": "pnpm typecheck && pnpm build",
     "ci:version": "npm version patch -m \"release: v%s\"",
-    "ci:publish": "npm publish"
+    "ci:publish": "npm publish",
+    "test:scripts": "vp test run",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "lint": "vp lint --max-warnings 63",
+    "check": "vp check"
   },
   "keywords": [
     "mcp",
@@ -108,7 +113,7 @@
   ],
   "author": "Mathieu Jolly <mathieujolly01@gmail.com>",
   "license": "ISC",
-  "packageManager": "pnpm@10.21.0",
+  "packageManager": "pnpm@10.34.10",
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.2.141",
     "@formicoidea/wardley-map-renderer": "^1.0.0-beta.0",
@@ -127,13 +132,8 @@
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "@types/lodash.merge": "^4.6.9",
-    "@types/node": "^25.6.0",
-    "tsx": "^4.21.0",
-    "typescript": "^6.0.2"
-  },
-  "pnpm": {
-    "overrides": {
-      "@github/copilot-sdk@0.2.2>@github/copilot": "1.0.63"
-    }
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2",
+    "vite-plus": "1.10.0"
   }
 }

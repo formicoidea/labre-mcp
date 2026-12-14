@@ -86,10 +86,7 @@ export class WardleyMapValueChainOrganizedYPositionDefaultStrategy extends BaseS
     return METHOD_ID;
   }
 
-  async evaluate(
-    input: unknown,
-    _context: RequestContext,
-  ): Promise<StrategyResult<WardleyMap>> {
+  async evaluate(input: unknown, _context: RequestContext): Promise<StrategyResult<WardleyMap>> {
     const capturedAt = new Date().toISOString();
 
     // Preserve the upstream view config (input shape) untouched across this step.
@@ -100,7 +97,11 @@ export class WardleyMapValueChainOrganizedYPositionDefaultStrategy extends BaseS
         signals: [{ name: 'input-valid', value: false, source: 'computed', capturedAt }],
         reasoning: [],
         insights: [
-          { text: 'cannot organise layout: input is not a canonical WardleyMap', by: METHOD_ID, type: 'other' },
+          {
+            text: 'cannot organise layout: input is not a canonical WardleyMap',
+            by: METHOD_ID,
+            type: 'other',
+          },
         ],
         result: WardleyMapSchema.parse({ title: 'Untitled map', components: [], relations: [] }),
       };
@@ -142,12 +143,18 @@ export class WardleyMapValueChainOrganizedYPositionDefaultStrategy extends BaseS
       const bary = new Map<string, number | null>();
       for (const id of ids) {
         const placed = (parents.get(id) ?? []).filter((p) => xById.has(p));
-        bary.set(id, placed.length ? placed.reduce((s, p) => s + xById.get(p)!, 0) / placed.length : null);
+        bary.set(
+          id,
+          placed.length ? placed.reduce((s, p) => s + xById.get(p)!, 0) / placed.length : null,
+        );
       }
       // Order under the parents; sources keep their incoming X order (used for
       // ORDER only — the position is rank-based below, so it stays stable).
-      ids.sort((a, b) =>
-        (bary.get(a) ?? ownX.get(a)!) - (bary.get(b) ?? ownX.get(b)!) || ownX.get(a)! - ownX.get(b)!);
+      ids.sort(
+        (a, b) =>
+          (bary.get(a) ?? ownX.get(a)!) - (bary.get(b) ?? ownX.get(b)!) ||
+          ownX.get(a)! - ownX.get(b)!,
+      );
       const n = ids.length;
       ids.forEach((id, i) => {
         const even = n === 1 ? (X_LEFT + X_RIGHT) / 2 : X_LEFT + (i * (X_RIGHT - X_LEFT)) / (n - 1);
@@ -188,7 +195,11 @@ export class WardleyMapValueChainOrganizedYPositionDefaultStrategy extends BaseS
       ],
       reasoning: [],
       insights: [
-        { text: `Layout organised into ${maxDepth + 1} value-chain bands (depth layering, within-band X de-collision)`, by: METHOD_ID, type: 'other' },
+        {
+          text: `Layout organised into ${maxDepth + 1} value-chain bands (depth layering, within-band X de-collision)`,
+          by: METHOD_ID,
+          type: 'other',
+        },
       ],
       result,
     };

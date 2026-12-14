@@ -42,7 +42,9 @@ describe('CommandCallSchema', () => {
 describe('CommandResultSchema', () => {
   const envelope = {
     context: {},
-    signals: [{ name: 'certitude', value: 0.9, source: 'user-input', capturedAt: '2026-01-01T00:00:00Z' }],
+    signals: [
+      { name: 'certitude', value: 0.9, source: 'user-input', capturedAt: '2026-01-01T00:00:00Z' },
+    ],
     reasoning: [],
     insights: [{ text: 'ok', by: 'render:wardley-map:owm:parse:dsl', type: 'other' }],
     trace: [
@@ -67,7 +69,11 @@ describe('CommandResultSchema', () => {
       status: 'ok',
       output: { result: { components: [] }, signals: [], reasoning: [], insights: [] },
       envelope,
-      metadata: { recipeRunId: 'abc', artifactPath: null, strategyUsed: 'render:wardley-map:owm:parse:dsl' },
+      metadata: {
+        recipeRunId: 'abc',
+        artifactPath: null,
+        strategyUsed: 'render:wardley-map:owm:parse:dsl',
+      },
     });
     assert.ok(r.success);
   });

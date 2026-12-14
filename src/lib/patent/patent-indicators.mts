@@ -33,17 +33,17 @@ import type {
 // ─── Default indicator configurations ───────────────────────────────────────────
 
 export const CERTITUDE_INDICATORS: IndicatorConfig[] = [
-  { key: 'convergenceHHI',      weight: 0.30, enabled: true },
-  { key: 'stabiliteTaxonomique', weight: 0.20, enabled: true },
-  { key: 'densiteCitation',      weight: 0.25, enabled: true },
+  { key: 'convergenceHHI', weight: 0.3, enabled: true },
+  { key: 'stabiliteTaxonomique', weight: 0.2, enabled: true },
+  { key: 'densiteCitation', weight: 0.25, enabled: true },
   { key: 'retrecissementClaims', weight: 0.25, enabled: true },
 ];
 
 export const UBIQUITE_INDICATORS: IndicatorConfig[] = [
-  { key: 'diversiteAssignees',    weight: 0.30, enabled: true },
-  { key: 'couvertureGeo',         weight: 0.25, enabled: true },
-  { key: 'diffusionSectorielle',  weight: 0.25, enabled: true },
-  { key: 'ratioExpires',          weight: 0.20, enabled: true },
+  { key: 'diversiteAssignees', weight: 0.3, enabled: true },
+  { key: 'couvertureGeo', weight: 0.25, enabled: true },
+  { key: 'diffusionSectorielle', weight: 0.25, enabled: true },
+  { key: 'ratioExpires', weight: 0.2, enabled: true },
 ];
 
 // ─── Helper: clamp to [0, 1] ───────────────────────────────────────────────────
@@ -123,7 +123,7 @@ export function stabiliteTaxonomique(yearlyClassifications: YearlyClassification
     if (prev.size === 0 && curr.size === 0) continue;
 
     // Jaccard similarity = |intersection| / |union|
-    const intersection = new Set([...prev].filter(c => curr.has(c)));
+    const intersection = new Set([...prev].filter((c) => curr.has(c)));
     const union = new Set([...prev, ...curr]);
 
     const jaccard = union.size > 0 ? intersection.size / union.size : 0;
@@ -182,8 +182,8 @@ export function retrecissementClaims(claimsTimeline: ClaimsTimelineEntry[]): num
 
   // Linear regression: slope of avgIndependentClaims over time
   const n = sorted.length;
-  const years = sorted.map(d => d.year);
-  const claims = sorted.map(d => d.avgIndependentClaims);
+  const years = sorted.map((d) => d.year);
+  const claims = sorted.map((d) => d.avgIndependentClaims);
 
   const meanYear = years.reduce((s, y) => s + y, 0) / n;
   const meanClaims = claims.reduce((s, c) => s + c, 0) / n;
@@ -330,8 +330,11 @@ export function ratioExpires(expirationData: ExpirationData): number {
  *   Indicator definitions with weights and enabled flags.
  * @returns {{ value: number, breakdown: Array<{key: string, score: number, weight: number, weightNormalized: number}>, enabledCount: number }}
  */
-export function weightedMean(scores: Record<string, number>, indicatorConfig: IndicatorConfig[]): WeightedAggregateResult {
-  const enabled = indicatorConfig.filter(ind => ind.enabled !== false);
+export function weightedMean(
+  scores: Record<string, number>,
+  indicatorConfig: IndicatorConfig[],
+): WeightedAggregateResult {
+  const enabled = indicatorConfig.filter((ind) => ind.enabled !== false);
 
   if (enabled.length === 0) {
     return { value: 0, breakdown: [], enabledCount: 0 };
@@ -376,7 +379,10 @@ export function weightedMean(scores: Record<string, number>, indicatorConfig: In
  *   Optional custom indicator config (for toggling/reweighting). Defaults to CERTITUDE_INDICATORS.
  * @returns {{ value: number, breakdown: Array, enabledCount: number }}
  */
-export function aggregateCertitude(scores: Record<string, number>, config: IndicatorConfig[] = CERTITUDE_INDICATORS): WeightedAggregateResult {
+export function aggregateCertitude(
+  scores: Record<string, number>,
+  config: IndicatorConfig[] = CERTITUDE_INDICATORS,
+): WeightedAggregateResult {
   return weightedMean(scores, config);
 }
 
@@ -394,7 +400,10 @@ export function aggregateCertitude(scores: Record<string, number>, config: Indic
  *   Optional custom indicator config (for toggling/reweighting). Defaults to UBIQUITE_INDICATORS.
  * @returns {{ value: number, breakdown: Array, enabledCount: number }}
  */
-export function aggregateUbiquite(scores: Record<string, number>, config: IndicatorConfig[] = UBIQUITE_INDICATORS): WeightedAggregateResult {
+export function aggregateUbiquite(
+  scores: Record<string, number>,
+  config: IndicatorConfig[] = UBIQUITE_INDICATORS,
+): WeightedAggregateResult {
   return weightedMean(scores, config);
 }
 
@@ -415,11 +424,11 @@ export function aggregateUbiquite(scores: Record<string, number>, config: Indica
  * @param {Array} [options.ubiquiteConfig] - Custom ubiquité indicator config
  * @returns {{ certitude: {value, breakdown, enabledCount}, ubiquite: {value, breakdown, enabledCount}, scores: Object }}
  */
-export function computeAllIndicators(patentData: PatentData, options: { certitudeConfig?: IndicatorConfig[]; ubiquiteConfig?: IndicatorConfig[] } = {}): IndicatorResults {
-  const {
-    certitudeConfig = CERTITUDE_INDICATORS,
-    ubiquiteConfig = UBIQUITE_INDICATORS,
-  } = options;
+export function computeAllIndicators(
+  patentData: PatentData,
+  options: { certitudeConfig?: IndicatorConfig[]; ubiquiteConfig?: IndicatorConfig[] } = {},
+): IndicatorResults {
+  const { certitudeConfig = CERTITUDE_INDICATORS, ubiquiteConfig = UBIQUITE_INDICATORS } = options;
 
   // Compute all 8 individual scores
   const scores = {

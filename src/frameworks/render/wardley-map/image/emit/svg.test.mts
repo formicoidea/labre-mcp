@@ -4,13 +4,28 @@ import { RenderWardleyMapImageEmitSvgStrategy } from './svg.mjs';
 import { WardleyMapSchema } from '#schemas/wardley-map.schema.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 
-const ctx: RequestContext = { projectId: 'p', projectRoot: '/tmp/p', sessionId: 's', domain: 'render' };
+const ctx: RequestContext = {
+  projectId: 'p',
+  projectRoot: '/tmp/p',
+  sessionId: 's',
+  domain: 'render',
+};
 
 const map = WardleyMapSchema.parse({
   title: 'Online payments',
   components: [
-    { id: 'customer', label: { name: 'Customer' }, type: 'anchor', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.95 } } },
-    { id: 'checkout', label: { name: 'Checkout' }, type: 'component', position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.8 } } },
+    {
+      id: 'customer',
+      label: { name: 'Customer' },
+      type: 'anchor',
+      position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.95 } },
+    },
+    {
+      id: 'checkout',
+      label: { name: 'Checkout' },
+      type: 'component',
+      position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.8 } },
+    },
   ],
   relations: [{ id: 'r1', consumer: 'customer', supplier: 'checkout' }],
 });
@@ -46,10 +61,28 @@ describe('render:wardley-map:image:emit:svg (real, renderer package)', () => {
       title: 'Lossy',
       components: [
         // Two symbol-less subtypes → ONE taxonomy insight with an occurrence count.
-        { id: 'a', label: { name: 'A' }, type: 'component', subtype: 'userNeed', position: { evolution: { scalar: 0.2 }, visibility: { scalar: 0.2 } } },
-        { id: 'b', label: { name: 'B' }, type: 'component', subtype: 'functional', nature: 'practice', position: { evolution: { scalar: 0.4 }, visibility: { scalar: 0.4 } } },
+        {
+          id: 'a',
+          label: { name: 'A' },
+          type: 'component',
+          subtype: 'userNeed',
+          position: { evolution: { scalar: 0.2 }, visibility: { scalar: 0.2 } },
+        },
+        {
+          id: 'b',
+          label: { name: 'B' },
+          type: 'component',
+          subtype: 'functional',
+          nature: 'practice',
+          position: { evolution: { scalar: 0.4 }, visibility: { scalar: 0.4 } },
+        },
         // Offset on an anchor: unrecoverable from the pixels, declared here.
-        { id: 'c', label: { name: 'C', position: { dx: 10, dy: -8 } }, type: 'anchor', position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.6 } } },
+        {
+          id: 'c',
+          label: { name: 'C', position: { dx: 10, dy: -8 } },
+          type: 'anchor',
+          position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.6 } },
+        },
       ],
       relations: [],
     });
@@ -68,8 +101,20 @@ describe('render:wardley-map:image:emit:svg (real, renderer package)', () => {
     const exotic = WardleyMapSchema.parse({
       title: 'Exotic',
       components: [
-        { id: 'm', label: { name: 'M' }, type: 'component', subtype: 'market', position: { evolution: { scalar: 0.3 }, visibility: { scalar: 0.3 } } },
-        { id: 'e', label: { name: 'E' }, type: 'component', subtype: 'ecosystem', position: { evolution: { scalar: 0.7 }, visibility: { scalar: 0.7 } } },
+        {
+          id: 'm',
+          label: { name: 'M' },
+          type: 'component',
+          subtype: 'market',
+          position: { evolution: { scalar: 0.3 }, visibility: { scalar: 0.3 } },
+        },
+        {
+          id: 'e',
+          label: { name: 'E' },
+          type: 'component',
+          subtype: 'ecosystem',
+          position: { evolution: { scalar: 0.7 }, visibility: { scalar: 0.7 } },
+        },
       ],
       relations: [],
     });

@@ -81,10 +81,16 @@ export class RenderWardleyMapImageEmitSvgStrategy extends BaseStrategy<
     const losses = new Map<string, number>();
     for (const c of parsed.data.components) {
       if ((c.subtype !== undefined && !SYMBOL_SUBTYPES.has(c.subtype)) || c.nature !== undefined) {
-        note(losses, 'component taxonomy (subtype/nature) has no distinct SVG symbol and was dropped');
+        note(
+          losses,
+          'component taxonomy (subtype/nature) has no distinct SVG symbol and was dropped',
+        );
       }
       if (c.label.position !== undefined) {
-        note(losses, 'label offsets (label.position) are not recoverable from an SVG render and were dropped');
+        note(
+          losses,
+          'label offsets (label.position) are not recoverable from an SVG render and were dropped',
+        );
       }
     }
 
@@ -92,7 +98,10 @@ export class RenderWardleyMapImageEmitSvgStrategy extends BaseStrategy<
     // the renderer's multi-directional label collision avoidance, then resolve
     // the whole renderConfig in a single parse (input shape → renderer output).
     const viewObj = (view && typeof view === 'object' ? view : {}) as Record<string, unknown>;
-    const rendering = { ...(viewObj.rendering as Record<string, unknown> | undefined), avoidCollisions: true };
+    const rendering = {
+      ...(viewObj.rendering as Record<string, unknown> | undefined),
+      avoidCollisions: true,
+    };
     const toRender = WardleyMapSchema.parse({
       ...parsed.data,
       renderConfig: { ...viewObj, rendering },
@@ -101,7 +110,12 @@ export class RenderWardleyMapImageEmitSvgStrategy extends BaseStrategy<
 
     return {
       signals: [
-        { name: 'componentCount', value: parsed.data.components.length, source: 'computed', capturedAt },
+        {
+          name: 'componentCount',
+          value: parsed.data.components.length,
+          source: 'computed',
+          capturedAt,
+        },
       ],
       reasoning: [],
       insights: [...losses.entries()]

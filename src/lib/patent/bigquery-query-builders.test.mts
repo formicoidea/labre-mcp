@@ -37,14 +37,11 @@ import {
 
 /** Create a valid query context for testing. */
 function testCtx(overrides = {}) {
-  return createQueryContext(
-    overrides.cpcCodes || ['G06F', 'H04L'],
-    {
-      dataset: overrides.dataset || 'patents-public-data',
-      minYear: overrides.minYear ?? 2000,
-      maxPatents: overrides.maxPatents ?? 100_000,
-    }
-  );
+  return createQueryContext(overrides.cpcCodes || ['G06F', 'H04L'], {
+    dataset: overrides.dataset || 'patents-public-data',
+    minYear: overrides.minYear ?? 2000,
+    maxPatents: overrides.maxPatents ?? 100_000,
+  });
 }
 
 /**
@@ -71,20 +68,14 @@ function assertValidQuery(query, expectedName) {
 function assertParameterized(query) {
   assert.ok(
     query.sql.includes('@cpc_codes'),
-    'Query must use @cpc_codes parameter for injection safety'
+    'Query must use @cpc_codes parameter for injection safety',
   );
-  assert.ok(
-    Array.isArray(query.params.cpc_codes),
-    'params.cpc_codes must be an array'
-  );
-  assert.ok(
-    query.types.cpc_codes,
-    'types must declare cpc_codes type'
-  );
+  assert.ok(Array.isArray(query.params.cpc_codes), 'params.cpc_codes must be an array');
+  assert.ok(query.types.cpc_codes, 'types must declare cpc_codes type');
   for (const code of query.params.cpc_codes) {
     assert.ok(
       !query.sql.includes(`'${code}'`),
-      `SQL must not contain inline CPC code '${code}' — use parameters`
+      `SQL must not contain inline CPC code '${code}' — use parameters`,
     );
   }
 }
@@ -94,10 +85,7 @@ function assertParameterized(query) {
  * @param {Object} query - BuiltQuery object
  */
 function assertHasMinYearParam(query) {
-  assert.ok(
-    query.sql.includes('@min_year'),
-    'Query must use @min_year parameter'
-  );
+  assert.ok(query.sql.includes('@min_year'), 'Query must use @min_year parameter');
   assert.equal(typeof query.params.min_year, 'number', 'min_year param must be a number');
 }
 
@@ -131,31 +119,19 @@ describe('createQueryContext', () => {
   });
 
   it('should reject empty cpcCodes array', () => {
-    assert.throws(
-      () => createQueryContext([]),
-      /non-empty array/
-    );
+    assert.throws(() => createQueryContext([]), /non-empty array/);
   });
 
   it('should reject non-array cpcCodes', () => {
-    assert.throws(
-      () => createQueryContext('G06F'),
-      /non-empty array/
-    );
+    assert.throws(() => createQueryContext('G06F'), /non-empty array/);
   });
 
   it('should reject invalid CPC code format — lowercase', () => {
-    assert.throws(
-      () => createQueryContext(['g06f']),
-      /Invalid CPC code/
-    );
+    assert.throws(() => createQueryContext(['g06f']), /Invalid CPC code/);
   });
 
   it('should reject invalid CPC code format — too short', () => {
-    assert.throws(
-      () => createQueryContext(['G06']),
-      /Invalid CPC code/
-    );
+    assert.throws(() => createQueryContext(['G06']), /Invalid CPC code/);
   });
 
   it('should accept variable-length CPC codes', () => {
@@ -168,17 +144,11 @@ describe('createQueryContext', () => {
   });
 
   it('should reject invalid CPC code format — wrong section letter', () => {
-    assert.throws(
-      () => createQueryContext(['Z06F']),
-      /Invalid CPC code/
-    );
+    assert.throws(() => createQueryContext(['Z06F']), /Invalid CPC code/);
   });
 
   it('should reject mixed valid/invalid CPC codes', () => {
-    assert.throws(
-      () => createQueryContext(['G06F', 'invalid']),
-      /Invalid CPC code/
-    );
+    assert.throws(() => createQueryContext(['G06F', 'invalid']), /Invalid CPC code/);
   });
 
   it('should accept all valid CPC section letters A-H', () => {
@@ -228,7 +198,7 @@ describe('buildCpcDistributionQuery', () => {
     const q = buildCpcDistributionQuery(testCtx());
     assert.ok(
       q.sql.includes('COUNT(DISTINCT p.publication_number)'),
-      'Must count distinct publications'
+      'Must count distinct publications',
     );
   });
 });
@@ -415,10 +385,7 @@ describe('buildSectorDataQuery', () => {
 
   it('should include max_patents for cost control', () => {
     const q = buildSectorDataQuery(testCtx());
-    assert.ok(
-      q.sql.includes('@max_patents') || q.sql.includes('LIMIT'),
-      'Must have cost control'
-    );
+    assert.ok(q.sql.includes('@max_patents') || q.sql.includes('LIMIT'), 'Must have cost control');
   });
 });
 
@@ -542,8 +509,16 @@ describe('buildAllQueries', () => {
 
   it('should always include totalPatents even when indicators are excluded', () => {
     const queries = buildAllQueries(['G06F'], {
-      exclude: new Set(['cpcDistribution', 'yearlyClassifications', 'citationData',
-        'claimsTimeline', 'assigneeData', 'geoData', 'sectorData', 'expirationData']),
+      exclude: new Set([
+        'cpcDistribution',
+        'yearlyClassifications',
+        'citationData',
+        'claimsTimeline',
+        'assigneeData',
+        'geoData',
+        'sectorData',
+        'expirationData',
+      ]),
     });
     assert.ok(queries.totalPatents, 'totalPatents must always be present');
   });
@@ -552,7 +527,7 @@ describe('buildAllQueries', () => {
     const queries = buildAllQueries(['G06F'], { dataset: 'my-custom-dataset' });
     assert.ok(
       queries.totalPatents.sql.includes('my-custom-dataset'),
-      'SQL should use custom dataset'
+      'SQL should use custom dataset',
     );
   });
 
@@ -562,17 +537,11 @@ describe('buildAllQueries', () => {
   });
 
   it('should validate CPC codes', () => {
-    assert.throws(
-      () => buildAllQueries(['invalid']),
-      /Invalid CPC code/
-    );
+    assert.throws(() => buildAllQueries(['invalid']), /Invalid CPC code/);
   });
 
   it('should reject empty CPC codes', () => {
-    assert.throws(
-      () => buildAllQueries([]),
-      /non-empty array/
-    );
+    assert.throws(() => buildAllQueries([]), /non-empty array/);
   });
 
   it('all queries should be parameterized (no injection)', () => {
@@ -581,11 +550,11 @@ describe('buildAllQueries', () => {
       assertParameterized(query);
       assert.ok(
         !query.sql.includes("'G06F'"),
-        `${key}: SQL must not contain inline CPC code 'G06F'`
+        `${key}: SQL must not contain inline CPC code 'G06F'`,
       );
       assert.ok(
         !query.sql.includes("'H04L'"),
-        `${key}: SQL must not contain inline CPC code 'H04L'`
+        `${key}: SQL must not contain inline CPC code 'H04L'`,
       );
     }
   });
@@ -602,7 +571,7 @@ describe('SQL injection prevention', () => {
     assert.throws(
       () => createQueryContext(dangerousCodes),
       /Invalid CPC code/,
-      'Validation should reject injection attempts'
+      'Validation should reject injection attempts',
     );
     // Even valid-looking codes are parameterized, never interpolated into SQL
     const queries = buildAllQueries(['G06F']);
@@ -616,15 +585,9 @@ describe('SQL injection prevention', () => {
     const queries = buildAllQueries(['G06F']);
     for (const [key, query] of Object.entries(queries)) {
       // Verify SQL uses @ parameters, not string interpolation of user values
-      assert.ok(
-        query.sql.includes('@cpc_codes'),
-        `${key}: Must use @cpc_codes parameter`
-      );
+      assert.ok(query.sql.includes('@cpc_codes'), `${key}: Must use @cpc_codes parameter`);
       // No inline code values
-      assert.ok(
-        !query.sql.includes("'G06F'"),
-        `${key}: Must not embed CPC code inline`
-      );
+      assert.ok(!query.sql.includes("'G06F'"), `${key}: Must not embed CPC code inline`);
     }
   });
 
@@ -661,8 +624,14 @@ describe('PatentData field coverage', () => {
 
   it('QUERY_BUILDERS keys should match expected PatentData fields exactly', () => {
     const expected = [
-      'assigneeData', 'citationData', 'claimsTimeline', 'cpcDistribution',
-      'expirationData', 'geoData', 'sectorData', 'yearlyClassifications',
+      'assigneeData',
+      'citationData',
+      'claimsTimeline',
+      'cpcDistribution',
+      'expirationData',
+      'geoData',
+      'sectorData',
+      'yearlyClassifications',
     ];
     assert.deepEqual(Object.keys(QUERY_BUILDERS).sort(), expected);
   });

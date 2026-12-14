@@ -26,9 +26,10 @@ function runEndEvent(): PipelineEvent {
 describe('attachArtifactWriter — timeout', () => {
   it('resolves artifactPath to null when writeArtifact hangs past the timeout', async () => {
     const bus = createEventBus();
-    const hungWriter: WriteArtifactFn = () => new Promise<string>(() => {
-      // Never resolves — simulates a stalled disk.
-    });
+    const hungWriter: WriteArtifactFn = () =>
+      new Promise<string>(() => {
+        // Never resolves — simulates a stalled disk.
+      });
 
     const handle = attachArtifactWriter({
       bus,

@@ -9,12 +9,26 @@ const ctx = {} as RequestContext;
 const map = WardleyMapSchema.parse({
   title: 'Tea shop',
   components: [
-    { id: 'user', label: { name: 'User', position: { dx: 0, dy: 25 } }, type: 'anchor',
-      position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.05 } } },
-    { id: 'order', label: { name: 'Order', position: { dx: 0, dy: 25 } }, type: 'component', subtype: 'userNeed',
-      position: { evolution: { scalar: 0.55 }, visibility: { scalar: 0.4 } } },
-    { id: 'pay', label: { name: 'Pay', position: { dx: 0, dy: 25 } }, type: 'component', subtype: 'functional',
-      position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.8 } } },
+    {
+      id: 'user',
+      label: { name: 'User', position: { dx: 0, dy: 25 } },
+      type: 'anchor',
+      position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.05 } },
+    },
+    {
+      id: 'order',
+      label: { name: 'Order', position: { dx: 0, dy: 25 } },
+      type: 'component',
+      subtype: 'userNeed',
+      position: { evolution: { scalar: 0.55 }, visibility: { scalar: 0.4 } },
+    },
+    {
+      id: 'pay',
+      label: { name: 'Pay', position: { dx: 0, dy: 25 } },
+      type: 'component',
+      subtype: 'functional',
+      position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.8 } },
+    },
   ],
   relations: [
     { id: 'r1', consumer: 'user', supplier: 'order' },

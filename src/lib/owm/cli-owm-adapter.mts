@@ -32,7 +32,7 @@ export class CliOwmAdapter implements OwmRenderAdapter {
     const map = parse(dsl);
     const sz = map.presentation?.size;
     const opts: { width?: number; height?: number } = {};
-    if (sz && sz.width  > 0) opts.width  = sz.width;
+    if (sz && sz.width > 0) opts.width = sz.width;
     if (sz && sz.height > 0) opts.height = sz.height;
     return render(map, opts);
   }

@@ -88,15 +88,15 @@ function validateVariables(
 ): void {
   const declared = [...declaredVars].sort();
   const template = [...templateVars].sort();
-  const missing = template.filter(v => !declared.includes(v));
-  const extra = declared.filter(v => !template.includes(v));
+  const missing = template.filter((v) => !declared.includes(v));
+  const extra = declared.filter((v) => !template.includes(v));
   if (missing.length > 0 || extra.length > 0) {
     const parts = [];
-    if (missing.length) parts.push(`template uses ${JSON.stringify(missing)} not declared in variables[]`);
-    if (extra.length) parts.push(`variables[] declares ${JSON.stringify(extra)} not used in template`);
-    throw new Error(
-      `Prompt "${strategy}/${name}": ${parts.join('; ')}`,
-    );
+    if (missing.length)
+      parts.push(`template uses ${JSON.stringify(missing)} not declared in variables[]`);
+    if (extra.length)
+      parts.push(`variables[] declares ${JSON.stringify(extra)} not used in template`);
+    throw new Error(`Prompt "${strategy}/${name}": ${parts.join('; ')}`);
   }
 }
 
@@ -200,7 +200,7 @@ function loadSplitTemplate(
   if (systemVars.length > 0) {
     throw new Error(
       `Prompt "${strategy}/${name}": system file must not contain {{...}} placeholders ` +
-      `(found: ${JSON.stringify(systemVars)}). Move variable content to the user file.`,
+        `(found: ${JSON.stringify(systemVars)}). Move variable content to the user file.`,
     );
   }
 

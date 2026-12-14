@@ -78,24 +78,18 @@ function failedSignal(method, status, error = '') {
 
 describe('combineSignals — agreement', () => {
   it('boosts confidence when both say solution', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.85),
-      webSignal('solution', 0.90)
-    );
+    const result = combineSignals(llmSignal('solution', 0.85), webSignal('solution', 0.9));
 
     assert.equal(result.classification, 'solution');
     assert.equal(result.mergeCase, 'agreement');
     assert.equal(result.isSolution, true);
     // avg(0.85, 0.90) + 0.10 = 0.975 → capped at 0.98
-    assert.ok(result.confidence >= 0.90, `Confidence ${result.confidence} should be >= 0.90`);
+    assert.ok(result.confidence >= 0.9, `Confidence ${result.confidence} should be >= 0.90`);
     assert.ok(result.confidence <= 0.98, `Confidence ${result.confidence} should be <= 0.98`);
   });
 
   it('boosts confidence when both say capability', () => {
-    const result = combineSignals(
-      llmSignal('capability', 0.80),
-      webSignal('capability', 0.75)
-    );
+    const result = combineSignals(llmSignal('capability', 0.8), webSignal('capability', 0.75));
 
     assert.equal(result.classification, 'capability');
     assert.equal(result.mergeCase, 'agreement');
@@ -105,10 +99,7 @@ describe('combineSignals — agreement', () => {
   });
 
   it('caps boosted confidence at MAX_CONFIDENCE (0.98)', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.95),
-      webSignal('solution', 0.97)
-    );
+    const result = combineSignals(llmSignal('solution', 0.95), webSignal('solution', 0.97));
 
     assert.equal(result.classification, 'solution');
     assert.equal(result.mergeCase, 'agreement');
@@ -117,10 +108,7 @@ describe('combineSignals — agreement', () => {
   });
 
   it('agreement with low confidences still boosts', () => {
-    const result = combineSignals(
-      llmSignal('capability', 0.30),
-      webSignal('capability', 0.25)
-    );
+    const result = combineSignals(llmSignal('capability', 0.3), webSignal('capability', 0.25));
 
     assert.equal(result.classification, 'capability');
     assert.equal(result.mergeCase, 'agreement');
@@ -129,23 +117,20 @@ describe('combineSignals — agreement', () => {
   });
 
   it('method is llm+web-search on agreement', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.80),
-      webSignal('solution', 0.80)
-    );
+    const result = combineSignals(llmSignal('solution', 0.8), webSignal('solution', 0.8));
     assert.equal(result.method, 'llm+web-search');
   });
 
   it('reasoning includes both signal contributions', () => {
     const result = combineSignals(
-      llmSignal('solution', 0.80, 'Kubernetes is a product'),
-      webSignal('solution', 0.85, 'Has official product page')
+      llmSignal('solution', 0.8, 'Kubernetes is a product'),
+      webSignal('solution', 0.85, 'Has official product page'),
     );
 
     assert.ok(result.reasoning.includes('agrees'), 'Reasoning should mention agreement');
     assert.ok(
       result.reasoning.includes('product page') || result.reasoning.includes('Kubernetes'),
-      'Reasoning should include signal details'
+      'Reasoning should include signal details',
     );
   });
 });
@@ -156,10 +141,7 @@ describe('combineSignals — agreement', () => {
 
 describe('combineSignals — disagreement', () => {
   it('trusts web search when it has higher weighted confidence', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.70),
-      webSignal('capability', 0.85)
-    );
+    const result = combineSignals(llmSignal('solution', 0.7), webSignal('capability', 0.85));
 
     assert.equal(result.classification, 'capability');
     assert.equal(result.mergeCase, 'disagreement');
@@ -169,10 +151,7 @@ describe('combineSignals — disagreement', () => {
   });
 
   it('trusts LLM when it has higher weighted confidence', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.95),
-      webSignal('capability', 0.60)
-    );
+    const result = combineSignals(llmSignal('solution', 0.95), webSignal('capability', 0.6));
 
     assert.equal(result.classification, 'solution');
     assert.equal(result.mergeCase, 'disagreement');
@@ -182,10 +161,7 @@ describe('combineSignals — disagreement', () => {
   });
 
   it('applies extra penalty when confidences are close (< 0.10 gap)', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.75),
-      webSignal('capability', 0.72)
-    );
+    const result = combineSignals(llmSignal('solution', 0.75), webSignal('capability', 0.72));
 
     assert.equal(result.mergeCase, 'disagreement');
     // Gap = |0.75 - 0.72| = 0.03 < 0.10 → extra 0.05 penalty
@@ -196,59 +172,55 @@ describe('combineSignals — disagreement', () => {
   });
 
   it('does NOT apply extra penalty when confidences are far apart', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.90),
-      webSignal('capability', 0.50)
-    );
+    const result = combineSignals(llmSignal('solution', 0.9), webSignal('capability', 0.5));
 
     assert.equal(result.mergeCase, 'disagreement');
     // Gap = 0.40 > 0.10 → no extra penalty
     // LLM weighted: 0.90 * 0.45 = 0.405 > Web weighted: 0.50 * 0.55 = 0.275
     // Penalized: 0.90 - 0.10 = 0.80 (standard penalty only)
-    assert.equal(result.confidence, 0.80);
+    assert.equal(result.confidence, 0.8);
     assert.ok(!result.reasoning.includes('ambiguous'), 'Should NOT note ambiguity');
   });
 
   it('confidence never goes below DISAGREEMENT_FLOOR', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.50),
-      webSignal('capability', 0.48)
-    );
+    const result = combineSignals(llmSignal('solution', 0.5), webSignal('capability', 0.48));
 
     assert.equal(result.mergeCase, 'disagreement');
     // Gap = 0.02 < 0.10 → penalty = 0.10 + 0.05 = 0.15
     // Winner conf - 0.15 = 0.48 - 0.15 = 0.33 → clamped to 0.45
-    assert.ok(result.confidence >= COMBINATION_PARAMS.DISAGREEMENT_FLOOR,
-      `Confidence ${result.confidence} should be >= ${COMBINATION_PARAMS.DISAGREEMENT_FLOOR}`);
+    assert.ok(
+      result.confidence >= COMBINATION_PARAMS.DISAGREEMENT_FLOOR,
+      `Confidence ${result.confidence} should be >= ${COMBINATION_PARAMS.DISAGREEMENT_FLOOR}`,
+    );
   });
 
   it('method is llm+web-search on disagreement', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.80),
-      webSignal('capability', 0.80)
-    );
+    const result = combineSignals(llmSignal('solution', 0.8), webSignal('capability', 0.8));
     assert.equal(result.method, 'llm+web-search');
   });
 
   it('reasoning explains override', () => {
     const result = combineSignals(
-      llmSignal('solution', 0.70, 'Looks like a product'),
-      webSignal('capability', 0.85, 'No product page found')
+      llmSignal('solution', 0.7, 'Looks like a product'),
+      webSignal('capability', 0.85, 'No product page found'),
     );
 
     assert.ok(result.reasoning.includes('overrides'), 'Reasoning should mention override');
-    assert.ok(result.reasoning.includes('solution'), 'Reasoning should mention losing classification');
+    assert.ok(
+      result.reasoning.includes('solution'),
+      'Reasoning should mention losing classification',
+    );
   });
 
   it('web search weight advantage: web wins when both have same raw confidence', () => {
     // When both have same confidence, web search wins due to higher weight (0.55 vs 0.45)
-    const result = combineSignals(
-      llmSignal('solution', 0.80),
-      webSignal('capability', 0.80)
-    );
+    const result = combineSignals(llmSignal('solution', 0.8), webSignal('capability', 0.8));
 
-    assert.equal(result.classification, 'capability',
-      'Web search should win when raw confidences are equal (higher weight)');
+    assert.equal(
+      result.classification,
+      'capability',
+      'Web search should win when raw confidences are equal (higher weight)',
+    );
   });
 });
 
@@ -258,10 +230,7 @@ describe('combineSignals — disagreement', () => {
 
 describe('combineSignals — partial/missing signals', () => {
   it('uses LLM signal when web search is null', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.80),
-      null
-    );
+    const result = combineSignals(llmSignal('solution', 0.8), null);
 
     assert.equal(result.classification, 'solution');
     assert.equal(result.mergeCase, 'single-signal');
@@ -271,10 +240,7 @@ describe('combineSignals — partial/missing signals', () => {
   });
 
   it('uses web search signal when LLM is null', () => {
-    const result = combineSignals(
-      null,
-      webSignal('capability', 0.90)
-    );
+    const result = combineSignals(null, webSignal('capability', 0.9));
 
     assert.equal(result.classification, 'capability');
     assert.equal(result.mergeCase, 'single-signal');
@@ -286,7 +252,7 @@ describe('combineSignals — partial/missing signals', () => {
   it('uses LLM signal when web search timed out', () => {
     const result = combineSignals(
       llmSignal('solution', 0.85),
-      failedSignal('web-search', 'timeout', 'Timeout after 15000ms')
+      failedSignal('web-search', 'timeout', 'Timeout after 15000ms'),
     );
 
     assert.equal(result.classification, 'solution');
@@ -297,7 +263,7 @@ describe('combineSignals — partial/missing signals', () => {
   it('uses web search signal when LLM errored', () => {
     const result = combineSignals(
       failedSignal('llm', 'error', 'API rate limit'),
-      webSignal('capability', 0.75)
+      webSignal('capability', 0.75),
     );
 
     assert.equal(result.classification, 'capability');
@@ -307,8 +273,8 @@ describe('combineSignals — partial/missing signals', () => {
 
   it('uses LLM signal when web search was skipped', () => {
     const result = combineSignals(
-      llmSignal('solution', 0.70),
-      failedSignal('web-search', 'skipped', 'No web search backend')
+      llmSignal('solution', 0.7),
+      failedSignal('web-search', 'skipped', 'No web search backend'),
     );
 
     assert.equal(result.classification, 'solution');
@@ -327,7 +293,7 @@ describe('combineSignals — partial/missing signals', () => {
   it('defaults to capability when both signals timed out', () => {
     const result = combineSignals(
       failedSignal('llm', 'timeout', 'Timeout'),
-      failedSignal('web-search', 'timeout', 'Timeout')
+      failedSignal('web-search', 'timeout', 'Timeout'),
     );
 
     assert.equal(result.classification, 'capability');
@@ -338,7 +304,7 @@ describe('combineSignals — partial/missing signals', () => {
   it('defaults to capability when both signals errored', () => {
     const result = combineSignals(
       failedSignal('llm', 'error', 'API down'),
-      failedSignal('web-search', 'error', 'Network error')
+      failedSignal('web-search', 'error', 'Network error'),
     );
 
     assert.equal(result.classification, 'capability');
@@ -348,10 +314,7 @@ describe('combineSignals — partial/missing signals', () => {
   });
 
   it('degradation factor reduces single-signal confidence', () => {
-    const result = combineSignals(
-      llmSignal('solution', 1.0),
-      null
-    );
+    const result = combineSignals(llmSignal('solution', 1.0), null);
 
     assert.ok(result.confidence < 1.0, 'Should be degraded from 1.0');
     assert.equal(result.confidence, 0.85); // 1.0 * 0.85
@@ -361,7 +324,7 @@ describe('combineSignals — partial/missing signals', () => {
     // Confidence below MIN_SIGNAL_CONFIDENCE (0.10)
     const result = combineSignals(
       { classification: 'solution', confidence: 0.05, method: 'llm', status: 'success' },
-      webSignal('capability', 0.80)
+      webSignal('capability', 0.8),
     );
 
     // LLM confidence 0.05 < 0.10 threshold → treated as unusable
@@ -392,7 +355,7 @@ describe('combineSignals — edge cases', () => {
   it('handles signal with NaN confidence', () => {
     const result = combineSignals(
       { classification: 'solution', confidence: NaN, method: 'llm', status: 'success' },
-      webSignal('capability', 0.80)
+      webSignal('capability', 0.8),
     );
 
     assert.equal(result.mergeCase, 'single-signal');
@@ -402,7 +365,7 @@ describe('combineSignals — edge cases', () => {
   it('handles signal with negative confidence', () => {
     const result = combineSignals(
       { classification: 'solution', confidence: -0.5, method: 'llm', status: 'success' },
-      webSignal('solution', 0.80)
+      webSignal('solution', 0.8),
     );
 
     assert.equal(result.mergeCase, 'single-signal');
@@ -411,8 +374,8 @@ describe('combineSignals — edge cases', () => {
 
   it('handles signal with invalid classification type', () => {
     const result = combineSignals(
-      { classification: 'unknown_type', confidence: 0.80, method: 'llm', status: 'success' },
-      webSignal('solution', 0.80)
+      { classification: 'unknown_type', confidence: 0.8, method: 'llm', status: 'success' },
+      webSignal('solution', 0.8),
     );
 
     // 'unknown_type' is not 'solution' or 'capability' → treated as unusable
@@ -421,7 +384,7 @@ describe('combineSignals — edge cases', () => {
   });
 
   it('preserves signals in result for traceability', () => {
-    const llm = llmSignal('solution', 0.80);
+    const llm = llmSignal('solution', 0.8);
     const web = webSignal('solution', 0.85);
     const result = combineSignals(llm, web);
 
@@ -435,8 +398,8 @@ describe('combineSignals — edge cases', () => {
   it('handles signals without status field (backward compat)', () => {
     // Signals without explicit 'status' field should work if they have classification
     const result = combineSignals(
-      { classification: 'solution', confidence: 0.80, method: 'llm' },
-      { classification: 'solution', confidence: 0.85, method: 'web-search' }
+      { classification: 'solution', confidence: 0.8, method: 'llm' },
+      { classification: 'solution', confidence: 0.85, method: 'web-search' },
     );
 
     assert.equal(result.classification, 'solution');
@@ -444,15 +407,12 @@ describe('combineSignals — edge cases', () => {
   });
 
   it('isSolution matches classification', () => {
-    const solutionResult = combineSignals(
-      llmSignal('solution', 0.80),
-      webSignal('solution', 0.85)
-    );
+    const solutionResult = combineSignals(llmSignal('solution', 0.8), webSignal('solution', 0.85));
     assert.equal(solutionResult.isSolution, true);
 
     const capabilityResult = combineSignals(
-      llmSignal('capability', 0.80),
-      webSignal('capability', 0.85)
+      llmSignal('capability', 0.8),
+      webSignal('capability', 0.85),
     );
     assert.equal(capabilityResult.isSolution, false);
   });
@@ -466,31 +426,30 @@ describe('combineAllSignals — three-way combination', () => {
   it('triple agreement produces high confidence', () => {
     const result = combineAllSignals(
       namingSignal('solution', 0.85),
-      llmSignal('solution', 0.80),
-      webSignal('solution', 0.90)
+      llmSignal('solution', 0.8),
+      webSignal('solution', 0.9),
     );
 
     assert.equal(result.classification, 'solution');
-    assert.ok(result.confidence >= 0.90, `Expected high confidence, got ${result.confidence}`);
+    assert.ok(result.confidence >= 0.9, `Expected high confidence, got ${result.confidence}`);
     assert.ok(result.method.includes('naming'), 'Method should include naming');
   });
 
   it('dual signals override naming when naming disagrees', () => {
     const result = combineAllSignals(
-      namingSignal('capability', 0.70),
+      namingSignal('capability', 0.7),
       llmSignal('solution', 0.85),
-      webSignal('solution', 0.80)
+      webSignal('solution', 0.8),
     );
 
-    assert.equal(result.classification, 'solution',
-      'Dual agreement should override naming');
+    assert.equal(result.classification, 'solution', 'Dual agreement should override naming');
   });
 
   it('naming alone when dual verification fails', () => {
     const result = combineAllSignals(
       namingSignal('solution', 0.88),
       failedSignal('llm', 'error', 'API down'),
-      failedSignal('web-search', 'timeout', 'Timeout')
+      failedSignal('web-search', 'timeout', 'Timeout'),
     );
 
     assert.equal(result.classification, 'solution');
@@ -502,8 +461,8 @@ describe('combineAllSignals — three-way combination', () => {
   it('returns dual result when naming is null', () => {
     const result = combineAllSignals(
       null,
-      llmSignal('capability', 0.80),
-      webSignal('capability', 0.75)
+      llmSignal('capability', 0.8),
+      webSignal('capability', 0.75),
     );
 
     assert.equal(result.classification, 'capability');
@@ -519,8 +478,8 @@ describe('combineAllSignals — three-way combination', () => {
   it('naming + single dual signal', () => {
     const result = combineAllSignals(
       namingSignal('solution', 0.75),
-      llmSignal('solution', 0.80),
-      failedSignal('web-search', 'skipped', 'No backend')
+      llmSignal('solution', 0.8),
+      failedSignal('web-search', 'skipped', 'No backend'),
     );
 
     assert.equal(result.classification, 'solution');
@@ -532,13 +491,12 @@ describe('combineAllSignals — three-way combination', () => {
     // LLM says solution, web says capability, naming says capability
     // Dual winner = depends on weights
     const result = combineAllSignals(
-      namingSignal('capability', 0.70),
+      namingSignal('capability', 0.7),
       llmSignal('solution', 0.75),
-      webSignal('capability', 0.80)
+      webSignal('capability', 0.8),
     );
 
-    assert.equal(result.classification, 'capability',
-      'Naming + web should reinforce capability');
+    assert.equal(result.classification, 'capability', 'Naming + web should reinforce capability');
   });
 });
 
@@ -548,12 +506,12 @@ describe('combineAllSignals — three-way combination', () => {
 
 describe('isSignalUsable', () => {
   it('returns true for valid success signal', () => {
-    assert.ok(isSignalUsable(llmSignal('solution', 0.80)));
-    assert.ok(isSignalUsable(webSignal('capability', 0.50)));
+    assert.ok(isSignalUsable(llmSignal('solution', 0.8)));
+    assert.ok(isSignalUsable(webSignal('capability', 0.5)));
   });
 
   it('returns true for signal without status field', () => {
-    assert.ok(isSignalUsable({ classification: 'solution', confidence: 0.80, method: 'llm' }));
+    assert.ok(isSignalUsable({ classification: 'solution', confidence: 0.8, method: 'llm' }));
   });
 
   it('returns false for null', () => {
@@ -581,31 +539,42 @@ describe('isSignalUsable', () => {
   });
 
   it('returns false for null classification', () => {
-    assert.equal(isSignalUsable({ classification: null, confidence: 0.80, status: 'success' }), false);
+    assert.equal(
+      isSignalUsable({ classification: null, confidence: 0.8, status: 'success' }),
+      false,
+    );
   });
 
   it('returns false for invalid classification type', () => {
-    assert.equal(isSignalUsable({ classification: 'other', confidence: 0.80, status: 'success' }), false);
+    assert.equal(
+      isSignalUsable({ classification: 'other', confidence: 0.8, status: 'success' }),
+      false,
+    );
   });
 
   it('returns false for NaN confidence', () => {
-    assert.equal(isSignalUsable({ classification: 'solution', confidence: NaN, status: 'success' }), false);
+    assert.equal(
+      isSignalUsable({ classification: 'solution', confidence: NaN, status: 'success' }),
+      false,
+    );
   });
 
   it('returns false for below-threshold confidence', () => {
     assert.equal(
       isSignalUsable({ classification: 'solution', confidence: 0.05, status: 'success' }),
       false,
-      `Confidence below ${COMBINATION_PARAMS.MIN_SIGNAL_CONFIDENCE} should be unusable`
+      `Confidence below ${COMBINATION_PARAMS.MIN_SIGNAL_CONFIDENCE} should be unusable`,
     );
   });
 
   it('returns true for exactly MIN_SIGNAL_CONFIDENCE', () => {
-    assert.ok(isSignalUsable({
-      classification: 'solution',
-      confidence: COMBINATION_PARAMS.MIN_SIGNAL_CONFIDENCE,
-      status: 'success',
-    }));
+    assert.ok(
+      isSignalUsable({
+        classification: 'solution',
+        confidence: COMBINATION_PARAMS.MIN_SIGNAL_CONFIDENCE,
+        status: 'success',
+      }),
+    );
   });
 });
 
@@ -615,10 +584,7 @@ describe('isSignalUsable', () => {
 
 describe('combineSignals — result shape', () => {
   it('returns all required fields for agreement', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.80),
-      webSignal('solution', 0.85)
-    );
+    const result = combineSignals(llmSignal('solution', 0.8), webSignal('solution', 0.85));
 
     assert.equal(typeof result.classification, 'string');
     assert.equal(typeof result.confidence, 'number');
@@ -633,10 +599,7 @@ describe('combineSignals — result shape', () => {
   });
 
   it('returns all required fields for disagreement', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.80),
-      webSignal('capability', 0.85)
-    );
+    const result = combineSignals(llmSignal('solution', 0.8), webSignal('capability', 0.85));
 
     assert.equal(typeof result.classification, 'string');
     assert.equal(typeof result.confidence, 'number');
@@ -645,10 +608,7 @@ describe('combineSignals — result shape', () => {
   });
 
   it('returns all required fields for single-signal', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.80),
-      null
-    );
+    const result = combineSignals(llmSignal('solution', 0.8), null);
 
     assert.equal(typeof result.classification, 'string');
     assert.equal(typeof result.confidence, 'number');
@@ -667,13 +627,13 @@ describe('combineSignals — result shape', () => {
   it('mergeCase is one of the four valid values', () => {
     const validCases = ['agreement', 'disagreement', 'single-signal', 'no-signal'];
 
-    const r1 = combineSignals(llmSignal('solution', 0.80), webSignal('solution', 0.85));
+    const r1 = combineSignals(llmSignal('solution', 0.8), webSignal('solution', 0.85));
     assert.ok(validCases.includes(r1.mergeCase), `${r1.mergeCase} not in valid cases`);
 
-    const r2 = combineSignals(llmSignal('solution', 0.80), webSignal('capability', 0.85));
+    const r2 = combineSignals(llmSignal('solution', 0.8), webSignal('capability', 0.85));
     assert.ok(validCases.includes(r2.mergeCase), `${r2.mergeCase} not in valid cases`);
 
-    const r3 = combineSignals(llmSignal('solution', 0.80), null);
+    const r3 = combineSignals(llmSignal('solution', 0.8), null);
     assert.ok(validCases.includes(r3.mergeCase), `${r3.mergeCase} not in valid cases`);
 
     const r4 = combineSignals(null, null);
@@ -687,61 +647,49 @@ describe('combineSignals — result shape', () => {
 
 describe('combineSignals — custom options', () => {
   it('custom agreement bonus', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.70),
-      webSignal('solution', 0.70),
-      { agreementBonus: 0.20 }
-    );
+    const result = combineSignals(llmSignal('solution', 0.7), webSignal('solution', 0.7), {
+      agreementBonus: 0.2,
+    });
 
     // avg(0.70, 0.70) + 0.20 = 0.90
-    assert.equal(result.confidence, 0.90);
+    assert.equal(result.confidence, 0.9);
   });
 
   it('custom disagreement penalty', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.90),
-      webSignal('capability', 0.60),
-      { disagreementPenalty: 0.20 }
-    );
+    const result = combineSignals(llmSignal('solution', 0.9), webSignal('capability', 0.6), {
+      disagreementPenalty: 0.2,
+    });
 
     // Winner (LLM): 0.90 - 0.20 = 0.70
-    assert.equal(result.confidence, 0.70);
+    assert.equal(result.confidence, 0.7);
   });
 
   it('custom max confidence cap', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.95),
-      webSignal('solution', 0.95),
-      { maxConfidence: 0.90 }
-    );
+    const result = combineSignals(llmSignal('solution', 0.95), webSignal('solution', 0.95), {
+      maxConfidence: 0.9,
+    });
 
-    assert.ok(result.confidence <= 0.90, `Expected max 0.90, got ${result.confidence}`);
+    assert.ok(result.confidence <= 0.9, `Expected max 0.90, got ${result.confidence}`);
   });
 
   it('custom disagreement floor', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.30),
-      webSignal('capability', 0.25),
-      { disagreementFloor: 0.20 }
-    );
+    const result = combineSignals(llmSignal('solution', 0.3), webSignal('capability', 0.25), {
+      disagreementFloor: 0.2,
+    });
 
     // With custom floor of 0.20, can go lower than default 0.45
-    assert.ok(result.confidence >= 0.20, `Expected >= 0.20, got ${result.confidence}`);
+    assert.ok(result.confidence >= 0.2, `Expected >= 0.20, got ${result.confidence}`);
   });
 
   it('custom min verified threshold', () => {
-    const lowThreshold = combineSignals(
-      llmSignal('solution', 0.60),
-      webSignal('solution', 0.50),
-      { minVerified: 0.50 }
-    );
+    const lowThreshold = combineSignals(llmSignal('solution', 0.6), webSignal('solution', 0.5), {
+      minVerified: 0.5,
+    });
     assert.equal(lowThreshold.verified, true, 'Should be verified with low threshold');
 
-    const highThreshold = combineSignals(
-      llmSignal('solution', 0.60),
-      webSignal('solution', 0.50),
-      { minVerified: 0.90 }
-    );
+    const highThreshold = combineSignals(llmSignal('solution', 0.6), webSignal('solution', 0.5), {
+      minVerified: 0.9,
+    });
     assert.equal(highThreshold.verified, false, 'Should NOT be verified with high threshold');
   });
 });
@@ -752,18 +700,12 @@ describe('combineSignals — custom options', () => {
 
 describe('combineSignals — verified flag', () => {
   it('verified is true when confidence >= 0.70', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.80),
-      webSignal('solution', 0.85)
-    );
+    const result = combineSignals(llmSignal('solution', 0.8), webSignal('solution', 0.85));
     assert.equal(result.verified, true);
   });
 
   it('verified is false when confidence < 0.70', () => {
-    const result = combineSignals(
-      llmSignal('solution', 0.40),
-      webSignal('capability', 0.35)
-    );
+    const result = combineSignals(llmSignal('solution', 0.4), webSignal('capability', 0.35));
     assert.equal(result.verified, false);
   });
 
@@ -784,13 +726,13 @@ describe('exported constants', () => {
   });
 
   it('COMBINATION_PARAMS has expected defaults', () => {
-    assert.equal(COMBINATION_PARAMS.AGREEMENT_BONUS, 0.10);
+    assert.equal(COMBINATION_PARAMS.AGREEMENT_BONUS, 0.1);
     assert.equal(COMBINATION_PARAMS.MAX_CONFIDENCE, 0.98);
-    assert.equal(COMBINATION_PARAMS.DISAGREEMENT_PENALTY, 0.10);
+    assert.equal(COMBINATION_PARAMS.DISAGREEMENT_PENALTY, 0.1);
     assert.equal(COMBINATION_PARAMS.DISAGREEMENT_FLOOR, 0.45);
     assert.equal(COMBINATION_PARAMS.LLM_WEIGHT, 0.45);
     assert.equal(COMBINATION_PARAMS.WEB_SEARCH_WEIGHT, 0.55);
-    assert.equal(COMBINATION_PARAMS.MIN_SIGNAL_CONFIDENCE, 0.10);
+    assert.equal(COMBINATION_PARAMS.MIN_SIGNAL_CONFIDENCE, 0.1);
     assert.equal(COMBINATION_PARAMS.MISSING_SIGNAL_DEGRADATION, 0.85);
   });
 
@@ -798,7 +740,7 @@ describe('exported constants', () => {
     assert.equal(
       COMBINATION_PARAMS.LLM_WEIGHT + COMBINATION_PARAMS.WEB_SEARCH_WEIGHT,
       1.0,
-      'Weights should sum to 1.0'
+      'Weights should sum to 1.0',
     );
   });
 
@@ -818,19 +760,19 @@ describe('real-world scenarios', () => {
   it('Kubernetes — both signals agree it is a solution', () => {
     const result = combineSignals(
       llmSignal('solution', 0.92, 'Kubernetes is a specific CNCF container orchestration platform'),
-      webSignal('solution', 0.94, 'Has product page kubernetes.io and GitHub repo')
+      webSignal('solution', 0.94, 'Has product page kubernetes.io and GitHub repo'),
     );
 
     assert.equal(result.classification, 'solution');
     assert.equal(result.mergeCase, 'agreement');
-    assert.ok(result.confidence >= 0.90, 'Should have high confidence for clear solution');
+    assert.ok(result.confidence >= 0.9, 'Should have high confidence for clear solution');
     assert.equal(result.verified, true);
   });
 
   it('container orchestration — both signals agree it is a capability', () => {
     const result = combineSignals(
       llmSignal('capability', 0.88, 'Abstract concept with multiple implementations'),
-      webSignal('capability', 0.85, 'Wikipedia describes it as a computing concept')
+      webSignal('capability', 0.85, 'Wikipedia describes it as a computing concept'),
     );
 
     assert.equal(result.classification, 'capability');
@@ -842,18 +784,17 @@ describe('real-world scenarios', () => {
     // "React" could be a solution (React.js) or a capability (chemical reaction)
     const result = combineSignals(
       llmSignal('capability', 0.55, 'Could be a generic term'),
-      webSignal('solution', 0.80, 'React.js has product page, npm package, GitHub repo')
+      webSignal('solution', 0.8, 'React.js has product page, npm package, GitHub repo'),
     );
 
-    assert.equal(result.classification, 'solution',
-      'Web search with product evidence should win');
+    assert.equal(result.classification, 'solution', 'Web search with product evidence should win');
     assert.equal(result.mergeCase, 'disagreement');
   });
 
   it('LLM unavailable — web search alone classifies', () => {
     const result = combineSignals(
       failedSignal('llm', 'error', 'Rate limited'),
-      webSignal('solution', 0.88, 'Salesforce has product page salesforce.com')
+      webSignal('solution', 0.88, 'Salesforce has product page salesforce.com'),
     );
 
     assert.equal(result.classification, 'solution');
@@ -864,7 +805,7 @@ describe('real-world scenarios', () => {
   it('both backends down — graceful degradation to capability', () => {
     const result = combineSignals(
       failedSignal('llm', 'timeout', 'Timeout after 15s'),
-      failedSignal('web-search', 'error', 'Network unreachable')
+      failedSignal('web-search', 'error', 'Network unreachable'),
     );
 
     assert.equal(result.classification, 'capability');

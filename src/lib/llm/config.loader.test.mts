@@ -32,7 +32,7 @@ describe('loadLLMConfig', () => {
   it('parses a valid config', () => {
     writeConfig({
       defaultProvider: 'claude',
-      providers: { 'claude': { kind: 'agent-sdk' } },
+      providers: { claude: { kind: 'agent-sdk' } },
       strategies: {
         'publication-analysis': { provider: 'claude', model: 'claude-sonnet-4-6' },
       },
@@ -45,7 +45,7 @@ describe('loadLLMConfig', () => {
   it('rejects a config whose defaultProvider is not declared', () => {
     writeConfig({
       defaultProvider: 'ghost',
-      providers: { 'claude': { kind: 'agent-sdk' } },
+      providers: { claude: { kind: 'agent-sdk' } },
       strategies: {},
     });
     assert.throws(() => loadLLMConfig(), /defaultProvider "ghost" is not declared/);
@@ -54,12 +54,15 @@ describe('loadLLMConfig', () => {
   it('rejects a strategy referencing an unknown provider', () => {
     writeConfig({
       defaultProvider: 'claude',
-      providers: { 'claude': { kind: 'agent-sdk' } },
+      providers: { claude: { kind: 'agent-sdk' } },
       strategies: {
         'bad-one': { provider: 'missing', model: 'x' },
       },
     });
-    assert.throws(() => loadLLMConfig(), /Strategy "bad-one" references unknown provider "missing"/);
+    assert.throws(
+      () => loadLLMConfig(),
+      /Strategy "bad-one" references unknown provider "missing"/,
+    );
   });
 
   it('rejects a provider with an unsupported kind', () => {
@@ -75,7 +78,7 @@ describe('loadLLMConfig', () => {
     writeConfig({
       defaultProvider: 'claude',
       providers: {
-        'claude': { kind: 'agent-sdk' },
+        claude: { kind: 'agent-sdk' },
         copilot: { kind: 'copilot-sdk', authEnv: 'COPILOT_GITHUB_TOKEN' },
       },
       strategies: {},
@@ -88,7 +91,7 @@ describe('loadLLMConfig', () => {
   it('memoizes across calls within a process', () => {
     writeConfig({
       defaultProvider: 'claude',
-      providers: { 'claude': { kind: 'agent-sdk' } },
+      providers: { claude: { kind: 'agent-sdk' } },
       strategies: {},
     });
     const a = loadLLMConfig();

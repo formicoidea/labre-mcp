@@ -47,9 +47,7 @@ const CANNED_RESPONSE = [
 
 // A recording fake PostHogFlags: gate allows, no prompt variants, and a
 // scripted recipe-variant verdict. Records captures for attribution assertions.
-function buildRecipeVariantFlags(
-  recipeVariant: string | undefined,
-): PostHogFlags & {
+function buildRecipeVariantFlags(recipeVariant: string | undefined): PostHogFlags & {
   captured: Array<{ event: string; distinctId: string; properties?: Record<string, unknown> }>;
 } {
   const captured: Array<{

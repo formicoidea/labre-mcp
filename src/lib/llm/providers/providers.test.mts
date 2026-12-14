@@ -18,10 +18,7 @@ describe('agent-sdk provider', () => {
   });
 
   it('exposes a callable structured function', () => {
-    const call = p.structured(
-      { provider: 'x', model: 'claude-sonnet-4-6' },
-      { type: 'object' },
-    );
+    const call = p.structured({ provider: 'x', model: 'claude-sonnet-4-6' }, { type: 'object' });
     assert.equal(typeof call, 'function');
   });
 
@@ -41,7 +38,11 @@ describe('agent-sdk provider', () => {
 });
 
 describe('http-api provider', () => {
-  const p = createHttpApiProvider({ kind: 'http-api', baseUrl: 'https://example.com/v1', apiKeyEnv: 'DUMMY_KEY' });
+  const p = createHttpApiProvider({
+    kind: 'http-api',
+    baseUrl: 'https://example.com/v1',
+    apiKeyEnv: 'DUMMY_KEY',
+  });
 
   it('advertises text + logprobs + vision, not structured', () => {
     assert.deepEqual(p.supports, { text: true, structured: false, logprobs: true, vision: true });
@@ -83,24 +84,15 @@ describe('copilot-sdk provider', () => {
   });
 
   it('exposes a callable structured function', () => {
-    const call = p.structured(
-      { provider: 'x', model: 'gpt-5' },
-      { type: 'object' },
-    );
+    const call = p.structured({ provider: 'x', model: 'gpt-5' }, { type: 'object' });
     assert.equal(typeof call, 'function');
   });
 
   it('throws UnsupportedCapabilityError for logprobs', () => {
-    assert.throws(
-      () => p.logprobs({ provider: 'x', model: 'gpt-5' }),
-      UnsupportedCapabilityError,
-    );
+    assert.throws(() => p.logprobs({ provider: 'x', model: 'gpt-5' }), UnsupportedCapabilityError);
   });
 
   it('throws UnsupportedVisionError for vision', () => {
-    assert.throws(
-      () => p.vision({ provider: 'x', model: 'gpt-5' }),
-      UnsupportedVisionError,
-    );
+    assert.throws(() => p.vision({ provider: 'x', model: 'gpt-5' }), UnsupportedVisionError);
   });
 });

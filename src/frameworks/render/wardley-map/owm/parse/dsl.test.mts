@@ -5,7 +5,12 @@ import { RenderWardleyMapOwmEmitDslStrategy } from '../emit/dsl.mjs';
 import { WardleyMapSchema, type WardleyMap } from '#schemas/wardley-map.schema.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 
-const ctx: RequestContext = { projectId: 'p', projectRoot: '/tmp/p', sessionId: 's', domain: 'render' };
+const ctx: RequestContext = {
+  projectId: 'p',
+  projectRoot: '/tmp/p',
+  sessionId: 's',
+  domain: 'render',
+};
 
 const parse = new RenderWardleyMapOwmParseDslStrategy();
 const emit = new RenderWardleyMapOwmEmitDslStrategy();
@@ -63,12 +68,17 @@ describe('render:wardley-map:owm:parse:dsl (real, deterministic)', () => {
         'component Last [0.3, 0.7]',
       ].join('\n'),
     );
-    assert.deepEqual(map!.components.map((c) => c.label.name), ['First', 'Middle', 'Last']);
+    assert.deepEqual(
+      map!.components.map((c) => c.label.name),
+      ['First', 'Middle', 'Last'],
+    );
   });
 
   it('decodes quoted, line-broken names back to their plain label', async () => {
     const { map } = await parseDsl(
-      ['title Wordy', 'component "Accept card payments on \\n the checkout page" [0.7, 0.3]'].join('\n'),
+      ['title Wordy', 'component "Accept card payments on \\n the checkout page" [0.7, 0.3]'].join(
+        '\n',
+      ),
     );
     assert.equal(map!.components[0].label.name, 'Accept card payments on the checkout page');
     assert.equal(map!.components[0].id, 'accept-card-payments-on-the-checkout-page');
@@ -78,8 +88,14 @@ describe('render:wardley-map:owm:parse:dsl (real, deterministic)', () => {
     const { map, warnings } = await parseDsl(
       ['title Dupes', 'component Payment [0.8, 0.2]', 'component Payment [0.4, 0.6]'].join('\n'),
     );
-    assert.deepEqual(map!.components.map((c) => c.id), ['payment', 'payment-2']);
-    assert.ok(warnings.some((w) => /duplicate component name/.test(w)), warnings.join('\n'));
+    assert.deepEqual(
+      map!.components.map((c) => c.id),
+      ['payment', 'payment-2'],
+    );
+    assert.ok(
+      warnings.some((w) => /duplicate component name/.test(w)),
+      warnings.join('\n'),
+    );
   });
 
   it('ignores every non-projectable OWM construction and reports it in warnings', async () => {
@@ -111,7 +127,10 @@ describe('render:wardley-map:owm:parse:dsl (real, deterministic)', () => {
     );
 
     // Only the projectable subset survives as components.
-    assert.deepEqual(map!.components.map((c) => c.label.name), ['User', 'Kubernetes']);
+    assert.deepEqual(
+      map!.components.map((c) => c.label.name),
+      ['User', 'Kubernetes'],
+    );
     assert.equal(map!.relations.length, 1);
 
     // evolve/pipeline/evolution now PROJECT instead of warning.
@@ -121,7 +140,10 @@ describe('render:wardley-map:owm:parse:dsl (real, deterministic)', () => {
     assert.equal(kube.pipelineGeometry!.evoEnd, 0.8);
     // any: input-shape renderConfig rides untyped next to the map (passthrough idiom)
     const labels = (map as any).renderConfig?.style?.background?.phases?.default?.labels;
-    assert.deepEqual(labels?.map((l: { text: string }) => l.text), ['Novel', 'Emerging', 'Good', 'Best']);
+    assert.deepEqual(
+      labels?.map((l: { text: string }) => l.text),
+      ['Novel', 'Emerging', 'Good', 'Best'],
+    );
 
     // The widened parse output (input-shape renderConfig included) must stay
     // schema-valid — the passthrough shape is a legal INPUT.
@@ -167,12 +189,9 @@ describe('render:wardley-map:owm:parse:dsl (real, deterministic)', () => {
 
   it('reports the preamble directives the source really carries', async () => {
     const { warnings } = await parseDsl(
-      [
-        'title Directed',
-        'style wardley',
-        'size [1200, 800]',
-        'component Checkout [0.7, 0.6]',
-      ].join('\n'),
+      ['title Directed', 'style wardley', 'size [1200, 800]', 'component Checkout [0.7, 0.6]'].join(
+        '\n',
+      ),
     );
     assert.deepEqual(warnings, [
       '`style` directive ignored (presentation lives in renderConfig)',
@@ -241,7 +260,10 @@ describe('render:wardley-map:owm:parse:dsl (real, deterministic)', () => {
     );
     assert.equal(map!.components[0].type, 'pipeline');
     assert.equal(map!.components[0].subtype, undefined);
-    assert.ok(warnings.some((w) => w.includes('(market) dropped')), warnings.join('\n'));
+    assert.ok(
+      warnings.some((w) => w.includes('(market) dropped')),
+      warnings.join('\n'),
+    );
   });
 
   it('clamps out-of-range coordinates instead of failing the schema', async () => {
@@ -345,7 +367,12 @@ describe('render:wardley-map:owm:parse:dsl (real, deterministic)', () => {
     const upstream = WardleyMapSchema.parse({
       title: 'FromLint',
       components: [
-        { id: 'a', label: { name: 'A' }, type: 'component', position: { evolution: { scalar: 0.3 }, visibility: { scalar: 0.4 } } },
+        {
+          id: 'a',
+          label: { name: 'A' },
+          type: 'component',
+          position: { evolution: { scalar: 0.3 }, visibility: { scalar: 0.4 } },
+        },
       ],
       relations: [],
     });
@@ -393,9 +420,24 @@ const fixtures: Fixture[] = [
     map: WardleyMapSchema.parse({
       title: 'Online payments',
       components: [
-        { id: 'merchant', label: { name: 'Merchant' }, type: 'anchor', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.05 } } },
-        { id: 'checkout', label: { name: 'Checkout' }, type: 'component', position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.3 } } },
-        { id: 'card-network', label: { name: 'Card Network' }, type: 'component', position: { evolution: { scalar: 0.92 }, visibility: { scalar: 0.75 } } },
+        {
+          id: 'merchant',
+          label: { name: 'Merchant' },
+          type: 'anchor',
+          position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.05 } },
+        },
+        {
+          id: 'checkout',
+          label: { name: 'Checkout' },
+          type: 'component',
+          position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.3 } },
+        },
+        {
+          id: 'card-network',
+          label: { name: 'Card Network' },
+          type: 'component',
+          position: { evolution: { scalar: 0.92 }, visibility: { scalar: 0.75 } },
+        },
       ],
       relations: [
         { id: 'rel-1', consumer: 'merchant', supplier: 'checkout' },
@@ -409,15 +451,27 @@ const fixtures: Fixture[] = [
       ...WardleyMapSchema.parse({
         title: 'Rich',
         components: [
-          { id: 'user', label: { name: 'User' }, type: 'anchor', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.05 } } },
           {
-            id: 'kettle', label: { name: 'Kettle' }, type: 'component', inertia: true,
+            id: 'user',
+            label: { name: 'User' },
+            type: 'anchor',
+            position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.05 } },
+          },
+          {
+            id: 'kettle',
+            label: { name: 'Kettle' },
+            type: 'component',
+            inertia: true,
             position: { evolution: { scalar: 0.35 }, visibility: { scalar: 0.57 } },
-            evolvesTo: [{ position: { evolution: { scalar: 0.62 }, visibility: { scalar: 0.57 } } }],
+            evolvesTo: [
+              { position: { evolution: { scalar: 0.62 }, visibility: { scalar: 0.57 } } },
+            ],
           },
           {
             // `pipeline` type: the renderer refuses pipelineGeometry elsewhere.
-            id: 'power', label: { name: 'Power' }, type: 'pipeline',
+            id: 'power',
+            label: { name: 'Power' },
+            type: 'pipeline',
             method: { category: 'buying-policy', recommendation: 'outsource' },
             position: { evolution: { scalar: 0.7 }, visibility: { scalar: 0.9 } },
             pipelineGeometry: { evoStart: 0.6, evoEnd: 0.85, visStart: 0.9, visEnd: 0.9 },
@@ -435,7 +489,12 @@ const fixtures: Fixture[] = [
           background: {
             phases: {
               default: {
-                labels: [{ text: 'Idee' }, { text: 'Artisanat' }, { text: 'Produit' }, { text: 'Utilite' }],
+                labels: [
+                  { text: 'Idee' },
+                  { text: 'Artisanat' },
+                  { text: 'Produit' },
+                  { text: 'Utilite' },
+                ],
               },
             },
           },
@@ -449,8 +508,18 @@ const fixtures: Fixture[] = [
       title: 'Contextualised',
       context: 'Freemium platform between rights holders and listeners.',
       components: [
-        { id: 'listener', label: { name: 'Listener' }, type: 'anchor', position: { evolution: { scalar: 0.85 }, visibility: { scalar: 0.05 } } },
-        { id: 'catalogue', label: { name: 'Catalogue' }, type: 'component', position: { evolution: { scalar: 0.63 }, visibility: { scalar: 0.51 } } },
+        {
+          id: 'listener',
+          label: { name: 'Listener' },
+          type: 'anchor',
+          position: { evolution: { scalar: 0.85 }, visibility: { scalar: 0.05 } },
+        },
+        {
+          id: 'catalogue',
+          label: { name: 'Catalogue' },
+          type: 'component',
+          position: { evolution: { scalar: 0.63 }, visibility: { scalar: 0.51 } },
+        },
       ],
       relations: [{ id: 'rel-1', consumer: 'listener', supplier: 'catalogue' }],
     }),
@@ -460,13 +529,39 @@ const fixtures: Fixture[] = [
     map: WardleyMapSchema.parse({
       title: 'Wordy value chain',
       components: [
-        { id: 'operations-manager', label: { name: 'Operations Manager' }, type: 'anchor', position: { evolution: { scalar: 0.42 }, visibility: { scalar: 0.02 } } },
-        { id: 'accept-card-payments-on-the-checkout-page', label: { name: 'Accept card payments on the checkout page', position: { dx: -40, dy: 5 } }, type: 'component', position: { evolution: { scalar: 0.31 }, visibility: { scalar: 0.44 } } },
-        { id: 'reconcile-settlement-files-every-night', label: { name: 'Reconcile settlement files every night', position: { dx: 12, dy: -8 } }, type: 'component', position: { evolution: { scalar: 0.68 }, visibility: { scalar: 0.81 } } },
+        {
+          id: 'operations-manager',
+          label: { name: 'Operations Manager' },
+          type: 'anchor',
+          position: { evolution: { scalar: 0.42 }, visibility: { scalar: 0.02 } },
+        },
+        {
+          id: 'accept-card-payments-on-the-checkout-page',
+          label: {
+            name: 'Accept card payments on the checkout page',
+            position: { dx: -40, dy: 5 },
+          },
+          type: 'component',
+          position: { evolution: { scalar: 0.31 }, visibility: { scalar: 0.44 } },
+        },
+        {
+          id: 'reconcile-settlement-files-every-night',
+          label: { name: 'Reconcile settlement files every night', position: { dx: 12, dy: -8 } },
+          type: 'component',
+          position: { evolution: { scalar: 0.68 }, visibility: { scalar: 0.81 } },
+        },
       ],
       relations: [
-        { id: 'rel-1', consumer: 'operations-manager', supplier: 'accept-card-payments-on-the-checkout-page' },
-        { id: 'rel-2', consumer: 'accept-card-payments-on-the-checkout-page', supplier: 'reconcile-settlement-files-every-night' },
+        {
+          id: 'rel-1',
+          consumer: 'operations-manager',
+          supplier: 'accept-card-payments-on-the-checkout-page',
+        },
+        {
+          id: 'rel-2',
+          consumer: 'accept-card-payments-on-the-checkout-page',
+          supplier: 'reconcile-settlement-files-every-night',
+        },
       ],
     }),
   },
@@ -475,9 +570,29 @@ const fixtures: Fixture[] = [
     map: WardleyMapSchema.parse({
       title: 'Extremes',
       components: [
-        { id: 'user', label: { name: 'User' }, type: 'anchor', nature: 'personae', position: { evolution: { scalar: 0 }, visibility: { scalar: 0 } } },
-        { id: 'need', label: { name: 'Need' }, type: 'component', subtype: 'userNeed', nature: 'anthropic', position: { evolution: { scalar: 1 }, visibility: { scalar: 1 } } },
-        { id: 'capability', label: { name: 'Capability' }, type: 'component', subtype: 'functional', nature: 'activity', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } } },
+        {
+          id: 'user',
+          label: { name: 'User' },
+          type: 'anchor',
+          nature: 'personae',
+          position: { evolution: { scalar: 0 }, visibility: { scalar: 0 } },
+        },
+        {
+          id: 'need',
+          label: { name: 'Need' },
+          type: 'component',
+          subtype: 'userNeed',
+          nature: 'anthropic',
+          position: { evolution: { scalar: 1 }, visibility: { scalar: 1 } },
+        },
+        {
+          id: 'capability',
+          label: { name: 'Capability' },
+          type: 'component',
+          subtype: 'functional',
+          nature: 'activity',
+          position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } },
+        },
       ],
       relations: [
         { id: 'rel-1', consumer: 'user', supplier: 'need' },
@@ -495,9 +610,24 @@ const fixtures: Fixture[] = [
     map: WardleyMapSchema.parse({
       title: 'Chaîne de valeur',
       components: [
-        { id: 'plateforme-de-paiement', label: { name: 'Plateforme de paiement' }, type: 'component', position: { evolution: { scalar: 0.55 }, visibility: { scalar: 0.6 } } },
-        { id: 'commerc-ant', label: { name: 'Commerçant' }, type: 'anchor', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0 } } },
-        { id: 're-seau-carte-bancaire', label: { name: 'Réseau carte bancaire' }, type: 'component', position: { evolution: { scalar: 0.99 }, visibility: { scalar: 0.99 } } },
+        {
+          id: 'plateforme-de-paiement',
+          label: { name: 'Plateforme de paiement' },
+          type: 'component',
+          position: { evolution: { scalar: 0.55 }, visibility: { scalar: 0.6 } },
+        },
+        {
+          id: 'commerc-ant',
+          label: { name: 'Commerçant' },
+          type: 'anchor',
+          position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0 } },
+        },
+        {
+          id: 're-seau-carte-bancaire',
+          label: { name: 'Réseau carte bancaire' },
+          type: 'component',
+          position: { evolution: { scalar: 0.99 }, visibility: { scalar: 0.99 } },
+        },
       ],
       relations: [
         { id: 'rel-1', consumer: 'commerc-ant', supplier: 'plateforme-de-paiement' },
@@ -510,9 +640,27 @@ const fixtures: Fixture[] = [
     map: WardleyMapSchema.parse({
       title: 'Typed',
       components: [
-        { id: 'user', label: { name: 'User' }, type: 'anchor', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0 } } },
-        { id: 'cloud', label: { name: 'Cloud' }, type: 'component', subtype: 'market', position: { evolution: { scalar: 0.7 }, visibility: { scalar: 0.4 } } },
-        { id: 'appstore', label: { name: 'AppStore', position: { dx: 10, dy: -5 } }, type: 'component', subtype: 'ecosystem', method: { category: 'buying-policy', recommendation: 'buy' }, position: { evolution: { scalar: 0.65 }, visibility: { scalar: 0.35 } } },
+        {
+          id: 'user',
+          label: { name: 'User' },
+          type: 'anchor',
+          position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0 } },
+        },
+        {
+          id: 'cloud',
+          label: { name: 'Cloud' },
+          type: 'component',
+          subtype: 'market',
+          position: { evolution: { scalar: 0.7 }, visibility: { scalar: 0.4 } },
+        },
+        {
+          id: 'appstore',
+          label: { name: 'AppStore', position: { dx: 10, dy: -5 } },
+          type: 'component',
+          subtype: 'ecosystem',
+          method: { category: 'buying-policy', recommendation: 'buy' },
+          position: { evolution: { scalar: 0.65 }, visibility: { scalar: 0.35 } },
+        },
       ],
       relations: [
         { id: 'rel-1', consumer: 'user', supplier: 'cloud' },

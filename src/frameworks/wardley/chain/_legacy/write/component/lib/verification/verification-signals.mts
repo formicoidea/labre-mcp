@@ -22,7 +22,11 @@ import { toErrorMessage } from '#lib/errors.mjs';
  * @param {string}  label      - Human-readable label (for debugging)
  * @returns {Promise<{ value: any, timedOut: boolean, error?: Error }>}
  */
-export function raceWithTimeout(promise: Promise<any>, timeoutMs: number, label: string): Promise<any> {
+export function raceWithTimeout(
+  promise: Promise<any>,
+  timeoutMs: number,
+  label: string,
+): Promise<any> {
   return new Promise((resolve) => {
     let settled = false;
     const timer = setTimeout(() => {
@@ -61,7 +65,17 @@ export function raceWithTimeout(promise: Promise<any>, timeoutMs: number, label:
  * @param {number} durationMs - Duration in milliseconds
  * @returns {VerificationSignal}
  */
-export function buildSuccessSignal(result: { classification?: string | null; confidence?: number; reasoning?: string; isSolution?: boolean; [key: string]: unknown }, method: string, durationMs: number): VerificationSignal {
+export function buildSuccessSignal(
+  result: {
+    classification?: string | null;
+    confidence?: number;
+    reasoning?: string;
+    isSolution?: boolean;
+    [key: string]: unknown;
+  },
+  method: string,
+  durationMs: number,
+): VerificationSignal {
   return {
     classification: result.classification || null,
     confidence: typeof result.confidence === 'number' ? result.confidence : 0,
@@ -81,7 +95,11 @@ export function buildSuccessSignal(result: { classification?: string | null; con
  * @param {number} durationMs - Actual elapsed time
  * @returns {VerificationSignal}
  */
-export function buildTimeoutSignal(method: string, timeoutMs: number, durationMs: number): VerificationSignal {
+export function buildTimeoutSignal(
+  method: string,
+  timeoutMs: number,
+  durationMs: number,
+): VerificationSignal {
   return {
     classification: null as string | null,
     confidence: 0,
@@ -101,7 +119,11 @@ export function buildTimeoutSignal(method: string, timeoutMs: number, durationMs
  * @param {number} durationMs - Duration before failure
  * @returns {VerificationSignal}
  */
-export function buildErrorSignal(method: string, err: unknown, durationMs: number): VerificationSignal {
+export function buildErrorSignal(
+  method: string,
+  err: unknown,
+  durationMs: number,
+): VerificationSignal {
   return {
     classification: null as string | null,
     confidence: 0,

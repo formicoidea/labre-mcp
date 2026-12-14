@@ -6,8 +6,13 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  logDebug, logInfo, logError, logWarning, sendLog,
-  setVerbose, isVerbose,
+  logDebug,
+  logInfo,
+  logError,
+  logWarning,
+  sendLog,
+  setVerbose,
+  isVerbose,
 } from './mcp-notifications.mjs';
 
 /**
@@ -36,7 +41,9 @@ function captureNotifications() {
 
   return {
     messages,
-    restore: () => { process.stdout.write = originalWrite; },
+    restore: () => {
+      process.stdout.write = originalWrite;
+    },
   };
 }
 
@@ -121,7 +128,7 @@ describe('verbose mode toggle', () => {
 
     assert.equal(cap.messages.length, 3, 'only info+error+warning should emit');
     assert.deepEqual(
-      cap.messages.map(m => m.params.level),
+      cap.messages.map((m) => m.params.level),
       ['info', 'error', 'warning'],
     );
 

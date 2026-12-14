@@ -37,7 +37,11 @@ export function validateOneShotInput(input: unknown) {
  * @param {string|undefined} space - Pre-classified space or undefined
  * @returns {import('../routing/classification-gate.mjs').ClassificationResult}
  */
-export function resolveClassification(name: string, description: string, space: string | undefined): any {
+export function resolveClassification(
+  name: string,
+  description: string,
+  space: string | undefined,
+): any {
   if (space) {
     // Use the provided space directly — skip the classification gate
     const requiresReQuestion = space !== 'economic';

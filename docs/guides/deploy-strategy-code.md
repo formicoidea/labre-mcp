@@ -25,7 +25,7 @@ un bundle. Ce guide vaut dès qu'il faut du **code neuf**.
 ## Prérequis
 
 - Accès en écriture au dépôt `labre-mcp` (pour ouvrir une PR).
-- Node ≥ 20, `npm install` fait.
+- Node 24 LTS and `pnpm install --frozen-lockfile`.
 - Conventions du repo : [AGENT.md](../../AGENT.md) (`.mts`, commits en anglais,
   typage strict, prompts scindés system/user).
 

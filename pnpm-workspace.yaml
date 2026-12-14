@@ -1,0 +1,5 @@
+overrides:
+  '@github/copilot-sdk@0.2.2>@github/copilot': 1.0.63
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  '@voidzero-dev/vite-plus-core>tsx': '-'
+  '@voidzero-dev/vite-plus-core>esbuild': '-'

@@ -7,7 +7,7 @@
 // call the setter, so `getPostHogFlags()` returns undefined and the gate is
 // skipped with zero overhead (no dynamic import, no network).
 
-import type { PostHogFlags } from "./posthog.mjs";
+import type { PostHogFlags } from './posthog.mjs';
 
 let instance: PostHogFlags | undefined;
 

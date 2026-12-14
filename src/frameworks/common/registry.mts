@@ -13,9 +13,7 @@ import { OverlapCheckStrategy } from './layout/quality/overlap-check-strategy.mj
 /**
  * Register every common-namespace strategy on the provided core registry.
  */
-export function registerCommonStrategies(
-  registry: StrategyRegistry<BaseStrategy>,
-): void {
+export function registerCommonStrategies(registry: StrategyRegistry<BaseStrategy>): void {
   registry.register(PlaceLabelsStrategy.method, PlaceLabelsStrategy);
   registry.register(OverlapCheckStrategy.method, OverlapCheckStrategy);
 }

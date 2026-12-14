@@ -6,13 +6,13 @@
 // The stdio transport stays unauthenticated (local, spawned by the client);
 // only the daemon boot (labre-daemon.mts) wires auth middlewares.
 
-import type { JWTVerifyGetKey } from "jose";
-import type { AuthMiddleware } from "./auth-middleware.mjs";
-import { buildJwksAuthMiddleware } from "./jwks-auth.mjs";
+import type { JWTVerifyGetKey } from 'jose';
+import type { AuthMiddleware } from './auth-middleware.mjs';
+import { buildJwksAuthMiddleware } from './jwks-auth.mjs';
 
 // Re-exported so existing importers (daemon hook, tests) keep working after
 // the extraction of the generic core.
-export { tryExtractBearerToken } from "./jwks-auth.mjs";
+export { tryExtractBearerToken } from './jwks-auth.mjs';
 
 export interface SupabaseAuthOptions {
   /** Supabase project URL, e.g. https://xyzcompany.supabase.co */
@@ -24,7 +24,7 @@ export interface SupabaseAuthOptions {
   jwks?: JWTVerifyGetKey;
 }
 
-const DEFAULT_AUDIENCE = "authenticated";
+const DEFAULT_AUDIENCE = 'authenticated';
 
 export function buildSupabaseAuthMiddleware(options: SupabaseAuthOptions): AuthMiddleware {
   return buildJwksAuthMiddleware({
@@ -35,7 +35,7 @@ export function buildSupabaseAuthMiddleware(options: SupabaseAuthOptions): AuthM
     // generic default already reads it.
     // Provenance (issue #33): tokens verified through this preset came from
     // the Supabase issuer — the only source whose bearer can pass RLS.
-    source: "supabase",
+    source: 'supabase',
     // Tokens the Supabase Auth OAuth 2.1 server issues to third-party apps
     // carry `client_id`; they belong to labre's workspace connector only.
     // Both Supabase paths (single `supabase` door and the multi-issuer

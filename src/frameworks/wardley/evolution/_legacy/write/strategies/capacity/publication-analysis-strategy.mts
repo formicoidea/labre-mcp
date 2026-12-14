@@ -8,18 +8,12 @@
 // `wardley:map:climate:position-functional-in-evolution:publication-analysis`. Optional `llmCall`
 // constructor; falls back to `getStrategyLLM('publication-analysis')`.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import type { ComponentInput, EvolutionResult, PhaseDistribution } from '#types/evolution.mjs';
 import type { LLMCall } from '#types/llm.mjs';
 import { phase4Distribution } from '#schemas/inputs.schema.mjs';
-import {
-  centroidEvolution,
-  concentrationConfidence,
-} from '#lib/phase-distribution.mjs';
+import { centroidEvolution, concentrationConfidence } from '#lib/phase-distribution.mjs';
 import { getPrompt } from '#lib/prompts/registry.mjs';
 import { getStrategyLLM } from '#lib/llm/registry.mjs';
 
@@ -37,9 +31,7 @@ function parsePubResponse(text: string): { p1: number; p2: number; p3: number; p
   const m3 = text.match(lineFor('phase3'));
   const m4 = text.match(lineFor('phase4'));
   if (!m1 || !m2 || !m3 || !m4) {
-    throw new Error(
-      `PublicationAnalysisStrategy: could not parse response: ${text.slice(0, 200)}`,
-    );
+    throw new Error(`PublicationAnalysisStrategy: could not parse response: ${text.slice(0, 200)}`);
   }
   const vals = {
     p1: parseFloat(m1[1]),
@@ -112,8 +104,8 @@ export class PublicationAnalysisStrategy extends CoreBaseStrategy<ComponentInput
   ): Promise<StrategyResult<EvolutionResult>> {
     const llmCall: LLMCall | null = component.phaseDistribution
       ? null
-      // any: getStrategyLLM returns an LLM call function — type intentionally open
-      : this._llmCall ?? (await getStrategyLLM('publication-analysis') as LLMCall);
+      : // any: getStrategyLLM returns an LLM call function — type intentionally open
+        (this._llmCall ?? ((await getStrategyLLM('publication-analysis')) as LLMCall));
 
     const { distribution, llmResponse } = await obtainDistribution(component, llmCall);
     const evolution = centroidEvolution(distribution);
@@ -129,12 +121,17 @@ export class PublicationAnalysisStrategy extends CoreBaseStrategy<ComponentInput
           capturedAt,
         },
         ...(component.context
-          ? [{ name: 'context', value: component.context, source: 'user-input' as const, capturedAt }]
+          ? [
+              {
+                name: 'context',
+                value: component.context,
+                source: 'user-input' as const,
+                capturedAt,
+              },
+            ]
           : []),
       ],
-      reasoning: llmResponse
-        ? [{ by: NEW_METHOD_ID, text: llmResponse }]
-        : [],
+      reasoning: llmResponse ? [{ by: NEW_METHOD_ID, text: llmResponse }] : [],
       insights: [],
       result: {
         evolution,
@@ -146,7 +143,6 @@ export class PublicationAnalysisStrategy extends CoreBaseStrategy<ComponentInput
     };
   }
 }
-
 
 // Export internals for testing
 export { parsePubResponse };

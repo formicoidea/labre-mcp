@@ -29,7 +29,6 @@ function testCachePath() {
 // ─── Tests ──────────────────────────────────────────────────────────────────
 
 describe('CpcTaxonomyCache', () => {
-
   beforeEach(async () => {
     await mkdir(TEST_CACHE_DIR, { recursive: true });
   });
@@ -37,7 +36,7 @@ describe('CpcTaxonomyCache', () => {
   describe('getSubclasses', () => {
     it('returns subclasses with titles from BigQuery', async () => {
       const client = createMockClient({
-        'G06': [
+        G06: [
           ['G06F', 8780599, 'ELECTRIC DIGITAL DATA PROCESSING'],
           ['G06Q', 2633447, 'ICT FOR ADMINISTRATIVE PURPOSES'],
           ['G06N', 507836, 'COMPUTING BASED ON SPECIFIC MODELS'],
@@ -59,7 +58,7 @@ describe('CpcTaxonomyCache', () => {
 
     it('uppercases input', async () => {
       const client = createMockClient({
-        'G06': [['G06F', 100]],
+        G06: [['G06F', 100]],
       });
       const cache = new CpcTaxonomyCache({
         bigqueryClient: client,
@@ -76,7 +75,11 @@ describe('CpcTaxonomyCache', () => {
   describe('getGroups', () => {
     it('returns groups from BigQuery', async () => {
       const client = createMockClient({
-        'G06F': [['G06F3/', 2104238], ['G06F9/', 939043], ['G06F16/', 1201612]],
+        G06F: [
+          ['G06F3/', 2104238],
+          ['G06F9/', 939043],
+          ['G06F16/', 1201612],
+        ],
       });
       const cache = new CpcTaxonomyCache({
         bigqueryClient: client,
@@ -93,7 +96,10 @@ describe('CpcTaxonomyCache', () => {
   describe('getSubgroups', () => {
     it('returns subgroups from BigQuery', async () => {
       const client = createMockClient({
-        'G06F9/': [['G06F9/455', 64647], ['G06F9/50', 24327]],
+        'G06F9/': [
+          ['G06F9/455', 64647],
+          ['G06F9/50', 24327],
+        ],
       });
       const cache = new CpcTaxonomyCache({
         bigqueryClient: client,
@@ -145,7 +151,7 @@ describe('CpcTaxonomyCache', () => {
 
       await cache.getSubclasses('G06');
       // Wait for TTL to expire
-      await new Promise(r => setTimeout(r, 10));
+      await new Promise((r) => setTimeout(r, 10));
       await cache.getSubclasses('G06');
       assert.equal(queryCount, 2, 'Should re-query after TTL');
     });
@@ -155,7 +161,10 @@ describe('CpcTaxonomyCache', () => {
     it('persists cache to disk and loads on new instance', async () => {
       const path = testCachePath();
       const client = createMockClient({
-        'G06': [['G06F', 100], ['G06N', 50]],
+        G06: [
+          ['G06F', 100],
+          ['G06N', 50],
+        ],
       });
 
       // First instance: fetch and persist
@@ -213,7 +222,9 @@ describe('CpcTaxonomyCache', () => {
 
     it('returns empty array when BigQuery query fails', async () => {
       const client = {
-        query: async () => { throw new Error('BigQuery error'); },
+        query: async () => {
+          throw new Error('BigQuery error');
+        },
       };
       const cache = new CpcTaxonomyCache({
         bigqueryClient: client,
@@ -227,7 +238,12 @@ describe('CpcTaxonomyCache', () => {
 
     it('filters out null codes from BigQuery response', async () => {
       const client = {
-        query: async () => [[{ code: 'G06F', cnt: 100 }, { code: null, cnt: 0 }]],
+        query: async () => [
+          [
+            { code: 'G06F', cnt: 100 },
+            { code: null, cnt: 0 },
+          ],
+        ],
       };
       const cache = new CpcTaxonomyCache({
         bigqueryClient: client,
@@ -245,7 +261,7 @@ describe('CpcTaxonomyCache', () => {
     it('clears memory and disk cache', async () => {
       const path = testCachePath();
       const client = createMockClient({
-        'G06': [['G06F', 100]],
+        G06: [['G06F', 100]],
       });
       const cache = new CpcTaxonomyCache({
         bigqueryClient: client,
@@ -264,8 +280,8 @@ describe('CpcTaxonomyCache', () => {
   describe('size', () => {
     it('tracks number of cached entries', async () => {
       const client = createMockClient({
-        'G06': [['G06F', 100]],
-        'H04': [['H04L', 200]],
+        G06: [['G06F', 100]],
+        H04: [['H04L', 200]],
       });
       const cache = new CpcTaxonomyCache({
         bigqueryClient: client,
@@ -284,7 +300,7 @@ describe('CpcTaxonomyCache', () => {
   describe('getCpcTitle', () => {
     it('returns title from cache after lookup', async () => {
       const client = createMockClient({
-        'G06': [['G06F', 100, 'ELECTRIC DIGITAL DATA PROCESSING']],
+        G06: [['G06F', 100, 'ELECTRIC DIGITAL DATA PROCESSING']],
       });
       const cache = new CpcTaxonomyCache({
         bigqueryClient: client,
@@ -303,11 +319,15 @@ describe('CpcTaxonomyCache', () => {
     it('persists titles through disk cache', async () => {
       const path = testCachePath();
       const client = createMockClient({
-        'G06': [['G06F', 100, 'ELECTRIC DIGITAL DATA PROCESSING']],
+        G06: [['G06F', 100, 'ELECTRIC DIGITAL DATA PROCESSING']],
       });
 
       // First instance: populate
-      const cache1 = new CpcTaxonomyCache({ bigqueryClient: client, queryOptions: {}, cachePath: path });
+      const cache1 = new CpcTaxonomyCache({
+        bigqueryClient: client,
+        queryOptions: {},
+        cachePath: path,
+      });
       await cache1.getSubclasses('G06');
 
       // Clear title store to simulate new process
@@ -316,7 +336,11 @@ describe('CpcTaxonomyCache', () => {
       // Second instance: load from disk
       const cache2 = new CpcTaxonomyCache({ bigqueryClient: null, cachePath: path });
       // Re-populate from disk (need to re-write cache since clear wiped it)
-      const cache3 = new CpcTaxonomyCache({ bigqueryClient: client, queryOptions: {}, cachePath: path });
+      const cache3 = new CpcTaxonomyCache({
+        bigqueryClient: client,
+        queryOptions: {},
+        cachePath: path,
+      });
       await cache3.getSubclasses('G06');
 
       // New instance loads from disk and registers titles

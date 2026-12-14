@@ -5,7 +5,12 @@ import { RenderWardleyMapImageEmitSvgStrategy } from '#frameworks/render/wardley
 import { WardleyMapSchema } from '#schemas/wardley-map.schema.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 
-const ctx: RequestContext = { projectId: 'p', projectRoot: '/tmp/p', sessionId: 's', domain: 'wardley' };
+const ctx: RequestContext = {
+  projectId: 'p',
+  projectRoot: '/tmp/p',
+  sessionId: 's',
+  domain: 'wardley',
+};
 
 describe('wardley:map:basemap:generate:default (real, renderer schema)', () => {
   it('produces a canonical WardleyMap skeleton from a prompt + context', async () => {

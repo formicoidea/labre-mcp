@@ -24,10 +24,7 @@ import type { RequestContext } from '#core/context/request-context.mjs';
 import { resetRecipeCache } from '#core/recipe/recipe-loader.mjs';
 import { setPostHogFlags } from '#lib/flags/state.mjs';
 import type { PostHogFlags } from '#lib/flags/posthog.mjs';
-import {
-  setLLMCallForTesting,
-  resetLLMRegistryCache,
-} from '#lib/llm/registry.mjs';
+import { setLLMCallForTesting, resetLLMRegistryCache } from '#lib/llm/registry.mjs';
 import { resetPromptRegistryCache } from '#lib/prompts/registry.mjs';
 import { resetPromptsConfigCache } from '#lib/prompts/config.loader.mjs';
 // Side-effect: registers the identifyCapability parser the temp config references.
@@ -96,7 +93,12 @@ async function writeIdentifyRecipe(): Promise<string> {
       domain: 'wardley',
       tool: 'map',
       steps: [
-        { stepId: 'identify', tool: 'wardley:map:node:identify:default', in: '$.input', out: '$.result' },
+        {
+          stepId: 'identify',
+          tool: 'wardley:map:node:identify:default',
+          in: '$.input',
+          out: '$.result',
+        },
       ],
       listeners: {},
     }),
@@ -107,9 +109,7 @@ async function writeIdentifyRecipe(): Promise<string> {
 
 // Recording fake PostHogFlags: assigns identify-capability → variant-b and
 // records every telemetry capture. isRecipeEnabled allows (fail-open shape).
-function buildVariantFlags(
-  variants: Record<string, string>,
-): PostHogFlags & {
+function buildVariantFlags(variants: Record<string, string>): PostHogFlags & {
   captured: Array<{ event: string; distinctId: string; properties?: Record<string, unknown> }>;
 } {
   const captured: Array<{
@@ -160,14 +160,18 @@ describe('run-recipe: prompt-experiment variant assignment (E2E)', () => {
     setPostHogFlags(flags);
 
     const calls: Array<{ system: string | undefined; user: string }> = [];
-    setLLMCallForTesting('identify-capability', 'text', async (
-      user: string,
-      _schema: unknown,
-      opts: { systemPrompt?: string } | undefined,
-    ): Promise<string> => {
-      calls.push({ system: opts?.systemPrompt, user });
-      return CANNED_RESPONSE;
-    });
+    setLLMCallForTesting(
+      'identify-capability',
+      'text',
+      async (
+        user: string,
+        _schema: unknown,
+        opts: { systemPrompt?: string } | undefined,
+      ): Promise<string> => {
+        calls.push({ system: opts?.systemPrompt, user });
+        return CANNED_RESPONSE;
+      },
+    );
 
     const ctx: RequestContext = {
       projectId: 'test',
@@ -195,10 +199,7 @@ describe('run-recipe: prompt-experiment variant assignment (E2E)', () => {
     // 2. mcp_run_end carries the PostHog-native $feature/ attribution property.
     const runEnd = flags.captured.find((c) => c.event === 'mcp_run_end');
     assert.ok(runEnd, 'mcp_run_end must be captured');
-    assert.equal(
-      runEnd.properties?.['$feature/mcp-prompt-identify-capability'],
-      'variant-b',
-    );
+    assert.equal(runEnd.properties?.['$feature/mcp-prompt-identify-capability'], 'variant-b');
     // Same distinctId as the gate (the authenticated user).
     assert.equal(runEnd.distinctId, 'user-42');
   });
@@ -212,14 +213,18 @@ describe('run-recipe: prompt-experiment variant assignment (E2E)', () => {
     setPostHogFlags(flags);
 
     const calls: Array<{ system: string | undefined; user: string }> = [];
-    setLLMCallForTesting('identify-capability', 'text', async (
-      user: string,
-      _schema: unknown,
-      _opts: { systemPrompt?: string } | undefined,
-    ): Promise<string> => {
-      calls.push({ system: _opts?.systemPrompt, user });
-      return CANNED_RESPONSE;
-    });
+    setLLMCallForTesting(
+      'identify-capability',
+      'text',
+      async (
+        user: string,
+        _schema: unknown,
+        _opts: { systemPrompt?: string } | undefined,
+      ): Promise<string> => {
+        calls.push({ system: _opts?.systemPrompt, user });
+        return CANNED_RESPONSE;
+      },
+    );
 
     const ctx: RequestContext = {
       projectId: 'test',

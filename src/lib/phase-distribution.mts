@@ -18,10 +18,7 @@ import type { PhaseDistribution } from '../schemas/inputs.schema.mjs';
 export function centroidEvolution(dist: PhaseDistribution): number {
   const sum = dist.bins.reduce((s, b) => s + b.probability, 0);
   if (sum === 0) return 0;
-  const centroid = dist.bins.reduce(
-    (s, b) => s + (b.probability / sum) * b.position,
-    0,
-  );
+  const centroid = dist.bins.reduce((s, b) => s + (b.probability / sum) * b.position, 0);
   return Math.round(centroid * 1000) / 1000;
 }
 
@@ -32,7 +29,7 @@ export function centroidEvolution(dist: PhaseDistribution): number {
 function normalizedEntropy(dist: PhaseDistribution): number {
   const sum = dist.bins.reduce((s, b) => s + b.probability, 0);
   if (sum === 0) return 1;
-  const probs = dist.bins.map(b => b.probability / sum).filter(p => p > 0);
+  const probs = dist.bins.map((b) => b.probability / sum).filter((p) => p > 0);
   if (probs.length <= 1) return 0;
   const maxEntropy = Math.log(probs.length);
   const entropy = -probs.reduce((s, p) => s + p * Math.log(p), 0);

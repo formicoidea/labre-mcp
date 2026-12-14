@@ -4,35 +4,35 @@
 // (custom audience, issuer URL, namespaced role claim) doubles as the
 // multi-provider smoke.
 
-import { test, describe } from "node:test";
-import assert from "node:assert/strict";
-import { SignJWT, generateKeyPair, exportJWK, createLocalJWKSet } from "jose";
-import { buildJwksAuthMiddleware } from "./jwks-auth.mjs";
-import { AuthenticationError } from "./auth-middleware.mjs";
-import type { RequestContext } from "../context/request-context.mjs";
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { SignJWT, generateKeyPair, exportJWK, createLocalJWKSet } from 'jose';
+import { buildJwksAuthMiddleware } from './jwks-auth.mjs';
+import { AuthenticationError } from './auth-middleware.mjs';
+import type { RequestContext } from '../context/request-context.mjs';
 
 const CONTEXT: RequestContext = {
-  projectId: "p",
-  projectRoot: "/tmp/p",
-  sessionId: "s",
-  domain: "wardley",
+  projectId: 'p',
+  projectRoot: '/tmp/p',
+  sessionId: 's',
+  domain: 'wardley',
 };
 
-const ISSUER = "https://tenant.okta.example/oauth2/default";
-const AUDIENCE = "api://labre-mcp";
-const ROLE_CLAIM = "https://labre.example/role";
+const ISSUER = 'https://tenant.okta.example/oauth2/default';
+const AUDIENCE = 'api://labre-mcp';
+const ROLE_CLAIM = 'https://labre.example/role';
 
 async function setup() {
-  const { privateKey, publicKey } = await generateKeyPair("ES256");
+  const { privateKey, publicKey } = await generateKeyPair('ES256');
   const jwk = await exportJWK(publicKey);
-  jwk.alg = "ES256";
+  jwk.alg = 'ES256';
   const jwks = createLocalJWKSet({ keys: [jwk] });
   const sign = (claims: Record<string, unknown>, opts?: { issuer?: string }) => {
     let jwt = new SignJWT(claims)
-      .setProtectedHeader({ alg: "ES256" })
-      .setSubject("user-1")
+      .setProtectedHeader({ alg: 'ES256' })
+      .setSubject('user-1')
       .setAudience(AUDIENCE)
-      .setExpirationTime("5m");
+      .setExpirationTime('5m');
     if (opts?.issuer !== undefined) jwt = jwt.setIssuer(opts.issuer);
     return jwt.sign(privateKey);
   };
@@ -41,42 +41,42 @@ async function setup() {
 
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
-describe("buildJwksAuthMiddleware (generic OIDC core)", () => {
-  test("enforces the issuer when configured", async () => {
+describe('buildJwksAuthMiddleware (generic OIDC core)', () => {
+  test('enforces the issuer when configured', async () => {
     const { jwks, sign } = await setup();
     const mw = buildJwksAuthMiddleware({ jwks, audience: AUDIENCE, issuer: ISSUER });
 
     const good = await sign({}, { issuer: ISSUER });
     const ctx = await mw.authenticate(bearer(good), CONTEXT);
-    assert.equal(ctx.auth?.userId, "user-1");
+    assert.equal(ctx.auth?.userId, 'user-1');
 
-    const wrong = await sign({}, { issuer: "https://evil.example" });
+    const wrong = await sign({}, { issuer: 'https://evil.example' });
     await assert.rejects(mw.authenticate(bearer(wrong), CONTEXT), AuthenticationError);
 
     const missing = await sign({});
     await assert.rejects(mw.authenticate(bearer(missing), CONTEXT), AuthenticationError);
   });
 
-  test("reads the role from a custom (namespaced) claim", async () => {
+  test('reads the role from a custom (namespaced) claim', async () => {
     const { jwks, sign } = await setup();
     const mw = buildJwksAuthMiddleware({ jwks, audience: AUDIENCE, roleClaim: ROLE_CLAIM });
 
-    const token = await sign({ [ROLE_CLAIM]: "analyst", role: "ignored-default" });
+    const token = await sign({ [ROLE_CLAIM]: 'analyst', role: 'ignored-default' });
     const ctx = await mw.authenticate(bearer(token), CONTEXT);
-    assert.equal(ctx.auth?.role, "analyst");
+    assert.equal(ctx.auth?.role, 'analyst');
   });
 
-  test("non-string role claim values leave role undefined", async () => {
+  test('non-string role claim values leave role undefined', async () => {
     const { jwks, sign } = await setup();
     const mw = buildJwksAuthMiddleware({ jwks, audience: AUDIENCE, roleClaim: ROLE_CLAIM });
 
-    const token = await sign({ [ROLE_CLAIM]: ["group-a", "group-b"] });
+    const token = await sign({ [ROLE_CLAIM]: ['group-a', 'group-b'] });
     const ctx = await mw.authenticate(bearer(token), CONTEXT);
-    assert.equal(ctx.auth?.userId, "user-1");
+    assert.equal(ctx.auth?.userId, 'user-1');
     assert.equal(ctx.auth?.role, undefined);
   });
 
-  test("requires jwksUrl or an injected jwks resolver", () => {
+  test('requires jwksUrl or an injected jwks resolver', () => {
     assert.throws(() => buildJwksAuthMiddleware({ audience: AUDIENCE }), /jwksUrl/);
   });
 
@@ -88,7 +88,7 @@ describe("buildJwksAuthMiddleware (generic OIDC core)", () => {
   // still pins the CURRENT behaviour of the middleware — it is the tripwire
   // that will fail loudly if the pending auth decision (stop retaining an
   // unused bearer, red zone) is ever taken, which is exactly what we want.
-  test("threads the verified raw bearer as auth.token (RLS pass-through)", async () => {
+  test('threads the verified raw bearer as auth.token (RLS pass-through)', async () => {
     const { jwks, sign } = await setup();
     const mw = buildJwksAuthMiddleware({ jwks, audience: AUDIENCE });
 
@@ -104,6 +104,6 @@ describe("buildJwksAuthMiddleware (generic OIDC core)", () => {
     const mw = buildJwksAuthMiddleware({ jwks, audience: AUDIENCE });
 
     const ctx = await mw.authenticate(bearer(await sign({})), CONTEXT);
-    assert.equal(ctx.auth?.source, "oidc");
+    assert.equal(ctx.auth?.source, 'oidc');
   });
 });

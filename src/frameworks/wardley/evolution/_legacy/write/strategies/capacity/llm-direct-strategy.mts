@@ -12,10 +12,7 @@
 // in `reasoning[0].text` (gratuitous — no extra cost). Signals capture
 // the typed inputs (capability/date/context).
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import type { ComponentInput, EvolutionResult } from '#types/evolution.mjs';
 import { getPrompt, type BuiltPrompt } from '#lib/prompts/registry.mjs';
@@ -45,13 +42,17 @@ export function lastKeyLine(text: string, key: string): string | undefined {
 export function parseLLMDirectResponse(text: string): { evolution: number; confidence: number } {
   const rawEvolution = lastKeyLine(text, 'evolution');
   if (rawEvolution === undefined) {
-    throw new Error(`LLMDirectStrategy: no "evolution=" line in the LLM response: ${text.slice(0, 200)}`);
+    throw new Error(
+      `LLMDirectStrategy: no "evolution=" line in the LLM response: ${text.slice(0, 200)}`,
+    );
   }
   const evolution = Number.parseFloat(rawEvolution);
-  if (!Number.isFinite(evolution)) throw new Error(`LLMDirectStrategy: "evolution=${rawEvolution}" is not a number`);
+  if (!Number.isFinite(evolution))
+    throw new Error(`LLMDirectStrategy: "evolution=${rawEvolution}" is not a number`);
   const rawConfidence = lastKeyLine(text, 'confidence');
   const confidence = rawConfidence === undefined ? 0.6 : Number.parseFloat(rawConfidence);
-  if (!Number.isFinite(confidence)) throw new Error(`LLMDirectStrategy: "confidence=${rawConfidence}" is not a number`);
+  if (!Number.isFinite(confidence))
+    throw new Error(`LLMDirectStrategy: "confidence=${rawConfidence}" is not a number`);
   return { evolution, confidence };
 }
 
@@ -96,7 +97,10 @@ function buildPrompt(component: ComponentInput): BuiltPrompt {
       });
 }
 
-function parseResponse(response: string, component: ComponentInput): { evolution: number; confidence: number } {
+function parseResponse(
+  response: string,
+  component: ComponentInput,
+): { evolution: number; confidence: number } {
   const p = getPrompt('historical-evolution', promptName(component, component.capability != null));
   // any: registry parse signature is dynamic
   return p.parse(response) as { evolution: number; confidence: number };
@@ -122,7 +126,7 @@ export class LLMDirectStrategy extends CoreBaseStrategy<ComponentInput, Evolutio
     // any: getStrategyLLM returns an LLM call function — type intentionally open.
     // 'llm-direct' is the short strategy key in llm.config.json. The 5-segment
     // NEW_METHOD_ID is the canonical methodId for the core registry.
-    const llmCall: LlmCallFn = this._llmCall ?? (await getStrategyLLM('llm-direct') as LlmCallFn);
+    const llmCall: LlmCallFn = this._llmCall ?? ((await getStrategyLLM('llm-direct')) as LlmCallFn);
 
     const built = buildPrompt(component);
     const response = await llmCall(built.user, undefined, { systemPrompt: built.system });
@@ -134,13 +138,38 @@ export class LLMDirectStrategy extends CoreBaseStrategy<ComponentInput, Evolutio
     const capturedAt = new Date().toISOString();
     return {
       signals: [
-        ...(component.capability ? [{ name: 'capability', value: component.capability, source: 'user-input' as const, capturedAt }] : []),
-        ...(component.date ? [{ name: 'date', value: String(component.date), source: 'user-input' as const, capturedAt }] : []),
-        ...(component.context ? [{ name: 'context', value: component.context, source: 'user-input' as const, capturedAt }] : []),
+        ...(component.capability
+          ? [
+              {
+                name: 'capability',
+                value: component.capability,
+                source: 'user-input' as const,
+                capturedAt,
+              },
+            ]
+          : []),
+        ...(component.date
+          ? [
+              {
+                name: 'date',
+                value: String(component.date),
+                source: 'user-input' as const,
+                capturedAt,
+              },
+            ]
+          : []),
+        ...(component.context
+          ? [
+              {
+                name: 'context',
+                value: component.context,
+                source: 'user-input' as const,
+                capturedAt,
+              },
+            ]
+          : []),
       ],
-      reasoning: [
-        { by: NEW_METHOD_ID, text: response },
-      ],
+      reasoning: [{ by: NEW_METHOD_ID, text: response }],
       insights: [],
       result: {
         evolution,
@@ -150,4 +179,3 @@ export class LLMDirectStrategy extends CoreBaseStrategy<ComponentInput, Evolutio
     };
   }
 }
-

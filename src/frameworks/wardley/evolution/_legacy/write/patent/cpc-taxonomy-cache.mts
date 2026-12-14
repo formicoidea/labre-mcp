@@ -156,14 +156,24 @@ export function setCpcTitle(code: string, title: string): void {
 // ─── CpcTaxonomyCache class ────────────────────────────────────────────────
 
 export class CpcTaxonomyCache {
-  _client: any;  // any: BigQuery client (lazy, no exposed types)
+  _client: any; // any: BigQuery client (lazy, no exposed types)
   _queryOptions: Record<string, unknown>;
   _cachePath: string;
   _ttlMs: number;
   _memory: Map<string, { children: CpcEntry[]; fetchedAt: number }>;
   _diskLoaded: boolean;
 
-  constructor({ bigqueryClient, queryOptions, cachePath, ttlMs }: { bigqueryClient?: any; queryOptions?: Record<string, unknown>; cachePath?: string; ttlMs?: number } = {}) {
+  constructor({
+    bigqueryClient,
+    queryOptions,
+    cachePath,
+    ttlMs,
+  }: {
+    bigqueryClient?: any;
+    queryOptions?: Record<string, unknown>;
+    cachePath?: string;
+    ttlMs?: number;
+  } = {}) {
     this._client = bigqueryClient || null;
     this._queryOptions = queryOptions || {};
     this._cachePath = cachePath || DEFAULT_CACHE_PATH;
@@ -212,7 +222,7 @@ export class CpcTaxonomyCache {
   async _getOrFetch(parentCode: string, sql: string): Promise<CpcEntry[]> {
     // Check memory cache first
     const cached = this._memory.get(parentCode);
-    if (cached && (Date.now() - cached.fetchedAt) < this._ttlMs) {
+    if (cached && Date.now() - cached.fetchedAt < this._ttlMs) {
       // Re-register titles (may have been lost if title store was cleared)
       for (const child of cached.children) setCpcTitle(child.code, child.title ?? child.code);
       return cached.children;
@@ -224,7 +234,7 @@ export class CpcTaxonomyCache {
       this._diskLoaded = true;
 
       const diskCached = this._memory.get(parentCode);
-      if (diskCached && (Date.now() - diskCached.fetchedAt) < this._ttlMs) {
+      if (diskCached && Date.now() - diskCached.fetchedAt < this._ttlMs) {
         for (const child of diskCached.children) setCpcTitle(child.code, child.title ?? child.code);
         return diskCached.children;
       }
@@ -267,7 +277,10 @@ export class CpcTaxonomyCache {
         }));
     } catch (err) {
       if (typeof process !== 'undefined' && process.env.WARDLEY_VERBOSE) {
-        console.error(`CpcTaxonomyCache: BigQuery fetch failed for "${parentCode}":`, toErrorMessage(err));
+        console.error(
+          `CpcTaxonomyCache: BigQuery fetch failed for "${parentCode}":`,
+          toErrorMessage(err),
+        );
       }
       return [];
     }
@@ -312,7 +325,9 @@ export class CpcTaxonomyCache {
     _titleStore.clear();
     try {
       await writeFile(this._cachePath, '{}', 'utf-8');
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   /** Get the number of cached entries. */
@@ -330,7 +345,8 @@ export class CpcTaxonomyCache {
  */
 export async function createTaxonomyCache(options: { cachePath?: string; ttlMs?: number } = {}) {
   try {
-    const { resolveConfig, getClient, defaultQueryOptions } = await import('#lib/patent/bigquery-client.mjs');
+    const { resolveConfig, getClient, defaultQueryOptions } =
+      await import('#lib/patent/bigquery-client.mjs');
     const config = resolveConfig();
     const client = await getClient(config);
     const queryOptions = defaultQueryOptions(config);

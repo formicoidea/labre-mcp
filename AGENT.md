@@ -54,6 +54,10 @@ labre-mcp/
 ```
 
 
+# Development
+
+Use Node 24 LTS and the pnpm version in package.json. Run `pnpm install --frozen-lockfile`. Use `pnpm dev` for HTTP, `pnpm mcp:stdio` for stdio, `pnpm format` for owned sources, `pnpm lint`, `pnpm typecheck` and `pnpm build` for validation. Keep both NodeNext type checks on native TypeScript 7. The Vitest suite only covers scripts. Preserve Node test process isolation and both package export conditions. See [the toolchain report](docs/technical/dev-toolchain.md).
+
 # Delivery (usine)
 
 - Finish every task with the `land` skill of the `usine` plugin (loaded by `.claude/settings.json`): it runs `pnpm ci:local` and `.usine/obligations.json`, a fresh reviewer and `/security-review`, then opens or merges the PR. Pushing or merging without a green `ci:local` on the head commit is refused by the plugin; never bypass a hook.
@@ -71,13 +75,13 @@ labre-mcp/
 
 ## TypeScript
 
-6. Use `.mts` (never `.ts`) for ESM strict modules; scripts run via `tsx`, production compiles to `.mjs`
+6. Use `.mts` (never `.ts`) for ESM strict modules; scripts run via `node --import vite-plus/register --conditions labre-mcp-dev`, production compiles to `.mjs`
 7. Strict typing by default. `any` / `unknown` require a `// any: <reason>` comment justifying the escape hatch
 8. Zod schemas are the single source of truth for runtime contracts
 
 ## Tests
 
-9. During refactors run only the targeted unit test files (e.g. `npx tsx --test "src/core/**/*.test.mts"`) — never `npm test` complete (some tests call real LLMs and burn quota / time)
+9. During refactors run targeted tests with `node --import vite-plus/register --conditions labre-mcp-dev --test "src/core/**/*.test.mts"` or `pnpm test:scripts` (Vitest). Use `pnpm ci:local` for delivery with the example profile and no provider keys. Never run live LLM scenarios as a routine check.
 10. Don't replay the mcp end-to-end command just to re-validate something the unit tests already cover (token economy)
 
 ## Prompts (ARCH-21 category 2)

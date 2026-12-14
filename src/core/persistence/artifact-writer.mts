@@ -6,14 +6,14 @@
 // Default location: ~/.labre-mcp/runs/<projectId>/<runId>.json
 // Override via RequestContext.artifactDir for project-local benchmarks.
 
-import { mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
-import { homedir } from "node:os";
-import type { PipelineEvent } from "../bus/event.schema.mjs";
-import type { RequestContext } from "../context/request-context.mjs";
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { homedir } from 'node:os';
+import type { PipelineEvent } from '../bus/event.schema.mjs';
+import type { RequestContext } from '../context/request-context.mjs';
 
 export interface ArtifactBody {
-  schemaVersion: "1.0";
+  schemaVersion: '1.0';
   recipeRunId: string;
   sessionId: string;
   domain: string;
@@ -27,7 +27,7 @@ export interface ArtifactBody {
 }
 
 export function defaultArtifactDir(projectId: string): string {
-  return join(homedir(), ".labre-mcp", "runs", projectId);
+  return join(homedir(), '.labre-mcp', 'runs', projectId);
 }
 
 export interface WriteArtifactOptions {
@@ -49,7 +49,7 @@ export async function writeArtifact(options: WriteArtifactOptions): Promise<stri
   await mkdir(targetDir, { recursive: true });
 
   const body: ArtifactBody = {
-    schemaVersion: "1.0",
+    schemaVersion: '1.0',
     recipeRunId,
     sessionId: context.sessionId,
     domain: context.domain,
@@ -62,6 +62,6 @@ export async function writeArtifact(options: WriteArtifactOptions): Promise<stri
   };
 
   const targetPath = join(targetDir, `${recipeRunId}.json`);
-  await writeFile(targetPath, JSON.stringify(body, null, 2), "utf8");
+  await writeFile(targetPath, JSON.stringify(body, null, 2), 'utf8');
   return targetPath;
 }

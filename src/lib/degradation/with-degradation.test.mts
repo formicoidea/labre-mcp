@@ -13,7 +13,9 @@ function silenceStdout(): () => void {
     if (str.includes('"notifications/')) return true;
     return original(chunk, ..._args);
   };
-  return () => { (process.stdout as any).write = original; };
+  return () => {
+    (process.stdout as any).write = original;
+  };
 }
 
 describe('tryDegrade', () => {
@@ -39,7 +41,9 @@ describe('tryDegrade', () => {
     const value = await tryDegrade(
       c,
       'bigquery',
-      async () => { throw new Error('connection refused'); },
+      async () => {
+        throw new Error('connection refused');
+      },
       'fallback',
     );
     assert.equal(value, 'fallback');
@@ -55,7 +59,9 @@ describe('tryDegrade', () => {
     await tryDegrade(
       c,
       'llm',
-      async () => { throw new Error('401'); },
+      async () => {
+        throw new Error('401');
+      },
       null,
       { recoverable: false },
     );
@@ -67,7 +73,9 @@ describe('tryDegrade', () => {
     await tryDegrade(
       c,
       'llm',
-      async () => { throw new Error('boom'); },
+      async () => {
+        throw new Error('boom');
+      },
       null,
       { severity: 'error' },
     );
@@ -79,7 +87,9 @@ describe('tryDegrade', () => {
     const value = await tryDegrade(
       c,
       'sync',
-      () => { throw new Error('sync boom'); },
+      () => {
+        throw new Error('sync boom');
+      },
       'fb',
     );
     assert.equal(value, 'fb');

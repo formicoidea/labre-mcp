@@ -19,7 +19,11 @@ function chunk(type: string, data: Buffer): Buffer {
   return out; // trailing 4 CRC bytes stay zero
 }
 
-function ihdr(width: number, height: number, opts: { bitDepth?: number; colorType?: number; interlace?: number } = {}): Buffer {
+function ihdr(
+  width: number,
+  height: number,
+  opts: { bitDepth?: number; colorType?: number; interlace?: number } = {},
+): Buffer {
   const data = Buffer.alloc(13);
   data.writeUInt32BE(width, 0);
   data.writeUInt32BE(height, 4);
@@ -49,12 +53,23 @@ function filterRow(filter: number, row: Buffer, prev: Buffer | null, channels: n
     const upLeft = prev !== null && i >= channels ? prev[i - channels] : 0;
     let predictor: number;
     switch (filter) {
-      case 0: predictor = 0; break;
-      case 1: predictor = left; break;
-      case 2: predictor = up; break;
-      case 3: predictor = (left + up) >> 1; break;
-      case 4: predictor = paeth(left, up, upLeft); break;
-      default: throw new Error(`bad filter ${filter}`);
+      case 0:
+        predictor = 0;
+        break;
+      case 1:
+        predictor = left;
+        break;
+      case 2:
+        predictor = up;
+        break;
+      case 3:
+        predictor = (left + up) >> 1;
+        break;
+      case 4:
+        predictor = paeth(left, up, upLeft);
+        break;
+      default:
+        throw new Error(`bad filter ${filter}`);
     }
     out[i + 1] = (row[i] - predictor) & 0xff;
   }
@@ -62,7 +77,13 @@ function filterRow(filter: number, row: Buffer, prev: Buffer | null, channels: n
 }
 
 /** Assemble a whole PNG from raw (unfiltered) scanlines + a filter per row. */
-function buildPng(width: number, height: number, colorType: 2 | 6, raw: Buffer, filters: number[]): Buffer {
+function buildPng(
+  width: number,
+  height: number,
+  colorType: 2 | 6,
+  raw: Buffer,
+  filters: number[],
+): Buffer {
   const channels = colorType === 6 ? 4 : 3;
   const stride = width * channels;
   const rows: Buffer[] = [];
@@ -82,10 +103,7 @@ function buildPng(width: number, height: number, colorType: 2 | 6, raw: Buffer, 
 describe('decodePng', () => {
   it('decodes 8-bit RGBA with a plain (None) filter', () => {
     // 2x2: red, green / blue, half-transparent white
-    const raw = Buffer.from([
-      255, 0, 0, 255,   0, 255, 0, 255,
-      0, 0, 255, 255,   255, 255, 255, 128,
-    ]);
+    const raw = Buffer.from([255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 128]);
     const png = decodePng(buildPng(2, 2, 6, raw, [0, 0]));
     assert.equal(png.width, 2);
     assert.equal(png.height, 2);
@@ -96,10 +114,7 @@ describe('decodePng', () => {
   });
 
   it('decodes 8-bit RGB and expands it to opaque RGBA', () => {
-    const raw = Buffer.from([
-      10, 20, 30,   40, 50, 60,
-      70, 80, 90,   224, 82, 82,
-    ]);
+    const raw = Buffer.from([10, 20, 30, 40, 50, 60, 70, 80, 90, 224, 82, 82]);
     const png = decodePng(buildPng(2, 2, 2, raw, [0, 0]));
     assert.deepEqual(pixelAt(png, 0, 0), [10, 20, 30, 255]);
     assert.deepEqual(pixelAt(png, 1, 1), [224, 82, 82, 255]);
@@ -154,7 +169,12 @@ describe('decodePng', () => {
       ['no IDAT', Buffer.concat([SIGNATURE, ihdr(1, 1), chunk('IEND', Buffer.alloc(0))])],
       [
         'corrupt IDAT',
-        Buffer.concat([SIGNATURE, ihdr(1, 1), chunk('IDAT', Buffer.from([1, 2, 3])), chunk('IEND', Buffer.alloc(0))]),
+        Buffer.concat([
+          SIGNATURE,
+          ihdr(1, 1),
+          chunk('IDAT', Buffer.from([1, 2, 3])),
+          chunk('IEND', Buffer.alloc(0)),
+        ]),
       ],
       [
         'scanlines shorter than the geometry',
@@ -175,7 +195,12 @@ describe('decodePng', () => {
 describe('pixelAt', () => {
   it('throws RangeError outside the canvas', () => {
     const png = decodePng(buildPng(2, 1, 6, Buffer.from([0, 0, 0, 255, 0, 0, 0, 255]), [0]));
-    for (const [x, y] of [[-1, 0], [2, 0], [0, 1], [0.5, 0]] as const) {
+    for (const [x, y] of [
+      [-1, 0],
+      [2, 0],
+      [0, 1],
+      [0.5, 0],
+    ] as const) {
       assert.throws(() => pixelAt(png, x, y), RangeError);
     }
   });

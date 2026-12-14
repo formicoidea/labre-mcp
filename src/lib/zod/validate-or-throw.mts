@@ -20,11 +20,7 @@ import type { ZodType } from 'zod';
  * ``Recipe ${path}`` or ``LLM config at ${path}``); it is rendered verbatim
  * before the trailing " failed validation:".
  */
-export function validateOrThrow<T>(
-  schema: ZodType<T>,
-  value: unknown,
-  contextLabel: string,
-): T {
+export function validateOrThrow<T>(schema: ZodType<T>, value: unknown, contextLabel: string): T {
   const result = schema.safeParse(value);
   if (!result.success) {
     const details = result.error.issues

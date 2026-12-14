@@ -32,7 +32,11 @@ const __dirname = dirname(__filename);
 // ─── Reference Data ────────────────────────────────────────────────────────
 
 /** @type {object[]|null} Cached property reference from evolution-properties.json */
-interface PropertyDef { name: string; id?: string; phases?: Record<string, string> }
+interface PropertyDef {
+  name: string;
+  id?: string;
+  phases?: Record<string, string>;
+}
 let _propertiesRef: PropertyDef[] | null = null;
 
 /**
@@ -198,23 +202,29 @@ const FALLBACK_PROPERTIES = [
  * @param {object[]} properties  - The 12-property reference
  * @returns {string} LLM prompt
  */
-function buildAutoPrompt(solutionName: string, context: string, properties: PropertyDef[]): BuiltPrompt {
-  const propertyBlock = properties.map((prop, i) => {
-    const phases = prop.phases || {};
-    return [
-      `${i + 1}. ${prop.name}`,
-      `   Phase 1 (Genesis):   ${phases['1'] || 'N/A'}`,
-      `   Phase 2 (Custom):    ${phases['2'] || 'N/A'}`,
-      `   Phase 3 (Product):   ${phases['3'] || 'N/A'}`,
-      `   Phase 4 (Commodity): ${phases['4'] || 'N/A'}`,
-    ].join('\n');
-  }).join('\n\n');
+function buildAutoPrompt(
+  solutionName: string,
+  context: string,
+  properties: PropertyDef[],
+): BuiltPrompt {
+  const propertyBlock = properties
+    .map((prop, i) => {
+      const phases = prop.phases || {};
+      return [
+        `${i + 1}. ${prop.name}`,
+        `   Phase 1 (Genesis):   ${phases['1'] || 'N/A'}`,
+        `   Phase 2 (Custom):    ${phases['2'] || 'N/A'}`,
+        `   Phase 3 (Product):   ${phases['3'] || 'N/A'}`,
+        `   Phase 4 (Commodity): ${phases['4'] || 'N/A'}`,
+      ].join('\n');
+    })
+    .join('\n\n');
 
   return getPrompt('properties-strategy', 'auto').build({
     solution_name: solutionName,
     context_line: context ? `Context: ${context}` : '',
     property_block: propertyBlock,
-    format_lines: properties.map(p => `${p.name}=PHASE|reason`).join('\n'),
+    format_lines: properties.map((p) => `${p.name}=PHASE|reason`).join('\n'),
   });
 }
 
@@ -226,7 +236,11 @@ function buildAutoPrompt(solutionName: string, context: string, properties: Prop
  * @param {object} property      - Single property definition
  * @returns {string} LLM prompt
  */
-function buildSinglePropertyPrompt(solutionName: string, context: string, property: PropertyDef): BuiltPrompt {
+function buildSinglePropertyPrompt(
+  solutionName: string,
+  context: string,
+  property: PropertyDef,
+): BuiltPrompt {
   const phases = property.phases || {};
   return getPrompt('properties-strategy', 'single').build({
     solution_name: solutionName,
@@ -252,7 +266,7 @@ function buildSinglePropertyPrompt(solutionName: string, context: string, proper
  */
 export function parseAutoResponse(text: string, properties: PropertyDef[]): ParsedAutoResponse {
   const results: ParsedAutoResponse = [];
-  const propertyNames = properties.map(p => p.name.toLowerCase());
+  const propertyNames = properties.map((p) => p.name.toLowerCase());
 
   // Match lines like: PropertyName=3|Some reason here
   // Also handle variations: PropertyName = 3 | reason
@@ -290,7 +304,10 @@ export function parseAutoResponse(text: string, properties: PropertyDef[]): Pars
  * @param {object} property - Property definition for name matching
  * @returns {{ property: string, phase: number, reason: string }|null}
  */
-export function parseSinglePropertyResponse(text: string, property: PropertyDef): ParsedPropertyEvaluation | null {
+export function parseSinglePropertyResponse(
+  text: string,
+  property: PropertyDef,
+): ParsedPropertyEvaluation | null {
   const linePattern = /^(.+?)\s*=\s*(\d)\s*\|\s*(.+)$/;
 
   for (const line of text.split('\n').reverse()) {
@@ -422,31 +439,31 @@ export class PropertiesStrategy extends SolutionBaseStrategy {
     let propertyEvaluations;
 
     if (this._mode === 'conversational') {
-      propertyEvaluations = await this._evaluateConversational(
-        solutionName, context, properties
-      );
+      propertyEvaluations = await this._evaluateConversational(solutionName, context, properties);
     } else {
-      propertyEvaluations = await this._evaluateAuto(
-        solutionName, context, properties
-      );
+      propertyEvaluations = await this._evaluateAuto(solutionName, context, properties);
     }
 
     // Corrected from the wardley-evolution-benchmark port: a property the
     // reply rates twice was counted twice in the coverage ratio while the
     // aggregation kept one of them. Indexed by name, the last rating wins.
-    propertyEvaluations = [...new Map(propertyEvaluations.map((pe: any) => [pe.property, pe])).values()];
+    propertyEvaluations = [
+      ...new Map(propertyEvaluations.map((pe: any) => [pe.property, pe])).values(),
+    ];
 
     // Past half the grid unrated, the answer would be mostly the phase-2
     // back-fill below: refuse rather than return a guess (decided 2026-10-15,
     // same rule as the benchmark port).
     const unrated = properties.length - propertyEvaluations.length;
     if (unrated > properties.length / 2) {
-      throw new Error(`PropertiesStrategy: ${unrated} of ${properties.length} properties unrated — refusing to answer from the back-fill`);
+      throw new Error(
+        `PropertiesStrategy: ${unrated} of ${properties.length} properties unrated — refusing to answer from the back-fill`,
+      );
     }
 
     // Build PropertyEvaluation entries
     const propResults = propertyEvaluations.map((pe: any) =>
-      SolutionBaseStrategy.buildPropertyEvaluation(pe.property, pe.phase, pe.reason)
+      SolutionBaseStrategy.buildPropertyEvaluation(pe.property, pe.phase, pe.reason),
     );
 
     // Fill in any missing properties with a fallback (phase 2.5 ≈ midpoint)
@@ -457,8 +474,8 @@ export class PropertiesStrategy extends SolutionBaseStrategy {
           SolutionBaseStrategy.buildPropertyEvaluation(
             prop.name,
             2, // Default to Custom (phase 2) for unevaluated properties
-            'Not evaluated — defaulted to Custom (phase 2)'
-          )
+            'Not evaluated — defaulted to Custom (phase 2)',
+          ),
         );
       }
     }
@@ -468,9 +485,7 @@ export class PropertiesStrategy extends SolutionBaseStrategy {
 
     // Adjust confidence based on how many properties were actually evaluated by LLM
     const evaluatedRatio = propertyEvaluations.length / properties.length;
-    const adjustedConfidence = Math.round(
-      confidence * (0.5 + 0.5 * evaluatedRatio) * 1000
-    ) / 1000;
+    const adjustedConfidence = Math.round(confidence * (0.5 + 0.5 * evaluatedRatio) * 1000) / 1000;
 
     const result = {
       evolution,
@@ -479,7 +494,12 @@ export class PropertiesStrategy extends SolutionBaseStrategy {
       properties: propResults,
       trace: [
         { step: 'load-reference', propertyCount: properties.length },
-        { step: 'evaluate-properties', mode: this._mode, evaluated: propertyEvaluations.length, total: properties.length },
+        {
+          step: 'evaluate-properties',
+          mode: this._mode,
+          evaluated: propertyEvaluations.length,
+          total: properties.length,
+        },
         ...propertyEvaluations.map((pe: any) => ({
           step: 'property-result',
           property: pe.property,
@@ -501,7 +521,11 @@ export class PropertiesStrategy extends SolutionBaseStrategy {
    * @returns {Promise<Array<{property: string, phase: number, reason: string}>>}
    * @private
    */
-  async _evaluateAuto(solutionName: string, context: string, properties: PropertyDef[]): Promise<any> {
+  async _evaluateAuto(
+    solutionName: string,
+    context: string,
+    properties: PropertyDef[],
+  ): Promise<any> {
     const built = buildAutoPrompt(solutionName, context, properties);
     const response = await this._llmCall(built.user, undefined, { systemPrompt: built.system });
     return getPrompt('properties-strategy', 'auto').parse(response, properties);
@@ -516,13 +540,20 @@ export class PropertiesStrategy extends SolutionBaseStrategy {
    * @returns {Promise<Array<{property: string, phase: number, reason: string}>>}
    * @private
    */
-  async _evaluateConversational(solutionName: string, context: string, properties: PropertyDef[]): Promise<any> {
+  async _evaluateConversational(
+    solutionName: string,
+    context: string,
+    properties: PropertyDef[],
+  ): Promise<any> {
     const results = [];
 
     for (const prop of properties) {
       const built = buildSinglePropertyPrompt(solutionName, context, prop);
       const response = await this._llmCall(built.user, undefined, { systemPrompt: built.system });
-      const parsed = getPrompt('properties-strategy', 'single').parse(response, prop) as ParsedPropertyEvaluation | null;
+      const parsed = getPrompt('properties-strategy', 'single').parse(
+        response,
+        prop,
+      ) as ParsedPropertyEvaluation | null;
 
       if (parsed) {
         results.push(parsed);
@@ -542,29 +573,32 @@ export class PropertiesStrategy extends SolutionBaseStrategy {
    * @param {string} propertyName   - Name of the property to evaluate
    * @returns {Promise<import('./solution-base-strategy.mjs').PropertyEvaluation|null>}
    */
-  async evaluateSingleProperty(solutionName: string, context: string, propertyName: string): Promise<any> {
+  async evaluateSingleProperty(
+    solutionName: string,
+    context: string,
+    propertyName: string,
+  ): Promise<any> {
     const properties = await loadPropertiesReference();
-    const prop = properties.find(
-      p => p.name.toLowerCase() === propertyName.toLowerCase()
-    );
+    const prop = properties.find((p) => p.name.toLowerCase() === propertyName.toLowerCase());
 
     if (!prop) {
-      const available = properties.map(p => p.name).join(', ');
-      throw new Error(
-        `Unknown property "${propertyName}". Available: ${available}`
-      );
+      const available = properties.map((p) => p.name).join(', ');
+      throw new Error(`Unknown property "${propertyName}". Available: ${available}`);
     }
 
     const built = buildSinglePropertyPrompt(solutionName, context, prop);
     const response = await this._llmCall(built.user, undefined, { systemPrompt: built.system });
-    const parsed = getPrompt('properties-strategy', 'single').parse(response, prop) as ParsedPropertyEvaluation | null;
+    const parsed = getPrompt('properties-strategy', 'single').parse(
+      response,
+      prop,
+    ) as ParsedPropertyEvaluation | null;
 
     if (!parsed) return null;
 
     return SolutionBaseStrategy.buildPropertyEvaluation(
       parsed.property,
       parsed.phase,
-      parsed.reason
+      parsed.reason,
     );
   }
 
@@ -576,7 +610,7 @@ export class PropertiesStrategy extends SolutionBaseStrategy {
    */
   async getPropertyNames() {
     const properties = await loadPropertiesReference();
-    return properties.map(p => p.name);
+    return properties.map((p) => p.name);
   }
 }
 
@@ -588,17 +622,18 @@ export class PropertiesStrategy extends SolutionBaseStrategy {
 // methodId `wardley:map:climate:position-solution-in-evolution:property-assessment` for the core
 // registry and preserves the rich `properties[]` shape inside `result`.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import type { LLMCall } from '#types/llm.mjs';
 import { getStrategyLLM } from '#lib/llm/registry.mjs';
 
-const NEW_METHOD_ID_PROPERTIES = 'wardley:map:climate:position-solution-in-evolution:property-assessment';
+const NEW_METHOD_ID_PROPERTIES =
+  'wardley:map:climate:position-solution-in-evolution:property-assessment';
 
-export class PropertiesStrategyCore extends CoreBaseStrategy<SolutionInput, SolutionEvolutionResult> {
+export class PropertiesStrategyCore extends CoreBaseStrategy<
+  SolutionInput,
+  SolutionEvolutionResult
+> {
   private readonly _llmCall: LLMCall | null;
   private readonly _mode: string;
 
@@ -620,8 +655,13 @@ export class PropertiesStrategyCore extends CoreBaseStrategy<SolutionInput, Solu
     const legacy = new PropertiesStrategy({ llmCall, mode: this._mode });
     // any: legacy result carries properties[] with per-property phase + reason.
     // Shape is open across legacy/auto/conversational modes.
-    const result = await legacy.evaluate(component) as SolutionEvolutionResult & {
-      properties?: Array<{ property: string; phase?: string | number; reason?: string; confidence?: number }>;
+    const result = (await legacy.evaluate(component)) as SolutionEvolutionResult & {
+      properties?: Array<{
+        property: string;
+        phase?: string | number;
+        reason?: string;
+        confidence?: number;
+      }>;
     };
     const wrapped: SolutionEvolutionResult = { ...result, method: NEW_METHOD_ID_PROPERTIES };
 

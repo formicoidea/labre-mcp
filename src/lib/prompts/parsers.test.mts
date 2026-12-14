@@ -39,19 +39,27 @@ describe('parseKeyValueBlock — anchored, strict `=`', () => {
 
 describe('parseKeyValueBlock — unanchored, `any` separator', () => {
   it('matches key anywhere in text with flexible separator', () => {
-    const out = parseKeyValueBlock('Result: evolution: 0.75, confidence=0.9', ['evolution', 'confidence'], {
-      separator: 'any',
-      anchored: false,
-    });
+    const out = parseKeyValueBlock(
+      'Result: evolution: 0.75, confidence=0.9',
+      ['evolution', 'confidence'],
+      {
+        separator: 'any',
+        anchored: false,
+      },
+    );
     assert.equal(out.evolution, '0.75, confidence=0.9');
     assert.equal(out.confidence, '0.9');
   });
 
   it('matches key followed by whitespace separator', () => {
-    const out = parseKeyValueBlock('milestone_name Apollo 11\nmilestone_date 1969', ['milestone_name', 'milestone_date'], {
-      separator: 'any',
-      anchored: false,
-    });
+    const out = parseKeyValueBlock(
+      'milestone_name Apollo 11\nmilestone_date 1969',
+      ['milestone_name', 'milestone_date'],
+      {
+        separator: 'any',
+        anchored: false,
+      },
+    );
     assert.equal(out.milestone_name, 'Apollo 11');
     assert.equal(out.milestone_date, '1969');
   });

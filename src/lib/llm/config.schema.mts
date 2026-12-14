@@ -32,26 +32,28 @@ export const StrategyConfigSchema = z.object({
 });
 export type StrategyConfig = z.infer<typeof StrategyConfigSchema>;
 
-export const LLMConfigSchema = z.object({
-  defaultProvider: z.string().min(1),
-  providers: z.record(z.string(), ProviderConfigSchema),
-  strategies: z.record(z.string(), StrategyConfigSchema),
-}).superRefine((cfg, ctx) => {
-  if (cfg.providers[cfg.defaultProvider] === undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      message: `defaultProvider "${cfg.defaultProvider}" is not declared in providers`,
-      path: ['defaultProvider'],
-    });
-  }
-  for (const [stratId, strat] of Object.entries(cfg.strategies)) {
-    if (cfg.providers[strat.provider] === undefined) {
+export const LLMConfigSchema = z
+  .object({
+    defaultProvider: z.string().min(1),
+    providers: z.record(z.string(), ProviderConfigSchema),
+    strategies: z.record(z.string(), StrategyConfigSchema),
+  })
+  .superRefine((cfg, ctx) => {
+    if (cfg.providers[cfg.defaultProvider] === undefined) {
       ctx.addIssue({
         code: 'custom',
-        message: `Strategy "${stratId}" references unknown provider "${strat.provider}"`,
-        path: ['strategies', stratId, 'provider'],
+        message: `defaultProvider "${cfg.defaultProvider}" is not declared in providers`,
+        path: ['defaultProvider'],
       });
     }
-  }
-});
+    for (const [stratId, strat] of Object.entries(cfg.strategies)) {
+      if (cfg.providers[strat.provider] === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Strategy "${stratId}" references unknown provider "${strat.provider}"`,
+          path: ['strategies', stratId, 'provider'],
+        });
+      }
+    }
+  });
 export type LLMConfig = z.infer<typeof LLMConfigSchema>;

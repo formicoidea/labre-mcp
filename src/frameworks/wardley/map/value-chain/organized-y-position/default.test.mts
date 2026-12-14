@@ -10,14 +10,33 @@ const ctx = {} as RequestContext;
 const chain = WardleyMapSchema.parse({
   title: 'Tea shop',
   components: [
-    { id: 'user', label: { name: 'User', position: { dx: -100, dy: 0 } }, type: 'anchor',
-      position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } } },
-    { id: 'order', label: { name: 'Order' }, type: 'component', subtype: 'userNeed',
-      position: { evolution: { scalar: 0.4 }, visibility: { scalar: 0.5 } } },
-    { id: 'browse', label: { name: 'Browse' }, type: 'component', subtype: 'userNeed',
-      position: { evolution: { scalar: 0.4 }, visibility: { scalar: 0.5 } } }, // same X as order → collision
-    { id: 'pay', label: { name: 'Pay' }, type: 'component', subtype: 'functional',
-      position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.5 } } },
+    {
+      id: 'user',
+      label: { name: 'User', position: { dx: -100, dy: 0 } },
+      type: 'anchor',
+      position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } },
+    },
+    {
+      id: 'order',
+      label: { name: 'Order' },
+      type: 'component',
+      subtype: 'userNeed',
+      position: { evolution: { scalar: 0.4 }, visibility: { scalar: 0.5 } },
+    },
+    {
+      id: 'browse',
+      label: { name: 'Browse' },
+      type: 'component',
+      subtype: 'userNeed',
+      position: { evolution: { scalar: 0.4 }, visibility: { scalar: 0.5 } },
+    }, // same X as order → collision
+    {
+      id: 'pay',
+      label: { name: 'Pay' },
+      type: 'component',
+      subtype: 'functional',
+      position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.5 } },
+    },
   ],
   relations: [
     { id: 'r1', consumer: 'user', supplier: 'order' },
@@ -26,7 +45,8 @@ const chain = WardleyMapSchema.parse({
   ],
 });
 
-const byId = (m: ReturnType<typeof WardleyMapSchema.parse>) => new Map(m.components.map((c) => [c.id, c]));
+const byId = (m: ReturnType<typeof WardleyMapSchema.parse>) =>
+  new Map(m.components.map((c) => [c.id, c]));
 
 describe('wardley:map:value-chain:organized-y-position:default', () => {
   it('lays nodes into depth bands (same depth shares a Y level, parent strictly above child)', async () => {
@@ -48,7 +68,9 @@ describe('wardley:map:value-chain:organized-y-position:default', () => {
     const strategy = new WardleyMapValueChainOrganizedYPositionDefaultStrategy();
     const map = WardleyMapSchema.parse((await strategy.evaluate(chain, ctx)).result);
     const m = byId(map);
-    const dx = Math.abs(m.get('order')!.position.evolution.scalar - m.get('browse')!.position.evolution.scalar);
+    const dx = Math.abs(
+      m.get('order')!.position.evolution.scalar - m.get('browse')!.position.evolution.scalar,
+    );
     assert.ok(dx >= 0.02 - 1e-9, `same-band nodes separated on X (got ${dx})`);
   });
 
@@ -57,11 +79,31 @@ describe('wardley:map:value-chain:organized-y-position:default', () => {
     const m2 = WardleyMapSchema.parse({
       title: 't',
       components: [
-        { id: 'root', label: { name: 'R' }, type: 'anchor', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } } },
-        { id: 'p', label: { name: 'P' }, type: 'component', position: { evolution: { scalar: 0.8 }, visibility: { scalar: 0.5 } } },
-        { id: 'q', label: { name: 'Q' }, type: 'component', position: { evolution: { scalar: 0.2 }, visibility: { scalar: 0.5 } } },
+        {
+          id: 'root',
+          label: { name: 'R' },
+          type: 'anchor',
+          position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.5 } },
+        },
+        {
+          id: 'p',
+          label: { name: 'P' },
+          type: 'component',
+          position: { evolution: { scalar: 0.8 }, visibility: { scalar: 0.5 } },
+        },
+        {
+          id: 'q',
+          label: { name: 'Q' },
+          type: 'component',
+          position: { evolution: { scalar: 0.2 }, visibility: { scalar: 0.5 } },
+        },
         // child c depends on p (right) only — its own X is far left (0.1).
-        { id: 'c', label: { name: 'C' }, type: 'component', position: { evolution: { scalar: 0.1 }, visibility: { scalar: 0.5 } } },
+        {
+          id: 'c',
+          label: { name: 'C' },
+          type: 'component',
+          position: { evolution: { scalar: 0.1 }, visibility: { scalar: 0.5 } },
+        },
       ],
       relations: [
         { id: 'r1', consumer: 'root', supplier: 'p' },
@@ -69,14 +111,21 @@ describe('wardley:map:value-chain:organized-y-position:default', () => {
         { id: 'r3', consumer: 'p', supplier: 'c' },
       ],
     });
-    const out = byId(WardleyMapSchema.parse((await new WardleyMapValueChainOrganizedYPositionDefaultStrategy().evaluate(m2, ctx)).result));
+    const out = byId(
+      WardleyMapSchema.parse(
+        (await new WardleyMapValueChainOrganizedYPositionDefaultStrategy().evaluate(m2, ctx))
+          .result,
+      ),
+    );
     // c is the only node in its band and its parent p is on the right → c is
     // pulled toward p, NOT left where its incoming X was.
-    assert.ok(out.get('c')!.position.evolution.scalar > out.get('q')!.position.evolution.scalar,
-      'child follows its parent (right), not its own left-leaning X');
+    assert.ok(
+      out.get('c')!.position.evolution.scalar > out.get('q')!.position.evolution.scalar,
+      'child follows its parent (right), not its own left-leaning X',
+    );
   });
 
-  it('preserves labels (de-collision is the render step\'s job, not this one)', async () => {
+  it("preserves labels (de-collision is the render step's job, not this one)", async () => {
     const strategy = new WardleyMapValueChainOrganizedYPositionDefaultStrategy();
     const map = WardleyMapSchema.parse((await strategy.evaluate(chain, ctx)).result);
     assert.deepEqual(byId(map).get('user')!.label.position, { dx: -100, dy: 0 });
@@ -96,8 +145,12 @@ describe('wardley:map:value-chain:organized-y-position:default', () => {
   it('preserves the upstream view config (input shape) untouched', async () => {
     const withView = WardleyMapSchema.parse({ ...chain }) as Record<string, unknown>;
     withView.renderConfig = { display: { axisEvolution: false, phases: false } };
-    const { result } = await new WardleyMapValueChainOrganizedYPositionDefaultStrategy().evaluate(withView, ctx);
-    const rc = (result as { renderConfig?: { display?: { axisEvolution?: boolean } } }).renderConfig;
+    const { result } = await new WardleyMapValueChainOrganizedYPositionDefaultStrategy().evaluate(
+      withView,
+      ctx,
+    );
+    const rc = (result as { renderConfig?: { display?: { axisEvolution?: boolean } } })
+      .renderConfig;
     assert.deepEqual(rc, { display: { axisEvolution: false, phases: false } });
   });
 
@@ -105,8 +158,12 @@ describe('wardley:map:value-chain:organized-y-position:default', () => {
     const anchorless = WardleyMapSchema.parse({
       title: 'x',
       components: [
-        { id: 'a', label: { name: 'A' }, type: 'component',
-          position: { evolution: { scalar: 0.4 }, visibility: { scalar: 0.3 } } },
+        {
+          id: 'a',
+          label: { name: 'A' },
+          type: 'component',
+          position: { evolution: { scalar: 0.4 }, visibility: { scalar: 0.3 } },
+        },
       ],
       relations: [],
     });

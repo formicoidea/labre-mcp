@@ -14,10 +14,7 @@
 // never overlap, which gives the renderer's avoidance room to keep every label
 // readable and close to its node. Pure WardleyMap → WardleyMap.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import { WardleyMapSchema, type WardleyMap } from '#schemas/wardley-map.schema.mjs';
 import { readRenderConfig, withoutRenderConfig } from '#schemas/render-config-passthrough.mjs';
@@ -29,10 +26,7 @@ export class PlaceLabelsStrategy extends CoreBaseStrategy<unknown, WardleyMap> {
     return NEW_METHOD_ID_PLACE_LABELS;
   }
 
-  async evaluate(
-    input: unknown,
-    _context: RequestContext,
-  ): Promise<StrategyResult<WardleyMap>> {
+  async evaluate(input: unknown, _context: RequestContext): Promise<StrategyResult<WardleyMap>> {
     const capturedAt = new Date().toISOString();
 
     // Preserve the upstream view config (input shape) untouched across this step.
@@ -43,7 +37,11 @@ export class PlaceLabelsStrategy extends CoreBaseStrategy<unknown, WardleyMap> {
         signals: [{ name: 'input-valid', value: false, source: 'computed', capturedAt }],
         reasoning: [],
         insights: [
-          { text: 'cannot configure labels: input is not a canonical WardleyMap', by: NEW_METHOD_ID_PLACE_LABELS, type: 'other' },
+          {
+            text: 'cannot configure labels: input is not a canonical WardleyMap',
+            by: NEW_METHOD_ID_PLACE_LABELS,
+            type: 'other',
+          },
         ],
         result: WardleyMapSchema.parse({ title: 'Untitled map', components: [], relations: [] }),
       };
@@ -65,7 +63,11 @@ export class PlaceLabelsStrategy extends CoreBaseStrategy<unknown, WardleyMap> {
       ],
       reasoning: [],
       insights: [
-        { text: 'labels un-pinned — placement delegated to the render command (avoidCollisions)', by: NEW_METHOD_ID_PLACE_LABELS, type: 'other' },
+        {
+          text: 'labels un-pinned — placement delegated to the render command (avoidCollisions)',
+          by: NEW_METHOD_ID_PLACE_LABELS,
+          type: 'other',
+        },
       ],
       result,
     };

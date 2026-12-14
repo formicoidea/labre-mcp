@@ -21,9 +21,7 @@ import { WardleyMapValueChainSelectByTypeComponentStrategy } from '#frameworks/w
 /**
  * Register every chain strategy on the provided core registry.
  */
-export function registerChainStrategies(
-  registry: StrategyRegistry<BaseStrategy>,
-): void {
+export function registerChainStrategies(registry: StrategyRegistry<BaseStrategy>): void {
   registry.register(
     WardleyMapBasemapGenerateDefaultStrategy.method,
     WardleyMapBasemapGenerateDefaultStrategy,

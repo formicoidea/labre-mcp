@@ -10,19 +10,19 @@
 // bug this test guards. node:test runs each file in its own process, so the
 // only way a parser is registered here is through buildBootRegistry itself.
 
-import { describe, it } from "node:test";
-import assert from "node:assert/strict";
-import { buildBootRegistry } from "./boot-tool-registry.mjs";
-import { hasParser } from "#lib/prompts/parsers-registry.mjs";
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildBootRegistry } from './boot-tool-registry.mjs';
+import { hasParser } from '#lib/prompts/parsers-registry.mjs';
 
-describe("boot registers custom prompt parsers", () => {
-  it("registers parsers through the shared boot path (not only in tests)", () => {
+describe('boot registers custom prompt parsers', () => {
+  it('registers parsers through the shared boot path (not only in tests)', () => {
     buildBootRegistry();
     for (const id of [
-      "extractChainMetadata", // write-chain — the one that surfaced the bug
-      "parseRawValueChain",
-      "identifyCapability",
-      "cpcSotExtraction",
+      'extractChainMetadata', // write-chain — the one that surfaced the bug
+      'parseRawValueChain',
+      'identifyCapability',
+      'cpcSotExtraction',
     ]) {
       assert.ok(hasParser(id), `parser "${id}" must be registered at boot`);
     }

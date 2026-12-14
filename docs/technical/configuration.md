@@ -277,7 +277,7 @@ Le fichier `.mcp.json` a la racine enregistre le serveur MCP aupres de Claude Co
 }
 ```
 
-Le daemon HTTP se demarre avec `pnpm mcp` (`tsx src/core/transport/labre-daemon.mts`). Le transport canonique est HTTP — l'ancien serveur stdio a ete supprime (voir [../architecture/transport.md](../architecture/transport.md)).
+Le daemon HTTP se demarre avec `pnpm mcp` (`node --import vite-plus/register --conditions labre-mcp-dev src/core/transport/labre-daemon.mts`). Le transport canonique est HTTP — l'ancien serveur stdio a ete supprime (voir [../architecture/transport.md](../architecture/transport.md)).
 
 | Champ | Description |
 |---|---|

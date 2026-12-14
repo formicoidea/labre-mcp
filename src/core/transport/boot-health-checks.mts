@@ -8,11 +8,11 @@
 // `runAllHealthChecks()` (called in the daemon's main()) executes them and
 // returns the not-ready ones for logging. Failures never block boot.
 
-import { registerHealthCheck } from "#lib/degradation/index.mjs";
-import { parseAuthDoors } from "./auth-modes.mjs";
-import { checkEnvironment as checkBigQueryEnv } from "#lib/patent/bigquery-client.mjs";
-import { loadLLMConfig } from "#lib/llm/config.loader.mjs";
-import { checkCopilotCliAvailable } from "#lib/llm/copilot-sdk-call.mjs";
+import { registerHealthCheck } from '#lib/degradation/index.mjs';
+import { parseAuthDoors } from './auth-modes.mjs';
+import { checkEnvironment as checkBigQueryEnv } from '#lib/patent/bigquery-client.mjs';
+import { loadLLMConfig } from '#lib/llm/config.loader.mjs';
+import { checkCopilotCliAvailable } from '#lib/llm/copilot-sdk-call.mjs';
 
 /**
  * Register every boot health check. Idempotent (the registry overwrites by
@@ -20,15 +20,19 @@ import { checkCopilotCliAvailable } from "#lib/llm/copilot-sdk-call.mjs";
  */
 export function registerBootHealthChecks(): void {
   // BigQuery (cpc-evolution strategy): needs project id + service-account creds.
-  registerHealthCheck("bigquery", () => {
+  registerHealthCheck('bigquery', () => {
     const env = checkBigQueryEnv();
     return env.ready
       ? { ready: true }
-      : { ready: false, reason: `missing env: ${env.missing.join(", ")}`, detail: { missing: env.missing } };
+      : {
+          ready: false,
+          reason: `missing env: ${env.missing.join(', ')}`,
+          detail: { missing: env.missing },
+        };
   });
 
   // LLM: the per-strategy provider config must load and parse.
-  registerHealthCheck("llm", () => {
+  registerHealthCheck('llm', () => {
     try {
       loadLLMConfig();
       return { ready: true };
@@ -40,56 +44,56 @@ export function registerBootHealthChecks(): void {
   // Copilot SDK: the npm SDK shells out to the Copilot CLI package at runtime.
   // Check only local package availability here; auth/network probing stays out
   // of boot so startup remains fast and deterministic.
-  registerHealthCheck("copilot-sdk", () => {
+  registerHealthCheck('copilot-sdk', () => {
     let cfg;
     try {
       cfg = loadLLMConfig();
     } catch {
       return { ready: true };
     }
-    const usesCopilot = Object.values(cfg.providers).some((provider) => provider.kind === "copilot-sdk");
+    const usesCopilot = Object.values(cfg.providers).some(
+      (provider) => provider.kind === 'copilot-sdk',
+    );
     if (!usesCopilot) return { ready: true };
     const cli = checkCopilotCliAvailable();
-    return cli.ready
-      ? { ready: true }
-      : { ready: false, reason: cli.reason };
+    return cli.ready ? { ready: true } : { ready: false, reason: cli.reason };
   });
 
   // PostHog (recipe feature flags + telemetry): config presence only. Absence
   // is degraded, never fatal — the gate fails open and telemetry stays off.
-  registerHealthCheck("posthog", () => {
+  registerHealthCheck('posthog', () => {
     return process.env.POSTHOG_API_KEY
       ? { ready: true }
       : {
           ready: false,
-          reason: "POSTHOG_API_KEY not set (recipe flags fail open, telemetry disabled)",
+          reason: 'POSTHOG_API_KEY not set (recipe flags fail open, telemetry disabled)',
         };
   });
 
   // Web search (Agent SDK): needs an Anthropic credential in the environment.
-  registerHealthCheck("web-search", () => {
+  registerHealthCheck('web-search', () => {
     return process.env.ANTHROPIC_API_KEY
       ? { ready: true }
-      : { ready: false, reason: "ANTHROPIC_API_KEY not set (Agent SDK web search)" };
+      : { ready: false, reason: 'ANTHROPIC_API_KEY not set (Agent SDK web search)' };
   });
 
   // Remote strategy bundles (Supabase): CONFIG presence only, no network
   // probe — the source authenticates with the caller's token at request
   // time, so there is nothing meaningful to probe at boot anyway.
-  registerHealthCheck("strategy-bundles", () => {
-    if (!parseAuthDoors().has("supabase")) {
+  registerHealthCheck('strategy-bundles', () => {
+    if (!parseAuthDoors().has('supabase')) {
       // No supabase door: remote bundles are intentionally out of play (they
       // are Supabase-RLS-bound). Any list without `supabase` skips this check.
       return { ready: true };
     }
     const missing: string[] = [];
-    if (!process.env.SUPABASE_URL) missing.push("SUPABASE_URL");
-    if (!process.env.SUPABASE_ANON_KEY) missing.push("SUPABASE_ANON_KEY");
+    if (!process.env.SUPABASE_URL) missing.push('SUPABASE_URL');
+    if (!process.env.SUPABASE_ANON_KEY) missing.push('SUPABASE_ANON_KEY');
     return missing.length === 0
       ? { ready: true }
       : {
           ready: false,
-          reason: `remote strategy bundles disabled: missing env: ${missing.join(", ")}`,
+          reason: `remote strategy bundles disabled: missing env: ${missing.join(', ')}`,
           detail: { missing },
         };
   });

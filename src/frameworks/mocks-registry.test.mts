@@ -35,12 +35,15 @@ describe('mocks-registry', () => {
       const StrategyClass = registry.get(methodId);
       const strategy = new (StrategyClass as unknown as new () => BaseStrategy)();
       // any: mocks have open input shape
-      const out = (await strategy.evaluate({}, ctx)) as StrategyResult<{ mock: true; methodId: string }>;
+      const out = (await strategy.evaluate({}, ctx)) as StrategyResult<{
+        mock: true;
+        methodId: string;
+      }>;
 
-      assert.ok(Array.isArray(out.signals),   `${methodId}: signals must be an array`);
+      assert.ok(Array.isArray(out.signals), `${methodId}: signals must be an array`);
       assert.ok(Array.isArray(out.reasoning), `${methodId}: reasoning must be an array`);
-      assert.ok(Array.isArray(out.insights),  `${methodId}: insights must be an array`);
-      assert.ok(out.result,                   `${methodId}: result must be present`);
+      assert.ok(Array.isArray(out.insights), `${methodId}: insights must be an array`);
+      assert.ok(out.result, `${methodId}: result must be present`);
 
       // The mock signal is the marker that disambiguates mock output from real.
       const mockSignal = out.signals.find((s) => s.name === 'mock');
@@ -48,7 +51,7 @@ describe('mocks-registry', () => {
       assert.equal(mockSignal.value, true, `${methodId}: mock signal value must be true`);
 
       // The result envelope echoes the methodId so callers can attribute output.
-      assert.equal(out.result.mock,     true,     `${methodId}: result.mock must be true`);
+      assert.equal(out.result.mock, true, `${methodId}: result.mock must be true`);
       assert.equal(out.result.methodId, methodId, `${methodId}: result.methodId mismatch`);
     }
   });

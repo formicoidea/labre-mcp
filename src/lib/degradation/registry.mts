@@ -8,11 +8,7 @@
 // The registry is process-global and append-only; tests reset it via
 // `clearRegistry()`.
 
-import type {
-  DegradationEvent,
-  HealthCheck,
-  HealthCheckOutcome,
-} from './types.mjs';
+import type { DegradationEvent, HealthCheck, HealthCheckOutcome } from './types.mjs';
 import { toErrorMessage } from '../errors.mjs';
 
 const registry = new Map<string, HealthCheck>();
@@ -61,7 +57,9 @@ export async function runHealthCheck(source: string): Promise<DegradationEvent |
   try {
     outcome = await check();
   } catch (err) {
-    return makeEvent(source, `health check threw: ${toErrorMessage(err)}`, { error: toErrorMessage(err) });
+    return makeEvent(source, `health check threw: ${toErrorMessage(err)}`, {
+      error: toErrorMessage(err),
+    });
   }
 
   if (outcome.ready) return null;

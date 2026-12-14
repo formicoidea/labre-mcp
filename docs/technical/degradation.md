@@ -174,4 +174,4 @@ Le module est couvert par :
 - `src/lib/degradation/mcp-wrapper.test.mts` — wrapping + preflight
 - `src/frameworks/wardley/evolution/_legacy/write/strategies/capacity/cpc-degradation.test.mts` — bout-en-bout sur la strategie CPC
 
-Lancer : `npx tsx --test src/lib/degradation/*.test.mts`.
+Lancer : `node --import vite-plus/register --conditions labre-mcp-dev --test src/lib/degradation/*.test.mts`.

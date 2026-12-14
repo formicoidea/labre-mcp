@@ -19,22 +19,26 @@ const PHASE_MIDPOINTS = { 1: 0.09, 2: 0.29, 3: 0.55, 4: 0.85 };
 const USER_PERCEPTION = {
   1: 'Différent / déroutant / excitant / surprenant',
   2: 'Avant-garde / émergente',
-  3: 'Commun / Déçu de ne pas l\'utiliser / Déçu qu\'il ne soit pas disponible',
+  3: "Commun / Déçu de ne pas l'utiliser / Déçu qu'il ne soit pas disponible",
   4: 'Standard / Attendu',
 };
 
 const INDUSTRY_PERCEPTION = {
   1: 'Avantage concurrentiel / Imprévisible / Inconnu',
-  2: 'Avantage concurrentiel / ROI / Cas d\'exemple',
-  3: 'Avantage par l\'implémentation / fonctionnalités',
-  4: 'Coût d\'entrée / Partie indéniable des affaires / Répandu',
+  2: "Avantage concurrentiel / ROI / Cas d'exemple",
+  3: "Avantage par l'implémentation / fonctionnalités",
+  4: "Coût d'entrée / Partie indéniable des affaires / Répandu",
 };
 
 // Prompt text lives in prompts/anchor-evolution.md. Resolved via getPrompt('anchor-evolution').
 
 // ─── Response Parsing ──────────────────────────────────────────────────────
 
-export function parseAnchorResponse(text: string): { phase: number; justification: string; confidence: number } {
+export function parseAnchorResponse(text: string): {
+  phase: number;
+  justification: string;
+  confidence: number;
+} {
   const raw = parseKeyValueBlock(text, ['phase', 'justification', 'confidence']);
 
   // Original regex captured only the first digit (/^phase=(\d)/), preserve by taking the first char.
@@ -112,10 +116,7 @@ export async function estimateAnchorEvolution(args: any, llmCall: any): Promise<
 // methodId follows the framework convention: this is a write operation
 // against the anchor subdomain, using the consumption-culture phase model.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import type { LLMCall } from '#types/llm.mjs';
 import { getStrategyLLM } from '#lib/llm/registry.mjs';
@@ -132,9 +133,10 @@ export interface AnchorEvolutionInput {
 // any: output mirrors the legacy estimateAnchorEvolution return shape
 export type AnchorEvolutionResult = Awaited<ReturnType<typeof estimateAnchorEvolution>>;
 
-export class EstimateAnchorEvolutionStrategy
-  extends CoreBaseStrategy<AnchorEvolutionInput, AnchorEvolutionResult>
-{
+export class EstimateAnchorEvolutionStrategy extends CoreBaseStrategy<
+  AnchorEvolutionInput,
+  AnchorEvolutionResult
+> {
   // any: llmCall closure shape is provider-dependent
   private readonly _llmCall: LLMCall | null;
 
@@ -167,15 +169,16 @@ export class EstimateAnchorEvolutionStrategy
       ],
       reasoning: [],
       insights: result.perception?.justification
-        ? [{
-            text: result.perception.justification,
-            by: NEW_METHOD_ID_ANCHOR,
-            type: 'other' as const,
-            confidence: result.confidence,
-          }]
+        ? [
+            {
+              text: result.perception.justification,
+              by: NEW_METHOD_ID_ANCHOR,
+              type: 'other' as const,
+              confidence: result.confidence,
+            },
+          ]
         : [],
       result,
     };
   }
 }
-

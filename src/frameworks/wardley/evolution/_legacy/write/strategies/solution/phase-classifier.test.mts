@@ -83,7 +83,7 @@ describe('normalizeText()', () => {
   });
 
   it('removes punctuation except hyphens and apostrophes', () => {
-    assert.equal(normalizeText('price-driven, competition!'), "price-driven competition");
+    assert.equal(normalizeText('price-driven, competition!'), 'price-driven competition');
   });
 
   it('collapses multiple whitespace', () => {
@@ -97,7 +97,7 @@ describe('normalizeText()', () => {
   });
 
   it('normalizes smart quotes', () => {
-    const result = normalizeText("it\u2019s a test");
+    const result = normalizeText('it\u2019s a test');
     assert.ok(result.includes("it's"));
   });
 });
@@ -164,10 +164,13 @@ describe('buildPropertySignals()', () => {
     // "undefined" appears only in phase 1 → should have weight 1.0
     const phase1Signals = signals.phases.get(1);
     const undefinedSignal = phase1Signals.find(
-      s => s.term === 'undefined' && s.source === 'description'
+      (s) => s.term === 'undefined' && s.source === 'description',
     );
     if (undefinedSignal) {
-      assert.ok(undefinedSignal.weight > 0.5, `Expected high weight for discriminative term, got ${undefinedSignal.weight}`);
+      assert.ok(
+        undefinedSignal.weight > 0.5,
+        `Expected high weight for discriminative term, got ${undefinedSignal.weight}`,
+      );
     }
   });
 
@@ -176,24 +179,27 @@ describe('buildPropertySignals()', () => {
     // "market" appears in multiple phase descriptions → should have lower weight
     const phase1Signals = signals.phases.get(1);
     const marketSignal = phase1Signals.find(
-      s => s.term === 'market' && s.source === 'description'
+      (s) => s.term === 'market' && s.source === 'description',
     );
     if (marketSignal) {
-      assert.ok(marketSignal.weight <= 0.5, `Expected low weight for shared term, got ${marketSignal.weight}`);
+      assert.ok(
+        marketSignal.weight <= 0.5,
+        `Expected low weight for shared term, got ${marketSignal.weight}`,
+      );
     }
   });
 
   it('includes general phase indicators', () => {
     const signals = buildPropertySignals(PROPERTY_REF[0]); // Market
     const phase4Signals = signals.phases.get(4);
-    const generalSignals = phase4Signals.filter(s => s.source === 'general');
+    const generalSignals = phase4Signals.filter((s) => s.source === 'general');
     assert.ok(generalSignals.length > 0, 'Expected general phase indicators');
   });
 
   it('includes bigram signals', () => {
     const signals = buildPropertySignals(PROPERTY_REF[0]); // Market
     const phase2Signals = signals.phases.get(2);
-    const bigramSignals = phase2Signals.filter(s => s.source === 'description-bigram');
+    const bigramSignals = phase2Signals.filter((s) => s.source === 'description-bigram');
     assert.ok(bigramSignals.length > 0, 'Expected bigram signals');
   });
 });
@@ -201,20 +207,13 @@ describe('buildPropertySignals()', () => {
 // ─── PhaseClassifier ──────────────────────────────────────────────────────────
 
 describe('PhaseClassifier', () => {
-
   describe('constructor', () => {
     it('requires a non-empty properties array', () => {
-      assert.throws(
-        () => new PhaseClassifier([]),
-        /non-empty properties reference/
-      );
+      assert.throws(() => new PhaseClassifier([]), /non-empty properties reference/);
     });
 
     it('throws on non-array input', () => {
-      assert.throws(
-        () => new PhaseClassifier('not-array'),
-        /non-empty properties reference/
-      );
+      assert.throws(() => new PhaseClassifier('not-array'), /non-empty properties reference/);
     });
 
     it('accepts valid property reference', () => {
@@ -230,7 +229,10 @@ describe('PhaseClassifier', () => {
     it('exposes propertyNames', () => {
       const classifier = new PhaseClassifier(PROPERTY_REF);
       assert.deepEqual(classifier.propertyNames, [
-        'Market', 'Knowledge management', 'Market perception', 'Efficiency',
+        'Market',
+        'Knowledge management',
+        'Market perception',
+        'Efficiency',
       ]);
     });
   });
@@ -265,7 +267,7 @@ describe('PhaseClassifier', () => {
     it('throws for unknown property name', () => {
       assert.throws(
         () => classifier.classifyProperty('NonExistent', 'some text'),
-        /Unknown property/
+        /Unknown property/,
       );
     });
 
@@ -278,32 +280,38 @@ describe('PhaseClassifier', () => {
       assert.equal(typeof result.confidence, 'number');
       assert.ok(result.confidence >= 0 && result.confidence <= 1);
       assert.equal(typeof result.scores, 'object');
-      assert.ok(1 in result.scores && 2 in result.scores && 3 in result.scores && 4 in result.scores);
+      assert.ok(
+        1 in result.scores && 2 in result.scores && 3 in result.scores && 4 in result.scores,
+      );
       assert.equal(typeof result.reason, 'string');
     });
 
     it('classifies commodity-like text as phase 4', () => {
-      const text = 'Mature commoditized market with stable demand, high volume, price-driven competition, utility pricing';
+      const text =
+        'Mature commoditized market with stable demand, high volume, price-driven competition, utility pricing';
       const result = classifier.classifyProperty('Market', text);
       assert.equal(result.phase, 4, `Expected phase 4, got ${result.phase}`);
       assert.equal(result.label, 'Commodity');
     });
 
     it('classifies genesis-like text as phase 1', () => {
-      const text = 'Undefined market with no established demand, experimental and unproven concept, research phase';
+      const text =
+        'Undefined market with no established demand, experimental and unproven concept, research phase';
       const result = classifier.classifyProperty('Market', text);
       assert.equal(result.phase, 1, `Expected phase 1, got ${result.phase}`);
       assert.equal(result.label, 'Genesis');
     });
 
     it('classifies product-like text as phase 3', () => {
-      const text = 'Established market with growing competition, clear demand, and multiple recognized vendors, proven reliable';
+      const text =
+        'Established market with growing competition, clear demand, and multiple recognized vendors, proven reliable';
       const result = classifier.classifyProperty('Market', text);
       assert.equal(result.phase, 3, `Expected phase 3, got ${result.phase}`);
     });
 
     it('classifies custom-like text as phase 2', () => {
-      const text = 'Emerging market with early adopters exploring custom solutions and bespoke offerings, niche players';
+      const text =
+        'Emerging market with early adopters exploring custom solutions and bespoke offerings, niche players';
       const result = classifier.classifyProperty('Market', text);
       assert.equal(result.phase, 2, `Expected phase 2, got ${result.phase}`);
     });
@@ -331,19 +339,26 @@ describe('PhaseClassifier', () => {
     });
 
     it('classifies Efficiency for commodity signals', () => {
-      const text = 'Maximum efficiency through standardization, automation, and economies of scale; marginal cost approaches zero';
+      const text =
+        'Maximum efficiency through standardization, automation, and economies of scale; marginal cost approaches zero';
       const result = classifier.classifyProperty('Efficiency', text);
       assert.equal(result.phase, 4, `Expected phase 4 for Efficiency, got ${result.phase}`);
     });
 
     it('classifies Knowledge management for genesis signals', () => {
-      const text = 'Knowledge is scarce, tacit, held by few experts, very little documented, novel research area';
+      const text =
+        'Knowledge is scarce, tacit, held by few experts, very little documented, novel research area';
       const result = classifier.classifyProperty('Knowledge management', text);
-      assert.equal(result.phase, 1, `Expected phase 1 for Knowledge management, got ${result.phase}`);
+      assert.equal(
+        result.phase,
+        1,
+        `Expected phase 1 for Knowledge management, got ${result.phase}`,
+      );
     });
 
     it('provides higher confidence for clear signals vs ambiguous', () => {
-      const clearText = 'Mature commoditized market with stable demand, high volume, price-driven, utility';
+      const clearText =
+        'Mature commoditized market with stable demand, high volume, price-driven, utility';
       const ambiguousText = 'The market exists';
 
       const clearResult = classifier.classifyProperty('Market', clearText);
@@ -351,7 +366,7 @@ describe('PhaseClassifier', () => {
 
       assert.ok(
         clearResult.confidence > ambiguousResult.confidence,
-        `Expected clear signal confidence (${clearResult.confidence}) > ambiguous (${ambiguousResult.confidence})`
+        `Expected clear signal confidence (${clearResult.confidence}) > ambiguous (${ambiguousResult.confidence})`,
       );
     });
   });
@@ -378,34 +393,30 @@ describe('PhaseClassifier', () => {
 
     it('covers all property names', () => {
       const results = classifier.classifyAll('some text');
-      const names = results.map(r => r.property);
+      const names = results.map((r) => r.property);
       for (const prop of PROPERTY_REF) {
         assert.ok(names.includes(prop.name), `Missing property: ${prop.name}`);
       }
     });
 
     it('classifies commodity text toward phase 4 for multiple properties', () => {
-      const text = 'Commoditized utility market, ubiquitous knowledge, automated processes, ' +
-                   'standardized, maximum efficiency, economies of scale, price-driven';
+      const text =
+        'Commoditized utility market, ubiquitous knowledge, automated processes, ' +
+        'standardized, maximum efficiency, economies of scale, price-driven';
       const results = classifier.classifyAll(text);
 
-      const phase4Count = results.filter(r => r.phase === 4).length;
-      assert.ok(
-        phase4Count >= 2,
-        `Expected at least 2 properties at phase 4, got ${phase4Count}`
-      );
+      const phase4Count = results.filter((r) => r.phase === 4).length;
+      assert.ok(phase4Count >= 2, `Expected at least 2 properties at phase 4, got ${phase4Count}`);
     });
 
     it('classifies genesis text toward phase 1 for multiple properties', () => {
-      const text = 'Undefined experimental market, scarce tacit knowledge, novel unproven concept, ' +
-                   'research prototype, very low efficiency, high waste exploration';
+      const text =
+        'Undefined experimental market, scarce tacit knowledge, novel unproven concept, ' +
+        'research prototype, very low efficiency, high waste exploration';
       const results = classifier.classifyAll(text);
 
-      const phase1Count = results.filter(r => r.phase === 1).length;
-      assert.ok(
-        phase1Count >= 2,
-        `Expected at least 2 properties at phase 1, got ${phase1Count}`
-      );
+      const phase1Count = results.filter((r) => r.phase === 1).length;
+      assert.ok(phase1Count >= 2, `Expected at least 2 properties at phase 1, got ${phase1Count}`);
     });
   });
 
@@ -416,8 +427,8 @@ describe('PhaseClassifier', () => {
       const classifier = new PhaseClassifier(PROPERTY_REF);
       const results = classifier.classifySubset('some text', ['Market', 'Efficiency']);
       assert.equal(results.length, 2);
-      assert.ok(results.some(r => r.property === 'Market'));
-      assert.ok(results.some(r => r.property === 'Efficiency'));
+      assert.ok(results.some((r) => r.property === 'Market'));
+      assert.ok(results.some((r) => r.property === 'Efficiency'));
     });
 
     it('returns empty array for unknown properties', () => {
@@ -474,47 +485,50 @@ describe('PhaseClassifier', () => {
     });
 
     it('Kubernetes description → mostly Product/Commodity phases', async () => {
-      const text = 'Kubernetes is a widely adopted, production-ready container orchestration platform ' +
-                   'with a mature ecosystem of vendors, certifications, and established best practices. ' +
-                   'It has standardized the container orchestration market with multiple providers. ' +
-                   'Knowledge is widely published and formal training is available.';
+      const text =
+        'Kubernetes is a widely adopted, production-ready container orchestration platform ' +
+        'with a mature ecosystem of vendors, certifications, and established best practices. ' +
+        'It has standardized the container orchestration market with multiple providers. ' +
+        'Knowledge is widely published and formal training is available.';
 
       const results = classifier.classifyAll(text);
       const avgPhase = results.reduce((sum, r) => sum + r.phase, 0) / results.length;
 
       assert.ok(
         avgPhase >= 2.5,
-        `Expected Kubernetes avg phase >= 2.5 (Product+), got ${avgPhase.toFixed(2)}`
+        `Expected Kubernetes avg phase >= 2.5 (Product+), got ${avgPhase.toFixed(2)}`,
       );
     });
 
     it('TCP/IP description → mostly Commodity phases', async () => {
-      const text = 'TCP/IP is ubiquitous networking infrastructure taken for granted. ' +
-                   'It is a commodity, essential utility with standardized protocols, automated, ' +
-                   'maximum efficiency, economies of scale. Failure is unacceptable. ' +
-                   'Price-driven, self-service, interchangeable implementations.';
+      const text =
+        'TCP/IP is ubiquitous networking infrastructure taken for granted. ' +
+        'It is a commodity, essential utility with standardized protocols, automated, ' +
+        'maximum efficiency, economies of scale. Failure is unacceptable. ' +
+        'Price-driven, self-service, interchangeable implementations.';
 
       const results = classifier.classifyAll(text);
-      const phase4Count = results.filter(r => r.phase === 4).length;
+      const phase4Count = results.filter((r) => r.phase === 4).length;
 
       assert.ok(
         phase4Count >= 4,
-        `Expected TCP/IP to have >=4 properties at phase 4, got ${phase4Count}`
+        `Expected TCP/IP to have >=4 properties at phase 4, got ${phase4Count}`,
       );
     });
 
     it('novel research concept → Genesis phases', async () => {
-      const text = 'This is an experimental proof of concept in a nascent, undefined market. ' +
-                   'Knowledge is scarce and tacit, held by a few researchers. ' +
-                   'Very poorly understood, no comparison possible, high failure rates expected. ' +
-                   'Exploration and research, very low efficiency.';
+      const text =
+        'This is an experimental proof of concept in a nascent, undefined market. ' +
+        'Knowledge is scarce and tacit, held by a few researchers. ' +
+        'Very poorly understood, no comparison possible, high failure rates expected. ' +
+        'Exploration and research, very low efficiency.';
 
       const results = classifier.classifyAll(text);
-      const phase1Count = results.filter(r => r.phase === 1).length;
+      const phase1Count = results.filter((r) => r.phase === 1).length;
 
       assert.ok(
         phase1Count >= 4,
-        `Expected Genesis concept to have >=4 properties at phase 1, got ${phase1Count}`
+        `Expected Genesis concept to have >=4 properties at phase 1, got ${phase1Count}`,
       );
     });
   });
@@ -524,31 +538,33 @@ describe('PhaseClassifier', () => {
   describe('score distribution', () => {
     it('phase 4 text has highest score in phase 4 bucket', () => {
       const classifier = new PhaseClassifier(PROPERTY_REF);
-      const text = 'Commoditized utility, price-driven, automated, economies of scale, ubiquitous, standardized';
+      const text =
+        'Commoditized utility, price-driven, automated, economies of scale, ubiquitous, standardized';
       const result = classifier.classifyProperty('Market', text);
 
       assert.ok(
         result.scores[4] >= result.scores[1],
-        `Phase 4 score (${result.scores[4]}) should be >= phase 1 score (${result.scores[1]})`
+        `Phase 4 score (${result.scores[4]}) should be >= phase 1 score (${result.scores[1]})`,
       );
       assert.ok(
         result.scores[4] >= result.scores[2],
-        `Phase 4 score (${result.scores[4]}) should be >= phase 2 score (${result.scores[2]})`
+        `Phase 4 score (${result.scores[4]}) should be >= phase 2 score (${result.scores[2]})`,
       );
     });
 
     it('phase 1 text has highest score in phase 1 bucket', () => {
       const classifier = new PhaseClassifier(PROPERTY_REF);
-      const text = 'Undefined, experimental, novel, research, prototype, unproven, genesis, unexplored';
+      const text =
+        'Undefined, experimental, novel, research, prototype, unproven, genesis, unexplored';
       const result = classifier.classifyProperty('Market', text);
 
       assert.ok(
         result.scores[1] >= result.scores[3],
-        `Phase 1 score (${result.scores[1]}) should be >= phase 3 score (${result.scores[3]})`
+        `Phase 1 score (${result.scores[1]}) should be >= phase 3 score (${result.scores[3]})`,
       );
       assert.ok(
         result.scores[1] >= result.scores[4],
-        `Phase 1 score (${result.scores[1]}) should be >= phase 4 score (${result.scores[4]})`
+        `Phase 1 score (${result.scores[1]}) should be >= phase 4 score (${result.scores[4]})`,
       );
     });
   });

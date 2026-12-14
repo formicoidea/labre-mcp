@@ -48,9 +48,7 @@ export const StrategyBundleManifestSchema = z
     description: z.string().min(1, 'description must be a non-empty string'),
     // Duplicates are tolerated on input and deduplicated on parse — the
     // canonical (output) shape always carries each permission at most once.
-    permissions: z
-      .array(BundlePermissionSchema)
-      .transform((perms) => [...new Set(perms)]),
+    permissions: z.array(BundlePermissionSchema).transform((perms) => [...new Set(perms)]),
     // strategyId → prompt names shipped as split pairs under prompts/.
     prompts: z
       .record(promptSegment('prompts strategyId'), z.array(promptSegment('prompt name')).min(1))

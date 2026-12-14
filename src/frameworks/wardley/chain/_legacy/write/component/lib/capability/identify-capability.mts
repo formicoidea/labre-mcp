@@ -23,7 +23,13 @@ const ELIGIBLE_TYPES = new Set(['component', 'pipeline']);
  */
 // any: component is the loose MCP input (name/type/description/context)
 export function parseCapabilityResponse(text: string, component: any): ParsedCapabilityResponse {
-  const raw = parseKeyValueBlock(text, ['type', 'nature', 'capability', 'confidence', 'justification']);
+  const raw = parseKeyValueBlock(text, [
+    'type',
+    'nature',
+    'capability',
+    'confidence',
+    'justification',
+  ]);
 
   if (raw.capability === undefined) {
     throw new Error(`identifyCapability: could not parse LLM response: ${text.slice(0, 200)}`);
@@ -108,10 +114,7 @@ export async function identifyCapability(component: any, llmCall?: any): Promise
 // `wardley:map:node:identify:default` and dispatch
 // through the kernel runner.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import type { LLMCall } from '#types/llm.mjs';
 import { getStrategyLLM } from '#lib/llm/registry.mjs';
@@ -126,9 +129,10 @@ export interface IdentifyCapabilityInput {
   context?: string;
 }
 
-export class IdentifyCapabilityStrategy
-  extends CoreBaseStrategy<IdentifyCapabilityInput, ParsedCapabilityResponse>
-{
+export class IdentifyCapabilityStrategy extends CoreBaseStrategy<
+  IdentifyCapabilityInput,
+  ParsedCapabilityResponse
+> {
   // any: llmCall closure shape is provider-dependent
   private readonly _llmCall: LLMCall | null;
 
@@ -156,15 +160,28 @@ export class IdentifyCapabilityStrategy
           ? [{ name: 'type', value: component.type, source: 'user-input' as const, capturedAt }]
           : []),
         ...(component.context
-          ? [{ name: 'context', value: component.context, source: 'user-input' as const, capturedAt }]
+          ? [
+              {
+                name: 'context',
+                value: component.context,
+                source: 'user-input' as const,
+                capturedAt,
+              },
+            ]
           : []),
       ],
       reasoning: [],
       insights: result.justification
-        ? [{ text: result.justification, by: NEW_METHOD_ID_IDENT, type: 'other' as const, confidence: result.confidence }]
+        ? [
+            {
+              text: result.justification,
+              by: NEW_METHOD_ID_IDENT,
+              type: 'other' as const,
+              confidence: result.confidence,
+            },
+          ]
         : [],
       result,
     };
   }
 }
-

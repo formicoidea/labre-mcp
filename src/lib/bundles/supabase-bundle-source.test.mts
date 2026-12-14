@@ -9,11 +9,7 @@ import {
   type SupabaseBundleClient,
   type SupabaseBundleClientFactory,
 } from './supabase-bundle-source.mjs';
-import {
-  loadRecipe,
-  resetBundleRecipes,
-  resetRecipeCache,
-} from '#core/recipe/recipe-loader.mjs';
+import { loadRecipe, resetBundleRecipes, resetRecipeCache } from '#core/recipe/recipe-loader.mjs';
 import type { DegradationEvent } from '#lib/degradation/index.mjs';
 
 // src/lib/bundles/ → up 3 = repo root (shipped recipes for collision checks).
@@ -132,10 +128,7 @@ function makeFakeFactory(store: FakeStore, counters: Counters): SupabaseBundleCl
         const slug = match?.[1];
         const path = match?.[2];
         const content = slug !== undefined ? store.bundles.get(slug)?.[path ?? ''] : undefined;
-        if (
-          content === undefined ||
-          store.missingObjectOf === `${slug}:${path}`
-        ) {
+        if (content === undefined || store.missingObjectOf === `${slug}:${path}`) {
           throw new Error(`object not found: ${storagePath}`);
         }
         return encoder.encode(content);

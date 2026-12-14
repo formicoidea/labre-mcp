@@ -4,13 +4,28 @@ import { RenderWardleyMapImageEmitPngStrategy } from './png.mjs';
 import { WardleyMapSchema } from '#schemas/wardley-map.schema.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 
-const ctx: RequestContext = { projectId: 'p', projectRoot: '/tmp/p', sessionId: 's', domain: 'render' };
+const ctx: RequestContext = {
+  projectId: 'p',
+  projectRoot: '/tmp/p',
+  sessionId: 's',
+  domain: 'render',
+};
 
 const map = WardleyMapSchema.parse({
   title: 'Online payments',
   components: [
-    { id: 'customer', label: { name: 'Customer' }, type: 'anchor', position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.95 } } },
-    { id: 'checkout', label: { name: 'Checkout' }, type: 'component', position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.8 } } },
+    {
+      id: 'customer',
+      label: { name: 'Customer' },
+      type: 'anchor',
+      position: { evolution: { scalar: 0.5 }, visibility: { scalar: 0.95 } },
+    },
+    {
+      id: 'checkout',
+      label: { name: 'Checkout' },
+      type: 'component',
+      position: { evolution: { scalar: 0.6 }, visibility: { scalar: 0.8 } },
+    },
   ],
   relations: [{ id: 'r1', consumer: 'customer', supplier: 'checkout' }],
 });

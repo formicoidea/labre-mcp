@@ -4,8 +4,8 @@
 // 5-segment pattern {domain}:{tool}:{sous-domaine}:{command}:{strategie}
 // (ast-schema.md v0.1.0, supersedes ARCH-03 which had segments 3 and 4 swapped).
 
-import { z } from "zod";
-import type { RequestContext } from "../context/request-context.mjs";
+import { z } from 'zod';
+import type { RequestContext } from '../context/request-context.mjs';
 
 // Canonical 5-segment methodId pattern (ast-schema.md v0.1.0, ARCH-25):
 //   {domain}:{tool}:{sous-domaine}:{command}:{strategie}[@x.y.z]
@@ -31,12 +31,12 @@ export interface StrategyResult<TResult = unknown> {
     // any: signal value type is open by design — strategies declare their own
     value: unknown;
     source:
-      | "user-input"
-      | "web-search"
-      | "cpc-database"
-      | "llm-internal"
-      | "computed"
-      | "naming-convention";
+      | 'user-input'
+      | 'web-search'
+      | 'cpc-database'
+      | 'llm-internal'
+      | 'computed'
+      | 'naming-convention';
     capturedAt: string;
   }>;
   reasoning: Array<{
@@ -49,12 +49,12 @@ export interface StrategyResult<TResult = unknown> {
     text: string;
     by: string;
     type:
-      | "historical-context"
-      | "comparable"
-      | "trajectory"
-      | "cluster"
-      | "phase-distribution-anomaly"
-      | "other";
+      | 'historical-context'
+      | 'comparable'
+      | 'trajectory'
+      | 'cluster'
+      | 'phase-distribution-anomaly'
+      | 'other';
     confidence?: number;
   }>;
   result: TResult;
@@ -64,12 +64,9 @@ export abstract class BaseStrategy<TInput = unknown, TResult = unknown> {
   // Each concrete subclass overrides this to return its 5-segment methodId.
   static get method(): string {
     throw new Error(
-      "BaseStrategy.method must be overridden by the subclass with a 5-segment methodId",
+      'BaseStrategy.method must be overridden by the subclass with a 5-segment methodId',
     );
   }
 
-  abstract evaluate(
-    input: TInput,
-    context: RequestContext,
-  ): Promise<StrategyResult<TResult>>;
+  abstract evaluate(input: TInput, context: RequestContext): Promise<StrategyResult<TResult>>;
 }

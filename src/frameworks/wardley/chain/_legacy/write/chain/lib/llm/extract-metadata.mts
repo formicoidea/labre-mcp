@@ -10,7 +10,11 @@ import { getPrompt } from '#lib/prompts/registry.mjs';
 import { tryDegradeAmbient } from '#lib/degradation/index.mjs';
 import type { ChainMetadata, Temporality } from '#types/value-chain.mjs';
 
-const TEMPORALITY_VALUES: ReadonlySet<Temporality> = new Set<Temporality>(['past', 'present', 'future']);
+const TEMPORALITY_VALUES: ReadonlySet<Temporality> = new Set<Temporality>([
+  'past',
+  'present',
+  'future',
+]);
 
 /**
  * Parse the six-line `key=value` block produced by the extract-metadata
@@ -19,10 +23,15 @@ const TEMPORALITY_VALUES: ReadonlySet<Temporality> = new Set<Temporality>(['past
  * when the LLM omits secondary fields.
  */
 export function parseChainMetadataResponse(text: string): ChainMetadata {
-  const raw = parseKeyValueBlock(
-    text,
-    ['title', 'angle', 'scope', 'objective', 'imperatives', 'temporality', 'contextSummary'],
-  );
+  const raw = parseKeyValueBlock(text, [
+    'title',
+    'angle',
+    'scope',
+    'objective',
+    'imperatives',
+    'temporality',
+    'contextSummary',
+  ]);
 
   if (!raw.title || !raw.angle || !raw.scope) {
     throw new Error(
@@ -40,9 +49,13 @@ export function parseChainMetadataResponse(text: string): ChainMetadata {
   // parseKeyValueBlock to bleed into the next line since its separator regex
   // includes newline whitespace).
   const impRaw = (raw.imperatives ?? '').trim();
-  const imperatives = impRaw === '' || impRaw.toLowerCase() === 'none'
-    ? []
-    : impRaw.split(';').map(s => s.trim()).filter(s => s.length > 0);
+  const imperatives =
+    impRaw === '' || impRaw.toLowerCase() === 'none'
+      ? []
+      : impRaw
+          .split(';')
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
 
   return {
     title: raw.title!.trim(),
@@ -63,10 +76,7 @@ type LlmCall = any;
  * the call in `tryDegradeAmbient` so an LLM failure surfaces on the
  * ambient collector rather than crashing the pipeline.
  */
-export async function extractMetadata(
-  nlCommand: string,
-  llmCall: LlmCall,
-): Promise<ChainMetadata> {
+export async function extractMetadata(nlCommand: string, llmCall: LlmCall): Promise<ChainMetadata> {
   const p = getPrompt('write-chain', 'extract-metadata');
   const built = p.build({ nlCommand });
 

@@ -6,10 +6,7 @@
 // `wardley:map:climate:position-functional-in-evolution:s-curve`. Registered in the core
 // StrategyRegistry via `frameworks/wardley/evolution/registry.mts`.
 
-import {
-  BaseStrategy as CoreBaseStrategy,
-  type StrategyResult,
-} from '#core/ast/base-strategy.mjs';
+import { BaseStrategy as CoreBaseStrategy, type StrategyResult } from '#core/ast/base-strategy.mjs';
 import type { RequestContext } from '#core/context/request-context.mjs';
 import type { ComponentInput, EvolutionResult } from '#types/evolution.mjs';
 import { computeEvolution } from '../../s-curve/s-curve.mjs';
@@ -73,4 +70,3 @@ export class SCurveStrategy extends CoreBaseStrategy<ComponentInput, EvolutionRe
     };
   }
 }
-

@@ -3,13 +3,6 @@
 // Source of truth: src/schemas/inputs.schema.mts (inputs) and
 // src/schemas/results.schema.mts (results).
 
-export type {
-  WardleyPhase,
-  PhaseLabel,
-  SolutionInput,
-} from '../schemas/inputs.schema.mjs';
+export type { WardleyPhase, PhaseLabel, SolutionInput } from '../schemas/inputs.schema.mjs';
 
-export type {
-  PropertyEvaluation,
-  SolutionEvolutionResult,
-} from '../schemas/results.schema.mjs';
+export type { PropertyEvaluation, SolutionEvolutionResult } from '../schemas/results.schema.mjs';

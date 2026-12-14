@@ -65,7 +65,10 @@ export class RenderWardleyMapImageEmitPngStrategy extends BaseStrategy<
     // the renderer's multi-directional label collision avoidance, then resolve
     // the whole renderConfig in a single parse (input shape → renderer output).
     const viewObj = (view && typeof view === 'object' ? view : {}) as Record<string, unknown>;
-    const rendering = { ...(viewObj.rendering as Record<string, unknown> | undefined), avoidCollisions: true };
+    const rendering = {
+      ...(viewObj.rendering as Record<string, unknown> | undefined),
+      avoidCollisions: true,
+    };
     const toRender = WardleyMapSchema.parse({
       ...parsed.data,
       renderConfig: { ...viewObj, rendering },
@@ -74,7 +77,12 @@ export class RenderWardleyMapImageEmitPngStrategy extends BaseStrategy<
 
     return {
       signals: [
-        { name: 'componentCount', value: parsed.data.components.length, source: 'computed', capturedAt },
+        {
+          name: 'componentCount',
+          value: parsed.data.components.length,
+          source: 'computed',
+          capturedAt,
+        },
         { name: 'byteLength', value: png.byteLength, source: 'computed', capturedAt },
       ],
       reasoning: [],

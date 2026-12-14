@@ -61,19 +61,19 @@ export function parseCpcPickClass(response: string): string | null {
 }
 
 export function parseCpcPickFromList(response: string, ctx: { codeEntries: CpcEntry[] }): string[] {
-  const availableCodes = new Set(ctx.codeEntries.map(e => e.code));
+  const availableCodes = new Set(ctx.codeEntries.map((e) => e.code));
   const selected = response
     .split(/[\s,;\n]+/)
-    .map(s => s.trim())
-    .filter(s => availableCodes.has(s));
+    .map((s) => s.trim())
+    .filter((s) => availableCodes.has(s));
   return [...new Set(selected)].slice(0, 3);
 }
 
 export function parseCpcFallback(response: string): string[] {
   const codes = response
     .split(/[\s,;\n]+/)
-    .map(s => s.trim().toUpperCase())
-    .filter(s => /^[A-H]\d{2}[A-Z]$/.test(s));
+    .map((s) => s.trim().toUpperCase())
+    .filter((s) => /^[A-H]\d{2}[A-Z]$/.test(s));
   return [...new Set(codes)].slice(0, 5);
 }
 
@@ -101,13 +101,18 @@ async function llmPickClass(capability: string, llmCall: LLMCall): Promise<strin
  * @param {Array<{code: string, title: string}>} [options.parentPath] - Breadcrumb of parent selections
  * @returns {Promise<string[]>} Selected codes (1-3)
  */
-async function llmPickFromList(capability: string, codeEntries: CpcEntry[], llmCall: LLMCall, options: { parentPath?: Array<{ code: string; title: string }> } = {}): Promise<string[]> {
+async function llmPickFromList(
+  capability: string,
+  codeEntries: CpcEntry[],
+  llmCall: LLMCall,
+  options: { parentPath?: Array<{ code: string; title: string }> } = {},
+): Promise<string[]> {
   if (codeEntries.length === 0) return [];
   if (codeEntries.length === 1) return [codeEntries[0].code];
 
   // Format codes with titles and patent counts
   const codesList = codeEntries
-    .map(e => {
+    .map((e) => {
       const title = e.title && e.title !== e.code ? ` — ${e.title}` : '';
       return `${e.code}${title} (${formatCount(e.cnt)} patents)`;
     })
@@ -173,7 +178,15 @@ async function llmFallbackMapping(capability: string, llmCall: LLMCall): Promise
  * @param {import('./cpc-taxonomy-cache.mjs').CpcTaxonomyCache} taxonomyCache
  * @returns {Promise<{codes: string[], titles: Record<string, string>}>}
  */
-async function progressiveDiscovery(capability: string, llmCall: LLMCall, taxonomyCache: { getSubclasses: (c: string) => Promise<CpcEntry[]>; getGroups: (c: string) => Promise<CpcEntry[]>; getSubgroups: (c: string) => Promise<CpcEntry[]> }): Promise<CpcMappingResult> {
+async function progressiveDiscovery(
+  capability: string,
+  llmCall: LLMCall,
+  taxonomyCache: {
+    getSubclasses: (c: string) => Promise<CpcEntry[]>;
+    getGroups: (c: string) => Promise<CpcEntry[]>;
+    getSubgroups: (c: string) => Promise<CpcEntry[]>;
+  },
+): Promise<CpcMappingResult> {
   const parentPath: Array<{ code: string; title: string }> = [];
   const titles: Record<string, string> = {};
 
@@ -227,7 +240,9 @@ async function progressiveDiscovery(capability: string, llmCall: LLMCall, taxono
 
   if (allSubgroups.length === 0) return { codes: selectedGroups, titles };
 
-  const selectedSubgroups = await llmPickFromList(capability, allSubgroups, llmCall, { parentPath });
+  const selectedSubgroups = await llmPickFromList(capability, allSubgroups, llmCall, {
+    parentPath,
+  });
   if (selectedSubgroups.length === 0) return { codes: selectedGroups, titles };
 
   for (const code of selectedSubgroups) {
@@ -257,14 +272,16 @@ async function progressiveDiscovery(capability: string, llmCall: LLMCall, taxono
  * @param {import('./cpc-taxonomy-cache.mjs').CpcTaxonomyCache} [options.taxonomyCache] - CPC cache
  * @returns {Promise<{codes: string[], titles: Record<string, string>}>}
  */
-export async function mapCapabilityToCPC(capability: string, options: { llmCall?: LLMCall; taxonomyCache?: any } = {}): Promise<CpcMappingResult> {
+export async function mapCapabilityToCPC(
+  capability: string,
+  options: { llmCall?: LLMCall; taxonomyCache?: any } = {},
+): Promise<CpcMappingResult> {
   const cap = (typeof capability === 'string' ? capability : '').trim();
   if (!cap) throw new Error('cpc-mapper: no CPC code could be resolved — the capability is empty');
 
   // Resolve LLM call function
-  const llmCall = typeof options.llmCall === 'function'
-    ? options.llmCall
-    : getStrategyLLM('cpc-mapper');
+  const llmCall =
+    typeof options.llmCall === 'function' ? options.llmCall : getStrategyLLM('cpc-mapper');
 
   // Path 1: Progressive discovery with taxonomy cache. Failures fall
   // through to the LLM fallback below — record on the ambient collector
@@ -294,7 +311,9 @@ export async function mapCapabilityToCPC(capability: string, options: { llmCall?
 
   // No default code: an unresolved component must not be scored as G06F.
   const cause = llmError instanceof Error ? `: ${llmError.message}` : '';
-  throw new Error(`cpc-mapper: no CPC code could be resolved for "${cap}"${cause}`, { cause: llmError ?? undefined });
+  throw new Error(`cpc-mapper: no CPC code could be resolved for "${cap}"${cause}`, {
+    cause: llmError ?? undefined,
+  });
 }
 
 /**
@@ -309,7 +328,16 @@ export async function mapCapabilityToCPC(capability: string, options: { llmCall?
  * @param {import('./cpc-taxonomy-cache.mjs').CpcTaxonomyCache} [options.taxonomyCache]
  * @returns {Promise<{codes: string[], titles: Record<string, string>}>}
  */
-export async function mapComponentToCpc(component: { name?: string; capability?: string; description?: string; metadata?: Record<string, unknown> }, llmCall: LLMCall, options: { taxonomyCache?: any } = {}): Promise<CpcMappingResult> {
+export async function mapComponentToCpc(
+  component: {
+    name?: string;
+    capability?: string;
+    description?: string;
+    metadata?: Record<string, unknown>;
+  },
+  llmCall: LLMCall,
+  options: { taxonomyCache?: any } = {},
+): Promise<CpcMappingResult> {
   const capability = component.capability || component.name || '';
   return mapCapabilityToCPC(capability, {
     llmCall,
@@ -319,10 +347,4 @@ export async function mapComponentToCpc(component: { name?: string; capability?:
 
 // ─── Exports for testing ────────────────────────────────────────────────────
 
-export {
-  llmPickClass,
-  llmPickFromList,
-  llmFallbackMapping,
-  progressiveDiscovery,
-  formatCount,
-};
+export { llmPickClass, llmPickFromList, llmFallbackMapping, progressiveDiscovery, formatCount };

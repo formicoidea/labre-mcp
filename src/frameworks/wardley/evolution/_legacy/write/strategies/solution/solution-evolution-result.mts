@@ -85,7 +85,7 @@ export const PROPERTY_NAMES = Object.freeze([
  * @type {ReadonlyMap<string, string>}
  */
 export const PROPERTY_ID_TO_NAME = Object.freeze(
-  new Map(PROPERTY_IDS.map((id, i) => [id, PROPERTY_NAMES[i]]))
+  new Map(PROPERTY_IDS.map((id, i) => [id, PROPERTY_NAMES[i]])),
 );
 
 /**
@@ -93,7 +93,7 @@ export const PROPERTY_ID_TO_NAME = Object.freeze(
  * @type {ReadonlyMap<string, string>}
  */
 export const PROPERTY_NAME_TO_ID = Object.freeze(
-  new Map(PROPERTY_NAMES.map((name, i) => [name.toLowerCase(), PROPERTY_IDS[i]]))
+  new Map(PROPERTY_NAMES.map((name, i) => [name.toLowerCase(), PROPERTY_IDS[i]])),
 );
 
 // ─── PropertyScore ────────────────────────────────────────────────────────────
@@ -114,7 +114,6 @@ export const PROPERTY_NAME_TO_ID = Object.freeze(
  *   score.confidence  // → null (not set)
  */
 export class PropertyScore {
-
   /**
    * @param {Object} data
    * @param {string}  data.id               - Canonical property ID (e.g. 'market')
@@ -135,7 +134,16 @@ export class PropertyScore {
   reason: string | null;
   phaseDescription: string | null;
 
-  constructor({ id, property, phase, label, weight, confidence, reason, phaseDescription }: {
+  constructor({
+    id,
+    property,
+    phase,
+    label,
+    weight,
+    confidence,
+    reason,
+    phaseDescription,
+  }: {
     id: string;
     property: string;
     phase: number;
@@ -171,17 +179,15 @@ export class PropertyScore {
     this.weight = typeof weight === 'number' ? weight : DEFAULT_WEIGHT;
 
     /** @type {number|null} Per-property confidence (0–1), null if unknown */
-    this.confidence = (typeof confidence === 'number' && confidence >= 0 && confidence <= 1)
-      ? confidence
-      : null;
+    this.confidence =
+      typeof confidence === 'number' && confidence >= 0 && confidence <= 1 ? confidence : null;
 
     /** @type {string|null} Reasoning for the phase assignment */
-    this.reason = (typeof reason === 'string' && reason.length > 0) ? reason : null;
+    this.reason = typeof reason === 'string' && reason.length > 0 ? reason : null;
 
     /** @type {string|null} Phase description from reference data */
-    this.phaseDescription = (typeof phaseDescription === 'string' && phaseDescription.length > 0)
-      ? phaseDescription
-      : null;
+    this.phaseDescription =
+      typeof phaseDescription === 'string' && phaseDescription.length > 0 ? phaseDescription : null;
   }
 
   /**
@@ -204,7 +210,18 @@ export class PropertyScore {
    * @param {Object} [extra]  - Optional extra fields (confidence, phaseDescription, weight)
    * @returns {PropertyScore}
    */
-  static create(id: string, property: string, phase: number, reason?: string, extra: Partial<{ confidence: number | null; phaseDescription: string | null; weight: number; label: string }> = {}): PropertyScore {
+  static create(
+    id: string,
+    property: string,
+    phase: number,
+    reason?: string,
+    extra: Partial<{
+      confidence: number | null;
+      phaseDescription: string | null;
+      weight: number;
+      label: string;
+    }> = {},
+  ): PropertyScore {
     return new PropertyScore({
       id,
       property,
@@ -222,11 +239,15 @@ export class PropertyScore {
    * @param {string} [id]     - Property ID (derived from name if omitted)
    * @returns {PropertyScore}
    */
-  static fromPropertyEvaluation(evalObj: { property: string; phase: number; label?: string; weight?: number; reason?: string }, id?: string): PropertyScore {
-    const resolvedId = id
-      || PROPERTY_NAME_TO_ID.get(evalObj.property?.toLowerCase())
-      || evalObj.property?.toLowerCase().replace(/[\s/]+/g, '_')
-      || 'unknown';
+  static fromPropertyEvaluation(
+    evalObj: { property: string; phase: number; label?: string; weight?: number; reason?: string },
+    id?: string,
+  ): PropertyScore {
+    const resolvedId =
+      id ||
+      PROPERTY_NAME_TO_ID.get(evalObj.property?.toLowerCase()) ||
+      evalObj.property?.toLowerCase().replace(/[\s/]+/g, '_') ||
+      'unknown';
 
     return new PropertyScore({
       id: resolvedId,
@@ -275,7 +296,6 @@ export class PropertyScore {
   }
 }
 
-
 // ─── ConfidenceMetadata ───────────────────────────────────────────────────────
 
 /**
@@ -294,7 +314,6 @@ export class PropertyScore {
  *   });
  */
 export class ConfidenceMetadata {
-
   /**
    * @param {Object} data
    * @param {number}  data.coverage               - Ratio of evaluated vs total properties (0–1)
@@ -350,17 +369,17 @@ export class ConfidenceMetadata {
     this.mode = mode || 'auto';
 
     /** @type {number|null} Mean per-property confidence */
-    this.meanPropertyConfidence = (typeof meanPropertyConfidence === 'number')
-      ? Math.round(meanPropertyConfidence * 1000) / 1000
-      : null;
+    this.meanPropertyConfidence =
+      typeof meanPropertyConfidence === 'number'
+        ? Math.round(meanPropertyConfidence * 1000) / 1000
+        : null;
 
     /** @type {string} Aggregation method used */
     this.aggregationMethod = aggregationMethod || 'weighted_average';
 
     /** @type {number|null} Inter-property phase consistency */
-    this.phaseAgreement = (typeof phaseAgreement === 'number')
-      ? Math.round(phaseAgreement * 1000) / 1000
-      : null;
+    this.phaseAgreement =
+      typeof phaseAgreement === 'number' ? Math.round(phaseAgreement * 1000) / 1000 : null;
   }
 
   /**
@@ -374,12 +393,13 @@ export class ConfidenceMetadata {
       totalCount: this.totalCount,
       mode: this.mode,
       aggregationMethod: this.aggregationMethod,
-      ...(this.meanPropertyConfidence != null && { meanPropertyConfidence: this.meanPropertyConfidence }),
+      ...(this.meanPropertyConfidence != null && {
+        meanPropertyConfidence: this.meanPropertyConfidence,
+      }),
       ...(this.phaseAgreement != null && { phaseAgreement: this.phaseAgreement }),
     };
   }
 }
-
 
 // ─── SolutionEvolutionResult ──────────────────────────────────────────────────
 
@@ -422,28 +442,39 @@ export class SolutionEvolutionResult {
   confidence: number;
   method: string;
   trace: unknown[];
-  properties: Array<PropertyScore | { property: string; phase: number; label?: string; weight?: number; reason?: string }>;
+  properties: Array<
+    | PropertyScore
+    | { property: string; phase: number; label?: string; weight?: number; reason?: string }
+  >;
   confidenceMetadata: ConfidenceMetadata | null;
 
-  constructor({ evolution, confidence, method, trace, properties, confidenceMetadata }: {
+  constructor({
+    evolution,
+    confidence,
+    method,
+    trace,
+    properties,
+    confidenceMetadata,
+  }: {
     evolution: number;
     confidence: number;
     method: string;
     trace?: unknown[];
-    properties?: Array<PropertyScore | { property: string; phase: number; label?: string; weight?: number; reason?: string }>;
+    properties?: Array<
+      | PropertyScore
+      | { property: string; phase: number; label?: string; weight?: number; reason?: string }
+    >;
     confidenceMetadata?: ConfidenceMetadata | null;
   }) {
     if (typeof evolution !== 'number' || Number.isNaN(evolution)) {
       throw new TypeError(`SolutionEvolutionResult.evolution must be a number, got ${evolution}`);
     }
     if (typeof confidence !== 'number' || confidence < 0 || confidence > 1) {
-      throw new TypeError(
-        `SolutionEvolutionResult.confidence must be 0–1, got ${confidence}`
-      );
+      throw new TypeError(`SolutionEvolutionResult.confidence must be 0–1, got ${confidence}`);
     }
     if (typeof method !== 'string' || method.length === 0) {
       throw new TypeError(
-        `SolutionEvolutionResult.method must be a non-empty string, got "${method}"`
+        `SolutionEvolutionResult.method must be a non-empty string, got "${method}"`,
       );
     }
 
@@ -474,8 +505,8 @@ export class SolutionEvolutionResult {
    */
   get stage() {
     if (this.evolution < 0.18) return 'Genesis';
-    if (this.evolution < 0.40) return 'Custom';
-    if (this.evolution < 0.70) return 'Product';
+    if (this.evolution < 0.4) return 'Custom';
+    if (this.evolution < 0.7) return 'Product';
     return 'Commodity';
   }
 
@@ -493,7 +524,10 @@ export class SolutionEvolutionResult {
    */
   get meanPhase() {
     if (this.properties.length === 0) return null;
-    const sum = this.properties.reduce((s: number, p: PropertyScore | { phase: number }) => s + (p.phase || 0), 0);
+    const sum = this.properties.reduce(
+      (s: number, p: PropertyScore | { phase: number }) => s + (p.phase || 0),
+      0,
+    );
     return Math.round((sum / this.properties.length) * 100) / 100;
   }
 
@@ -504,7 +538,7 @@ export class SolutionEvolutionResult {
   get phaseDistribution() {
     const dist = { 1: 0, 2: 0, 3: 0, 4: 0 };
     for (const prop of this.properties) {
-      const p = (prop as any).phase;  // any: prop is either PropertyScore (phase: number) or PropertyEvaluation
+      const p = (prop as any).phase; // any: prop is either PropertyScore (phase: number) or PropertyEvaluation
       if (p >= 1 && p <= 4) (dist as Record<number, number>)[p]++;
     }
     return dist;
@@ -527,30 +561,34 @@ export class SolutionEvolutionResult {
    * @param {Array}   [options.trace]  - Additional trace entries
    * @returns {SolutionEvolutionResult}
    */
-  static fromPropertyScores(scores: PropertyScore[], { method, mode = 'auto', trace = [] }: { method: string; mode?: string; trace?: unknown[] }): SolutionEvolutionResult {
+  static fromPropertyScores(
+    scores: PropertyScore[],
+    { method, mode = 'auto', trace = [] }: { method: string; mode?: string; trace?: unknown[] },
+  ): SolutionEvolutionResult {
     if (!Array.isArray(scores) || scores.length === 0) {
       throw new Error('fromPropertyScores requires a non-empty array of PropertyScore instances');
     }
 
     // Convert to PropertyEvaluation for aggregation
-    const propEvals = scores.map(s =>
-      s instanceof PropertyScore ? s.toPropertyEvaluation() : s
+    const propEvals = scores.map((s) =>
+      s instanceof PropertyScore ? s.toPropertyEvaluation() : s,
     );
 
     // Use SolutionBaseStrategy's aggregation (ensures consistency)
     const { evolution, confidence } = SolutionBaseStrategy.aggregateProperties(propEvals);
 
     // Compute confidence metadata
-    const withConfidence = scores.filter(s => s.confidence != null && s.confidence !== null);
+    const withConfidence = scores.filter((s) => s.confidence != null && s.confidence !== null);
     const evaluatedWithReason = scores.filter(
-      s => s.reason != null && !s.reason.startsWith('Not evaluated')
+      (s) => s.reason != null && !s.reason.startsWith('Not evaluated'),
     );
     const evaluatedCount = evaluatedWithReason.length || scores.length;
     const coverage = evaluatedCount / PROPERTY_COUNT;
 
-    const meanPropertyConfidence = withConfidence.length > 0
-      ? withConfidence.reduce((sum, s) => sum + (s.confidence ?? 0), 0) / withConfidence.length
-      : null;
+    const meanPropertyConfidence =
+      withConfidence.length > 0
+        ? withConfidence.reduce((sum, s) => sum + (s.confidence ?? 0), 0) / withConfidence.length
+        : null;
 
     // Compute phase agreement: how concentrated are phases?
     // Uses normalized entropy: 0 = all same phase, 1 = uniform distribution
@@ -598,7 +636,14 @@ export class SolutionEvolutionResult {
    * @param {Object} plainResult - Plain { evolution, confidence, method, trace?, properties? }
    * @returns {SolutionEvolutionResult}
    */
-  static fromEvolutionResult(plainResult: { evolution: number; confidence: number; method: string; trace?: unknown[]; properties?: unknown[]; confidenceMetadata?: unknown }): SolutionEvolutionResult {
+  static fromEvolutionResult(plainResult: {
+    evolution: number;
+    confidence: number;
+    method: string;
+    trace?: unknown[];
+    properties?: unknown[];
+    confidenceMetadata?: unknown;
+  }): SolutionEvolutionResult {
     // any: incoming properties are plain objects being converted to PropertyScore
     const properties = (plainResult.properties || []).map((p: any) => {
       if (p instanceof PropertyScore) return p;
@@ -635,9 +680,7 @@ export class SolutionEvolutionResult {
         const phase = prop.phase;
         const name = prop.property || (prop as PropertyScore).id;
         if (typeof phase !== 'number' || phase < 1 || phase > 4) {
-          throw new TypeError(
-            `Property "${name}" phase must be 1–4, got ${phase}`
-          );
+          throw new TypeError(`Property "${name}" phase must be 1–4, got ${phase}`);
         }
       }
     }
@@ -664,7 +707,7 @@ export class SolutionEvolutionResult {
       trace: this.trace,
       // any: this.properties union includes PropertyScore instances and plain PropertyEvaluation
       properties: this.properties.map((p: any) =>
-        p instanceof PropertyScore ? p.toPropertyEvaluation() : p
+        p instanceof PropertyScore ? p.toPropertyEvaluation() : p,
       ),
     };
   }
@@ -686,15 +729,13 @@ export class SolutionEvolutionResult {
       trace: this.trace,
       // any: this.properties union includes PropertyScore instances and plain PropertyEvaluation
       properties: this.properties.map((p: any) =>
-        (p instanceof PropertyScore || typeof p.toJSON === 'function')
-          ? p.toJSON()
-          : p
+        p instanceof PropertyScore || typeof p.toJSON === 'function' ? p.toJSON() : p,
       ),
       ...(this.confidenceMetadata != null && {
         // any: confidenceMetadata may be a plain object passed in, narrow at runtime
         confidenceMetadata:
-          (this.confidenceMetadata instanceof ConfidenceMetadata ||
-           typeof (this.confidenceMetadata as any).toJSON === 'function')
+          this.confidenceMetadata instanceof ConfidenceMetadata ||
+          typeof (this.confidenceMetadata as any).toJSON === 'function'
             ? (this.confidenceMetadata as any).toJSON()
             : this.confidenceMetadata,
       }),
@@ -706,12 +747,16 @@ export class SolutionEvolutionResult {
    * @returns {string}
    */
   toString() {
-    const propsText = this.properties.length > 0
-      // any: this.properties union includes PropertyScore instances and plain PropertyEvaluation
-      ? this.properties.map((p: any) =>
-          `  ${p.property || p.id}: Phase ${p.phase} (${p.label || (PHASE_LABELS as Record<number, string>)[p.phase]})`
-        ).join('\n')
-      : '  (no property evaluations)';
+    const propsText =
+      this.properties.length > 0
+        ? // any: this.properties union includes PropertyScore instances and plain PropertyEvaluation
+          this.properties
+            .map(
+              (p: any) =>
+                `  ${p.property || p.id}: Phase ${p.phase} (${p.label || (PHASE_LABELS as Record<number, string>)[p.phase]})`,
+            )
+            .join('\n')
+        : '  (no property evaluations)';
 
     return [
       `SolutionEvolutionResult {`,

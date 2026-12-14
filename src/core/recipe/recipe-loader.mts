@@ -8,29 +8,29 @@
 // User recipe takes precedence by name (no field-level merge — recipes are
 // integral declarations). Loader caches per (framework, tool, name).
 
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
-import { validateOrThrow } from "#lib/zod/validate-or-throw.mjs";
-import type { BundlePromptPair } from "#lib/prompts/override-context.mjs";
-import { RecipeSchema, type Recipe } from "./recipe.schema.mjs";
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { validateOrThrow } from '#lib/zod/validate-or-throw.mjs';
+import type { BundlePromptPair } from '#lib/prompts/override-context.mjs';
+import { RecipeSchema, type Recipe } from './recipe.schema.mjs';
 
 export interface RecipeLookupOptions {
   framework: string;
   tool: string;
   name: string;
   projectRoot?: string; // optional override location for user recipes
-  shippedRoot: string;  // labre-mcp's own install root (where shipped recipes live)
+  shippedRoot: string; // labre-mcp's own install root (where shipped recipes live)
 }
 
 const cache = new Map<string, Recipe>();
 
 function cacheKey(o: RecipeLookupOptions): string {
-  return `${o.projectRoot ?? "_"}::${o.shippedRoot}::${o.framework}:${o.tool}:${o.name}`;
+  return `${o.projectRoot ?? '_'}::${o.shippedRoot}::${o.framework}:${o.tool}:${o.name}`;
 }
 
 function recipePath(root: string, framework: string, tool: string, name: string): string {
-  return join(resolve(root), "recipes", framework, tool, `${name}.recipe.json`);
+  return join(resolve(root), 'recipes', framework, tool, `${name}.recipe.json`);
 }
 
 /** A registered bundle recipe plus the prompt overrides it ships (if any).
@@ -73,7 +73,9 @@ export function registerBundleRecipe(
     );
   }
   if (bundleRecipes.has(ref)) {
-    throw new Error(`Cannot register bundle recipe "${ref}": a bundle recipe with this ref is already registered`);
+    throw new Error(
+      `Cannot register bundle recipe "${ref}": a bundle recipe with this ref is already registered`,
+    );
   }
   bundleRecipes.set(ref, { recipe, prompts });
 }
@@ -116,7 +118,7 @@ export function resetBundleRecipes(): void {
 async function tryReadRecipe(path: string): Promise<Recipe | null> {
   let raw: string;
   try {
-    raw = await readFile(path, "utf8");
+    raw = await readFile(path, 'utf8');
   } catch {
     return null;
   }
@@ -132,7 +134,7 @@ async function tryReadRecipe(path: string): Promise<Recipe | null> {
 export async function loadRecipe(options: RecipeLookupOptions): Promise<Recipe> {
   // Tests routinely write override recipes into temp dirs and re-load them;
   // a memoized cache between tests would mask drift. Auto-clear under NODE_ENV=test.
-  if (process.env.NODE_ENV === "test") {
+  if (process.env.NODE_ENV === 'test') {
     cache.clear();
   }
   const key = cacheKey(options);
@@ -155,11 +157,16 @@ export async function loadRecipe(options: RecipeLookupOptions): Promise<Recipe> 
   if (bundleHit) return bundleHit.recipe;
 
   // 3. Shipped recipe
-  const shippedPath = recipePath(options.shippedRoot, options.framework, options.tool, options.name);
+  const shippedPath = recipePath(
+    options.shippedRoot,
+    options.framework,
+    options.tool,
+    options.name,
+  );
   const shipped = await tryReadRecipe(shippedPath);
   if (!shipped) {
     throw new Error(
-      `Recipe not found: ${options.framework}:${options.tool}:${options.name} (looked in ${shippedPath}${options.projectRoot ? ` and ${recipePath(options.projectRoot, options.framework, options.tool, options.name)}` : ""})`,
+      `Recipe not found: ${options.framework}:${options.tool}:${options.name} (looked in ${shippedPath}${options.projectRoot ? ` and ${recipePath(options.projectRoot, options.framework, options.tool, options.name)}` : ''})`,
     );
   }
   cache.set(key, shipped);
