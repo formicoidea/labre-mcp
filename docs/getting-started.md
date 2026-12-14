@@ -4,8 +4,8 @@ labre-mcp est un serveur **MCP** exposé via un **daemon HTTP** (JSON-RPC 2.0) s
 
 ## Prérequis
 
-- **Node.js** ≥ 18 (recommandé : 22.x)
-- **pnpm** 10.21.0 (imposé par `packageManager` dans `package.json`)
+- **Node.js 24 LTS** for development (Node.js 20+ for consumers)
+- **pnpm** pinned by `packageManager` in `package.json`
 - **Clé API OpenCode** — pour le backend kimi-k2.5 et les stratégies LLM (selon `llm.config.json`)
 
 ## Installation
@@ -13,7 +13,7 @@ labre-mcp est un serveur **MCP** exposé via un **daemon HTTP** (JSON-RPC 2.0) s
 ```bash
 git clone <repo-url> labre-mcp
 cd labre-mcp
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
 ## Configuration
@@ -36,7 +36,7 @@ Copier `llm.config.example.json` vers `llm.config.json` et choisir un profil (vo
 ## Démarrer le daemon
 
 ```bash
-pnpm run dev           # tsx src/core/transport/labre-daemon.mts
+pnpm run dev           # HTTP daemon via Vite+ and Oxc
 ```
 
 Sortie attendue sur **stderr** :
@@ -144,16 +144,9 @@ Voir [notifications.md](functional/notifications.md).
 | Outils MCP câblés | `estimateEvolution`, `runCommand` (invocation directe de n'importe quel methodId), `__ping__`. Recettes multi-étapes restantes non encore exposées — [roadmap.md](architecture/roadmap.md) B3 |
 | Stratégies | 86 enregistrées : 25 réelles + 61 mocks |
 
-## Scripts npm
+## pnpm scripts
 
-| Script | Commande | Description |
-|---|---|---|
-| `dev` / `mcp` | `tsx src/core/transport/labre-daemon.mts` | Démarre le daemon HTTP (dev, hot des `.mts`) |
-| `build` | `tsc` | Compile `src/**/*.mts` → `dist/**/*.mjs` |
-| `mcp:prod` | `node dist/core/transport/labre-daemon.mjs` | Lance le bundle compilé |
-| `typecheck` | `tsc --noEmit` | Vérification TS stricte |
-| `test` | `tsx --test "src/**/*.test.mts"` | Tests (⚠️ certains appellent un vrai LLM — voir [AGENT.md](../AGENT.md) hard rule #9) |
-| `ci:local` | `typecheck` puis `test` (crée `llm.config.json` depuis l'exemple s'il manque) | Porte de l'usine : lancée par le plugin `usine` avant chaque push et chaque fusion |
+See the [development commands and benchmarks](technical/dev-toolchain.md). Run `pnpm ci:local` for formatting, lint, both TypeScript projects, the production build and all offline tests. It creates a missing local profile from the example. Keep provider credentials unset during tests.
 
 ## Structure du projet
 

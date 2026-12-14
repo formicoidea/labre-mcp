@@ -71,8 +71,8 @@ Each recipe run writes a verbose, analysis-ready JSON artifact to `~/.labre-mcp/
 For local development or a SaaS-style deployment, the server can run as an HTTP daemon instead of stdio:
 
 ```bash
-npm run build
-npm run mcp:prod          # node dist/core/transport/labre-daemon.mjs
+pnpm build
+pnpm mcp:prod          # node dist/core/transport/labre-daemon.mjs
 ```
 
 It listens on `127.0.0.1:6767` (override with `LABRE_HTTP_PORT` / `LABRE_HTTP_HOST` — set `LABRE_HTTP_HOST=0.0.0.0` behind a PaaS router). Point the client at it with:
@@ -111,13 +111,22 @@ is never used by this server.
 
 ## Development
 
+Use Node.js 24 LTS for development and CI. The published package still targets Node.js 20 and newer. Use the pnpm version pinned in package.json.
+
 ```bash
-npm install
-npm run mcp:stdio         # stdio server via tsx (dev)
-npm run mcp               # HTTP daemon via tsx (dev)
-npm run typecheck
-npm run test              # unit tests (some integration tests call real LLMs — see AGENT.md)
+pnpm install --frozen-lockfile
+pnpm dev                  # HTTP daemon, also available as pnpm mcp
+pnpm mcp:stdio            # stdio transport
+pnpm format               # write owned TypeScript sources
+pnpm format:check         # check formatting without writing
+pnpm lint                 # Oxlint
+pnpm typecheck            # native tsc, application and scripts
+pnpm build                # ESM modules and declarations
+pnpm test                 # isolated Node suite and Vitest dataset tests
+pnpm ci:local             # prepare a missing profile and run all checks
 ```
+
+For tests, copy the example profile as above and keep provider credentials unset. See the [toolchain report](docs/technical/dev-toolchain.md) for targeted tests, benchmarks, and the difference between Vite+ commands and package scripts.
 
 Architecture and decision records are under [docs/architecture/](docs/architecture/) — start with [ast-schema.md](docs/architecture/ast-schema.md) and [decisions.md](docs/architecture/decisions.md).
 

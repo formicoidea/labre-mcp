@@ -21,6 +21,7 @@ labre-mcp est un serveur **MCP** (Model Context Protocol) exposé via un **daemo
 | Document | Description |
 |---|---|
 | [Démarrage rapide](getting-started.md) | Installation, daemon, smoke test HTTP, premier appel |
+| [Development toolchain](technical/dev-toolchain.md) | Node, pnpm, TypeScript, Vite+, tests and benchmarks |
 
 ### Guides pratiques (`guides/`)
 | Document | Description |
