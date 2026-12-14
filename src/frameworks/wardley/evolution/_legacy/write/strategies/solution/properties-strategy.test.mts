@@ -18,8 +18,9 @@ describe('PropertiesStrategy (auto)', () => {
     const out = await grid(rows).evaluate({ name: 'Composteur Zorglub (fictif)' } as never);
     assert.equal(out.properties?.length, 12);
     assert.equal(out.properties?.find((p) => p.property === 'Market')?.phase, 4);
-    const evaluated = (out.trace?.find((t) => (t as { step?: string }).step === 'evaluate-properties') as { evaluated: number }).evaluated;
-    assert.equal(evaluated, 12);
+    const step = out.trace?.find((t) => (t as { step?: string }).step === 'evaluate-properties');
+    assert.ok(step && typeof step === 'object' && 'evaluated' in step);
+    assert.equal(step.evaluated, 12);
   });
 
   it('refuses when more than half the grid is unrated', async () => {

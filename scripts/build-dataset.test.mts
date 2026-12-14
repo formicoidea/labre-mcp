@@ -10,9 +10,9 @@
 //      happens, a message nothing declared (phantom), and a "silent drop" that
 //      turns out to survive.
 //
-// Run: npx tsx --conditions labre-mcp-dev --test scripts/build-dataset.test.mts
+// Run: pnpm test:scripts
 
-import { describe, it } from 'node:test';
+import { describe, it } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   buildDataset,

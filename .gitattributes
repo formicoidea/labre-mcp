@@ -1,0 +1,2 @@
+*.mts text eol=lf
+src/lib/vendor/** !text !eol
